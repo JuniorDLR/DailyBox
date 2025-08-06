@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.R
-import com.dailybox.management.ui.splashBackground
+import com.dailybox.management.ui.theme.splashBackground
 
 @Composable
 fun SplashScreen() {
@@ -68,7 +68,7 @@ fun SplashScreen() {
                     .padding(all = 16.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.logo),
+                    painter = painterResource(R.drawable.splash),
                     contentDescription = "Logo",
                     modifier = Modifier.size(size = 80.dp)
                 )

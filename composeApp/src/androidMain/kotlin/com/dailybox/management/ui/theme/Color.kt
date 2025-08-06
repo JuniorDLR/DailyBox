@@ -1,4 +1,4 @@
-package com.dailybox.management.ui
+package com.dailybox.management.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -7,6 +7,9 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -32,6 +35,23 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
+
+
+
+            //navigation
+            implementation(libs.androidx.navigation.compose)
+            //ViewModel
+            implementation(libs.androidx.lifecycle.viewmodel.ktx)
+
+            // Kotlinx Serialization
+            implementation(libs.kotlinx.serialization.json)
+
+            //Hilt
+            implementation(libs.hilt.android)
+            implementation(libs.androidx.hilt.navigation.compose)
+
+            //splash
+            implementation(libs.androidx.core.splashscreen)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -78,5 +98,6 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
+    ksp(libs.hilt.android.compiler)
 }
 

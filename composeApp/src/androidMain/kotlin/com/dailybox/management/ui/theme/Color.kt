@@ -14,7 +14,7 @@ val splashTitleColor = Color(0xFFFFFFFF) // Color blanco del título en splash
 val splashSubtitleColor = Color(0xFFE5E7EB) // Color gris claro del subtítulo en splash
 
 // PANTALLA DE LOGIN Y REGISTRO
-val authIconBackground = Color(0xFFD1FAE5) // Fondo verde claro del icono en login/registro
+val authIconBackground = Color(0xFFB8F8D5) // Fondo verde claro del icono en login/registro
 val authIconColor = Color(0xFF10B981) // Color verde del icono en login/registro
 val authTitleColor = Color(0xFF10B981) // Color verde del título en login/registro
 val authSubtitleColor = Color(0xFF6B7280) // Color gris del subtítulo en login/registro

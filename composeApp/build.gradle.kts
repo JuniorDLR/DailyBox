@@ -1,4 +1,3 @@
-
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -35,6 +34,7 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.compose.material3.windowSizeClass)
 
 
 
@@ -100,4 +100,3 @@ dependencies {
     debugImplementation(compose.uiTooling)
     ksp(libs.hilt.android.compiler)
 }
-

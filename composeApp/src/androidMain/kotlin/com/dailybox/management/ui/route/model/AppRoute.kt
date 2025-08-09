@@ -1,0 +1,16 @@
+package com.dailybox.management.ui.route.model
+
+
+sealed class AppScreen(val route: String) {
+    object Login : AppScreen(route = "Login")
+    object SignUp : AppScreen(route = "SignUp")
+
+    object HomeScreen: AppScreen(route = "Home")
+    object ProductsScreen: AppScreen(route = "Products")
+    object SalesScreen: AppScreen(route = "Sales")
+    object ReportsScreen: AppScreen(route = "Reports")
+    object DebtScreen: AppScreen(route = "Debt")
+    object ProfileScreen: AppScreen(route = "Profile")
+}
+
+

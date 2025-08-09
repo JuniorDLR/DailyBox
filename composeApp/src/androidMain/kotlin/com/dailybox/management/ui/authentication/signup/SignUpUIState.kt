@@ -1,6 +1,6 @@
-package com.dailybox.management.ui.signup
+package com.dailybox.management.ui.authentication.signup
 
-import com.dailybox.management.ui.login.ProcessState
+import com.dailybox.management.ui.authentication.login.ProcessState
 
 data class SignUpUIState(
     val username: String = "",

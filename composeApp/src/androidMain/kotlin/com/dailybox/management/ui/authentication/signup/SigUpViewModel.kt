@@ -1,8 +1,8 @@
-package com.dailybox.management.ui.signup
+package com.dailybox.management.ui.authentication.signup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dailybox.management.ui.login.ProcessState
+import com.dailybox.management.ui.authentication.login.ProcessState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,0 +1,19 @@
+package com.dailybox.management.ui.route.model
+
+data class MainUIState(
+    val selectedTab: MainTab = MainTab.DASHBOARD,
+    val isLoading: Boolean = false,
+    val totalActiveDebts: Int = 0,
+    val totalPendingAmount: Double = 0.0,
+    val topClients: List<String> = emptyList()
+)
+
+
+enum class MainTab {
+    DASHBOARD,
+    PRODUCTS,
+    SALES,
+    REPORTS,
+    DEBT,
+    PROFILE
+}

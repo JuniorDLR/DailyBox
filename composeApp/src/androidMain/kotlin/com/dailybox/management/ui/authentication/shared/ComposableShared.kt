@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.shared
+package com.dailybox.management.ui.authentication.shared
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image

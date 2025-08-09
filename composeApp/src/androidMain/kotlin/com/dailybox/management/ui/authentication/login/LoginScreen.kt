@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.login
+package com.dailybox.management.ui.authentication.login
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,12 +37,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.dailybox.management.ui.shared.AuthFormShared
-import com.dailybox.management.ui.shared.ButtonSharedLS
-import com.dailybox.management.ui.shared.HeaderLS
-import com.dailybox.management.ui.shared.InputDataShared
-import com.dailybox.management.ui.shared.InputShared
-import com.dailybox.management.ui.shared.RegisterOrLogInText
+import com.dailybox.management.ui.authentication.shared.AuthFormShared
+import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
+import com.dailybox.management.ui.authentication.shared.HeaderLS
+import com.dailybox.management.ui.authentication.shared.InputDataShared
+import com.dailybox.management.ui.authentication.shared.InputShared
+import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.inputIconErrorColor
 
 
@@ -50,16 +51,22 @@ import com.dailybox.management.ui.theme.inputIconErrorColor
 fun LoginScreen(
     loginViewModel: LoginViewModel = hiltViewModel(),
     widthSizeClass: WindowWidthSizeClass,
-    onRegisterClicked: () -> Unit
+    onRegisterClicked: () -> Unit,
+    onNavigateToHome: () -> Unit
 ) {
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color.White)
+            .background(color = appBackgroundColor)
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
-        LoginBody(widthSizeClass, loginViewModel, onRegisterClicked = onRegisterClicked)
+        LoginBody(
+            widthSizeClass = widthSizeClass,
+            loginViewModel = loginViewModel,
+            onRegisterClicked = onRegisterClicked,
+            onNavigateToHome = onNavigateToHome
+        )
 
     }
 }
@@ -68,7 +75,8 @@ fun LoginScreen(
 fun LoginBody(
     widthSizeClass: WindowWidthSizeClass,
     loginViewModel: LoginViewModel,
-    onRegisterClicked: () -> Unit
+    onRegisterClicked: () -> Unit,
+    onNavigateToHome: () -> Unit
 ) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
 
@@ -78,7 +86,8 @@ fun LoginBody(
                 loginUIState = loginUIState,
                 loginViewModel = loginViewModel,
                 isCompact = true,
-                onRegisterClicked = onRegisterClicked
+                onRegisterClicked = onRegisterClicked,
+                onNavigateToHome = onNavigateToHome
             )
         }
 
@@ -98,7 +107,8 @@ fun LoginBody(
                         isCompact = false,
                         loginUIState = loginUIState,
                         loginViewModel = loginViewModel,
-                        onRegisterClicked = onRegisterClicked
+                        onRegisterClicked = onRegisterClicked,
+                        onNavigateToHome = onNavigateToHome
                     )
                 }
             }
@@ -113,7 +123,8 @@ fun AuthFormContent(
     isCompact: Boolean,
     loginUIState: LoginUIState,
     loginViewModel: LoginViewModel,
-    onRegisterClicked: () -> Unit
+    onRegisterClicked: () -> Unit,
+    onNavigateToHome: () -> Unit
 ) {
     val userNameError = loginUIState.usernameError
     val passwordError = loginUIState.passwordError
@@ -159,7 +170,7 @@ fun AuthFormContent(
                 ButtonSharedLS(
                     isLoading = isLoading,
                     onClicked = {
-                        loginViewModel.onLoginClicked(onNavigateToHome = {})
+                        loginViewModel.onLoginClicked(onNavigateToHome = onNavigateToHome)
                     }
                 )
             }

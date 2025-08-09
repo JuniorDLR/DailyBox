@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.signup
+package com.dailybox.management.ui.authentication.signup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,15 +12,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.dailybox.management.ui.login.ProcessState
-import com.dailybox.management.ui.shared.AuthFormShared
-import com.dailybox.management.ui.shared.ButtonSharedLS
-import com.dailybox.management.ui.shared.HeaderLS
-import com.dailybox.management.ui.shared.InputDataShared
-import com.dailybox.management.ui.shared.InputShared
-import com.dailybox.management.ui.shared.RegisterOrLogInText
+import com.dailybox.management.ui.authentication.login.ProcessState
+import com.dailybox.management.ui.authentication.shared.AuthFormShared
+import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
+import com.dailybox.management.ui.authentication.shared.HeaderLS
+import com.dailybox.management.ui.authentication.shared.InputDataShared
+import com.dailybox.management.ui.authentication.shared.InputShared
+import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.ui.theme.appBackgroundColor
 
 @Composable
 fun SignUpScreen(
@@ -30,7 +30,7 @@ fun SignUpScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color.White)
+            .background(color = appBackgroundColor)
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
         SignUpBody(

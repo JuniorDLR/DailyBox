@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.login
+package com.dailybox.management.ui.authentication.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,13 +32,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
             val username = currentState.username
             val password = currentState.password
 
-            _loginUIState.update {
-                it.copy(
-                    usernameError = null,
-                    passwordError = null,
-                    loginProcessState = ProcessState.Loading
-                )
-            }
+            handleLoading(loginProcess = ProcessState.Loading)
             delay(timeMillis = 2000)
 
             if (username.isBlank() && password.isBlank()) {
@@ -74,6 +68,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
 
             if (username == "Junaxer" && password == "123") {
                 onNavigateToHome()
+                handleLoading(loginProcess = ProcessState.Idle)
             } else {
 
                 _loginUIState.update {
@@ -84,6 +79,19 @@ class LoginViewModel @Inject constructor() : ViewModel() {
 
                 }
             }
+        }
+    }
+
+    fun handleLoading(loginProcess: ProcessState) {
+        _loginUIState.update {
+            it.copy(
+                usernameError = null,
+                passwordError = null,
+                loginProcessState = loginProcess,
+                username = "",
+                password = "",
+                isError = false
+            )
         }
     }
 

@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.dailybox.management.ui.login.LoginScreen
+import com.dailybox.management.ui.signup.SignUpScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -28,7 +29,24 @@ class MainActivity : ComponentActivity() {
 
 
             NavHost(navController = navController, startDestination = "Login") {
-                composable("Login") { LoginScreen(widthSizeClass = widthSizeClass) }
+                composable("Login") {
+                    LoginScreen(
+                        widthSizeClass = widthSizeClass,
+                        onRegisterClicked = {
+                            navController.navigate("SignUp")
+                        }
+                    )
+
+
+                }
+                composable(route = "SignUp") {
+                    SignUpScreen(
+                        onLoginClicked = {
+                            navController.navigate("Login")
+                        },
+
+                    )
+                }
             }
 
         }

@@ -36,7 +36,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
                 it.copy(
                     usernameError = null,
                     passwordError = null,
-                    loginProcessState = LoginProcessState.Loading
+                    loginProcessState = ProcessState.Loading
                 )
             }
             delay(timeMillis = 2000)
@@ -46,7 +46,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
                     it.copy(
                         usernameError = "El usuario no puede quedar vacío",
                         passwordError = "La contraseña no puede quedar vacía",
-                        loginProcessState = LoginProcessState.Idle
+                        loginProcessState = ProcessState.Idle
                     )
                 }
                 return@launch
@@ -56,7 +56,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
                 _loginUIState.update {
                     it.copy(
                         usernameError = "El usuario no puede quedar vacío",
-                        loginProcessState = LoginProcessState.Idle
+                        loginProcessState = ProcessState.Idle
                     )
                 }
                 return@launch
@@ -66,7 +66,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
                 _loginUIState.update {
                     it.copy(
                         passwordError = "La contraseña no puede quedar vacía",
-                        loginProcessState = LoginProcessState.Idle
+                        loginProcessState = ProcessState.Idle
                     )
                 }
                 return@launch
@@ -78,7 +78,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
 
                 _loginUIState.update {
                     it.copy(
-                        loginProcessState = LoginProcessState.Idle,
+                        loginProcessState = ProcessState.Idle,
                         isError = true
                     )
 

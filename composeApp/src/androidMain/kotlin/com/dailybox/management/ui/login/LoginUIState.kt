@@ -8,10 +8,10 @@ data class LoginUIState(
     val usernameError: String? = null,
     val passwordError: String? = null,
     val isError: Boolean = false,
-    val loginProcessState: LoginProcessState = LoginProcessState.Idle
+    val loginProcessState: ProcessState = ProcessState.Idle
 )
 
-sealed class LoginProcessState {
-    data object Idle : LoginProcessState()
-    data object Loading : LoginProcessState()
+sealed class ProcessState {
+    data object Idle : ProcessState()
+    data object Loading : ProcessState()
 }

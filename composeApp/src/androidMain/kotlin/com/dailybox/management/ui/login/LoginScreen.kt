@@ -1,9 +1,6 @@
 package com.dailybox.management.ui.login
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -24,12 +20,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -38,29 +30,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.dailybox.management.R
-import com.dailybox.management.ui.theme.authIconBackground
-import com.dailybox.management.ui.theme.authTitleColor
+import com.dailybox.management.ui.shared.AuthFormShared
+import com.dailybox.management.ui.shared.ButtonSharedLS
+import com.dailybox.management.ui.shared.HeaderLS
+import com.dailybox.management.ui.shared.InputDataShared
+import com.dailybox.management.ui.shared.InputShared
+import com.dailybox.management.ui.shared.RegisterOrLogInText
 import com.dailybox.management.ui.theme.inputIconErrorColor
-import com.dailybox.management.ui.theme.loginButtonBackground
-import com.dailybox.management.ui.theme.loginButtonTextColor
-import com.dailybox.management.ui.theme.splashBackground
+
 
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel = hiltViewModel(),
-    widthSizeClass: WindowWidthSizeClass
+    widthSizeClass: WindowWidthSizeClass,
+    onRegisterClicked: () -> Unit
 ) {
 
     Box(
@@ -69,23 +59,26 @@ fun LoginScreen(
             .background(color = Color.White)
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
-        LoginBody(widthSizeClass, loginViewModel)
+        LoginBody(widthSizeClass, loginViewModel, onRegisterClicked = onRegisterClicked)
 
     }
 }
 
 @Composable
-fun LoginBody(widthSizeClass: WindowWidthSizeClass, loginViewModel: LoginViewModel) {
+fun LoginBody(
+    widthSizeClass: WindowWidthSizeClass,
+    loginViewModel: LoginViewModel,
+    onRegisterClicked: () -> Unit
+) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
-
-
 
     when (widthSizeClass) {
         WindowWidthSizeClass.Compact -> {
-            AuthForm(
-                isCompact = true,
+            AuthFormContent(
                 loginUIState = loginUIState,
-                loginViewModel = loginViewModel
+                loginViewModel = loginViewModel,
+                isCompact = true,
+                onRegisterClicked = onRegisterClicked
             )
         }
 
@@ -97,14 +90,15 @@ fun LoginBody(widthSizeClass: WindowWidthSizeClass, loginViewModel: LoginViewMod
             ) {
 
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Welcome()
+                    HeaderLS(isLogin = true)
                 }
 
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    AuthForm(
+                    AuthFormContent(
                         isCompact = false,
                         loginUIState = loginUIState,
-                        loginViewModel = loginViewModel
+                        loginViewModel = loginViewModel,
+                        onRegisterClicked = onRegisterClicked
                     )
                 }
             }
@@ -115,88 +109,80 @@ fun LoginBody(widthSizeClass: WindowWidthSizeClass, loginViewModel: LoginViewMod
 }
 
 @Composable
-fun AuthForm(
+fun AuthFormContent(
     isCompact: Boolean,
     loginUIState: LoginUIState,
-    loginViewModel: LoginViewModel
+    loginViewModel: LoginViewModel,
+    onRegisterClicked: () -> Unit
 ) {
-
     val userNameError = loginUIState.usernameError
     val passwordError = loginUIState.passwordError
-    val loginProcessState = loginUIState.loginProcessState
-    val isLoading = loginProcessState == LoginProcessState.Loading
+    val isLoading = loginUIState.loginProcessState == ProcessState.Loading
     val isError = loginUIState.isError
 
-
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (isCompact) {
-            item { Welcome() }
-        }
-        item {
-            InputLoginShared(
-                inputLoginData = InputLoginData(
-                    value = loginUIState.username,
-                    warningError = userNameError,
-                    placeholder = "Usuario",
-                    icon = Icons.Default.Person,
-                    isLoading = isLoading,
-                    onValueChange = { newValue ->
-                        loginViewModel.onUsernameChanged(username = newValue)
-                    },
-                )
-            )
-        }
-        item {
-            InputLoginShared(
-                inputLoginData = InputLoginData(
-                    value = loginUIState.password,
-                    warningError = passwordError,
-                    placeholder = "Contraseña",
-                    icon = Icons.Default.Lock,
-                    isPassword = true,
-                    isLoading = isLoading,
-                    onValueChange = { newValue ->
-                        loginViewModel.onPasswordChanged(password = newValue)
-                    },
-                )
-            )
-        }
-
-        item {
-            LoginButton(
-                isLoading = isLoading,
-                onLoginClicked = {
-                    loginViewModel.onLoginClicked(
-                        onNavigateToHome = {}
-                    )
-                })
-        }
-        item {
-            RegisterText(
-                onRegisterClick = {})
-        }
-        item {
-            Spacer(modifier = Modifier.height(32.dp))
-            AppAuthor()
-        }
-
-
-    }
-    if (isError) {
-        WarningDialog(
-            onDismissRequest = {
-                loginViewModel.disableError()
+    AuthFormShared(
+        modifier = Modifier.fillMaxWidth(),
+        formContent = {
+            if (isCompact) {
+                item { HeaderLS(isLogin = true) }
             }
-        )
-    }
-
+            item {
+                InputShared(
+                    inputDataShared = InputDataShared(
+                        value = loginUIState.username,
+                        warningError = userNameError,
+                        placeholder = "Usuario",
+                        icon = Icons.Default.Person,
+                        isLoading = isLoading,
+                        onValueChange = { newValue ->
+                            loginViewModel.onUsernameChanged(username = newValue)
+                        },
+                    )
+                )
+            }
+            item {
+                InputShared(
+                    inputDataShared = InputDataShared(
+                        value = loginUIState.password,
+                        warningError = passwordError,
+                        placeholder = "Contraseña",
+                        icon = Icons.Default.Lock,
+                        isPassword = true,
+                        isLoading = isLoading,
+                        onValueChange = { newValue ->
+                            loginViewModel.onPasswordChanged(password = newValue)
+                        },
+                    )
+                )
+            }
+            item {
+                ButtonSharedLS(
+                    isLoading = isLoading,
+                    onClicked = {
+                        loginViewModel.onLoginClicked(onNavigateToHome = {})
+                    }
+                )
+            }
+            item {
+                RegisterOrLogInText(
+                    isLogin = true,
+                    onLoginClicked = {},
+                    onRegisterClicked = {
+                        if (!isLoading) {
+                            onRegisterClicked()
+                        }
+                    }
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.height(32.dp))
+                AppAuthor()
+            }
+        },
+        dialogContent = if (isError) {
+            { WarningDialog(onDismissRequest = { loginViewModel.disableError() }) }
+        } else null
+    )
 }
 
 @Composable
@@ -210,153 +196,6 @@ fun AppAuthor() {
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center
     )
-}
-
-@Composable
-fun RegisterText(onRegisterClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "¿No tienes una cuenta? ",
-            color = Color.Black,
-            fontSize = 16.sp,
-            modifier = Modifier.alignByBaseline()
-        )
-        Spacer(modifier = Modifier.padding(horizontal = 5.dp))
-        Text(
-            text = "Regístrate",
-            color = splashBackground,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            modifier = Modifier
-                .clickable { onRegisterClick() }
-                .alignByBaseline()
-        )
-    }
-}
-
-
-@Composable
-fun LoginButton(onLoginClicked: () -> Unit, isLoading: Boolean) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        OutlinedButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onLoginClicked,
-            enabled = !isLoading,
-            border = BorderStroke(width = 1.dp, color = Color.Transparent),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = loginButtonBackground,
-                disabledContainerColor = loginButtonBackground.copy(alpha = 0.7f)
-            )
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = loginButtonTextColor,
-                    strokeWidth = 3.dp
-                )
-            } else {
-                Text(text = "Iniciar sesión", color = loginButtonTextColor, fontSize = 18.sp)
-            }
-        }
-
-    }
-}
-
-@Composable
-fun InputLoginShared(
-    inputLoginData: InputLoginData
-) {
-
-    val (value,
-        placeholder,
-        warningError,
-        isPassword,
-        icon,
-        isLoading,
-        onValueChange) = inputLoginData
-
-    OutlinedTextField(
-        value,
-        onValueChange,
-        Modifier
-            .fillMaxWidth(),
-        placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
-        leadingIcon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = placeholder,
-                tint = Color.Gray
-            )
-        },
-        visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        singleLine = true,
-        maxLines = 1,
-        minLines = 1,
-        isError = warningError != null,
-        supportingText = {
-            if (warningError != null) {
-                Text(
-                    text = warningError,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Start
-                )
-            }
-        },
-        enabled = !isLoading,
-        colors = OutlinedTextFieldDefaults.colors(
-            errorBorderColor = MaterialTheme.colorScheme.error,
-            unfocusedTextColor = Color.Gray,
-            focusedTextColor = Color.Black,
-            unfocusedBorderColor = Color.Gray,
-            focusedBorderColor = splashBackground
-        )
-    )
-}
-
-
-@Composable
-fun Welcome() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(size = 128.dp)
-                .background(color = authIconBackground, shape = CircleShape)
-                .padding(all = 16.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.splash),
-                contentDescription = "Logo",
-                colorFilter = ColorFilter.tint(color = splashBackground),
-                modifier = Modifier.size(size = 80.dp)
-            )
-        }
-
-        Text(
-            text = "Bienvenida a DailyBox",
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Bold,
-            color = authTitleColor,
-            textAlign = TextAlign.Center
-        )
-
-        Text(
-            text = "Inicia sesión para continuar",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Normal,
-            color = Color.Black.copy(alpha = 0.8f)
-        )
-    }
 }
 
 

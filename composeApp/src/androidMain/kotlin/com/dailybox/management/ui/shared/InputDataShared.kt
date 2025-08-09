@@ -1,8 +1,8 @@
-package com.dailybox.management.ui.login
+package com.dailybox.management.ui.shared
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class InputLoginData(
+data class InputDataShared(
     val value: String,
     val placeholder: String,
     val warningError: String? = null,

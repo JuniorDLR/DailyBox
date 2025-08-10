@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.screentab.DashboardScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
@@ -25,17 +24,17 @@ import com.dailybox.management.ui.route.shared.MainFabForTab
 import com.dailybox.management.ui.route.shared.MainTopBar
 import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import com.dailybox.management.ui.theme.appBackgroundColor
+import org.koin.compose.viewmodel.koinViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    viewModel: MainViewModel = hiltViewModel(),
+    viewModel: MainViewModel = koinViewModel(),
     onNavigation: (String) -> Unit
 ) {
     val topAppBarState = rememberTopAppBarState()
     val mainUIState by viewModel.mainViewModel.collectAsState()
-
 
 
     // 1. pinnedScrollBehavior: La barra superior permanece fija y siempre visible.
@@ -56,12 +55,12 @@ fun MainScreen(
             .nestedScroll(always.nestedScrollConnection),
         containerColor = appBackgroundColor,
         topBar = {
-            MainTopBar(selectedTab = mainUIState.selectedTab,scrollBehavior=always)
+            MainTopBar(selectedTab = mainUIState.selectedTab, scrollBehavior = always)
         },
         bottomBar = {
             MainBottomNavigation(
                 selectedTab = mainUIState.selectedTab,
-                onTabSelected =viewModel::onTabSelected
+                onTabSelected = viewModel::onTabSelected
             )
         },
         floatingActionButton = {

@@ -7,9 +7,8 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt.android)
-    alias(libs.plugins.ksp)
+
+
 }
 
 kotlin {
@@ -35,22 +34,8 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.compose.material3.windowSizeClass)
-            implementation (libs.androidx.material.icons.extended)
-
-            implementation(libs.androidx.compose.material3)
-
-            //navigation
-            implementation(libs.androidx.navigation.compose)
-            //ViewModel
-            implementation(libs.androidx.lifecycle.viewmodel.ktx)
-
-            // Kotlinx Serialization
-            implementation(libs.kotlinx.serialization.json)
-
-            //Hilt
-            implementation(libs.hilt.android)
-            implementation(libs.androidx.hilt.navigation.compose)
+            implementation(libs.koin.android)
+            implementation(libs.koin.androidx.compose)
 
             //splash
             implementation(libs.androidx.core.splashscreen)
@@ -64,6 +49,14 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.chrisBanes.material3.window.size.multiplatform)
+            api(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.lifecycle.viewmodel)
+            implementation(libs.androidx.compose.material.icons.extended)
+            implementation(libs.navigation.compose)
+            implementation(compose.components.resources)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -100,5 +93,4 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
-    ksp(libs.hilt.android.compiler)
 }

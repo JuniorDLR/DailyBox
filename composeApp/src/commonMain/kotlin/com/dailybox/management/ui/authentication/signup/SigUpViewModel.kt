@@ -3,16 +3,15 @@ package com.dailybox.management.ui.authentication.signup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.ui.authentication.login.ProcessState
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class SigUpViewModel @Inject constructor() : ViewModel() {
+
+
+class SigUpViewModel : ViewModel() {
 
 
     private val _signUpUIState = MutableStateFlow(value = SignUpUIState())

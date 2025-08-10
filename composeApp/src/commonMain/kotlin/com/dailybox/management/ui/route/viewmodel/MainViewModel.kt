@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
-class MainViewModel @Inject constructor() : ViewModel() {
+
+class MainViewModel() : ViewModel() {
 
 
     private val _mainViewModel = MutableStateFlow(value = MainUIState())

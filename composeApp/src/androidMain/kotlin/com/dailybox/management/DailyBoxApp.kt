@@ -1,8 +1,16 @@
 package com.dailybox.management
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.dailybox.management.di.initKoin
+import org.koin.android.ext.koin.androidContext
 
 
-@HiltAndroidApp
-class DailyBoxApp : Application()
+class DailyBoxApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        initKoin {
+            androidContext(this@DailyBoxApp)
+        }
+
+    }
+}

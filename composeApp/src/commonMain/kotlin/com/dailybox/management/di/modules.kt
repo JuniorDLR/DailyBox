@@ -1,0 +1,16 @@
+package com.dailybox.management.di
+
+import com.dailybox.management.ui.authentication.login.LoginViewModel
+import com.dailybox.management.ui.authentication.signup.SigUpViewModel
+import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
+
+expect val platformModule: Module
+
+val sharedModule = module {
+    viewModelOf(constructor = ::LoginViewModel)
+    viewModelOf(constructor = ::SigUpViewModel)
+    viewModelOf(constructor = ::MainViewModel)
+}

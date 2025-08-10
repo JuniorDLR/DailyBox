@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.dailybox.management.ui.authentication.shared.AuthFormShared
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.authentication.shared.HeaderLS
@@ -45,11 +44,12 @@ import com.dailybox.management.ui.authentication.shared.InputShared
 import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.inputIconErrorColor
+import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel = hiltViewModel(),
+    loginViewModel: LoginViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass,
     onRegisterClicked: () -> Unit,
     onNavigateToHome: () -> Unit

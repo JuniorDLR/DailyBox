@@ -1,9 +1,3 @@
 <resources>
     <string name="app_name">DailyBox</string>
-    <string name="tab_dashboard">Dashboard</string>
-    <string name="tab_products">Productos</string>
-    <string name="tab_sales">Ventas</string>
-    <string name="tab_reports">Reportes</string>
-    <string name="tab_debt">Moroso</string>
-    <string name="tab_profile">Perfil</string>
 </resources>

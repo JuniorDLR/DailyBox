@@ -30,19 +30,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dailybox.management.R
 import com.dailybox.management.ui.theme.authIconBackground
 import com.dailybox.management.ui.theme.authTitleColor
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.loginButtonTextColor
 import com.dailybox.management.ui.theme.splashBackground
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.compose_multiplatform
+import dailybox.composeapp.generated.resources.splash
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun InputShared(
@@ -200,7 +202,7 @@ fun RegisterOrLogInText(
 fun HeaderLS(
     isLogin: Boolean
 ) {
-    val title = if (isLogin) "Bienvenida a DailyBox" else "Crear Cuenta"
+    val title = if (isLogin) "Bienvenido a DailyBox" else "Crear Cuenta"
     val description = if (isLogin) "Inicia sesión para continuar" else "Únete a DailyBox"
     val size = Modifier.size(size = 80.dp)
     val iconColor = splashBackground
@@ -219,7 +221,7 @@ fun HeaderLS(
         ) {
             if (isLogin) {
                 Image(
-                    painter = painterResource(R.drawable.splash),
+                    painter = painterResource(Res.drawable.splash),
                     contentDescription = title,
                     colorFilter = ColorFilter.tint(color = iconColor),
                     modifier = size

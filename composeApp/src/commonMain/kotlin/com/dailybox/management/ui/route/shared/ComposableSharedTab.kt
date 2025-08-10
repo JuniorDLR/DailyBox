@@ -44,14 +44,11 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dailybox.management.R
 import com.dailybox.management.ui.route.model.BottomNavItem
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.model.MainTab.*
@@ -61,6 +58,29 @@ import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.fabTextColor
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_config
+import dailybox.composeapp.generated.resources.ic_dashboard
+import dailybox.composeapp.generated.resources.ic_debt
+import dailybox.composeapp.generated.resources.ic_dollar
+import dailybox.composeapp.generated.resources.ic_download
+import dailybox.composeapp.generated.resources.ic_products
+import dailybox.composeapp.generated.resources.ic_profile
+import dailybox.composeapp.generated.resources.ic_reports
+import dailybox.composeapp.generated.resources.ic_sales
+import dailybox.composeapp.generated.resources.ic_sort_19
+import dailybox.composeapp.generated.resources.ic_sort_91
+import dailybox.composeapp.generated.resources.ic_sort_az
+import dailybox.composeapp.generated.resources.ic_sort_za
+import dailybox.composeapp.generated.resources.ic_top_seller
+import dailybox.composeapp.generated.resources.tab_dashboard
+import dailybox.composeapp.generated.resources.tab_debt
+import dailybox.composeapp.generated.resources.tab_products
+import dailybox.composeapp.generated.resources.tab_profile
+import dailybox.composeapp.generated.resources.tab_reports
+import dailybox.composeapp.generated.resources.tab_sales
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SharedExtendedFab(
@@ -144,7 +164,7 @@ fun TopAppBarShared(
                 REPORTS -> {
                     IconButton(onClick = {}) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_download),
+                            painter = painterResource(Res.drawable.ic_download),
                             contentDescription = "Descargar",
                             colorFilter = ColorFilter.tint(color = fabBackground)
                         )
@@ -245,14 +265,14 @@ fun ProductsOption(onDismissRequest: () -> Unit) {
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_sort_az)
+            leadingIcon = painterResource(Res.drawable.ic_sort_az)
         )
         DropItemShared(
             text = "Nombre (Z-A)",
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_sort_za)
+            leadingIcon = painterResource(Res.drawable.ic_sort_za)
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
@@ -260,14 +280,14 @@ fun ProductsOption(onDismissRequest: () -> Unit) {
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_dollar)
+            leadingIcon = painterResource(Res.drawable.ic_dollar)
         )
         DropItemShared(
             text = "Precio (Mayor a menor",
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_dollar)
+            leadingIcon = painterResource(Res.drawable.ic_dollar)
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
@@ -275,14 +295,14 @@ fun ProductsOption(onDismissRequest: () -> Unit) {
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_sort_19)
+            leadingIcon = painterResource(Res.drawable.ic_sort_19)
         )
         DropItemShared(
             text = "Cantidad (Mayor a Menor)",
             onItemClick = {
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_sort_91)
+            leadingIcon = painterResource(Res.drawable.ic_sort_91)
         )
     }
 }
@@ -319,7 +339,7 @@ fun DashboardOption(
 
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_top_seller)
+            leadingIcon = painterResource(Res.drawable.ic_top_seller)
         )
         DropItemShared(
             text = "Descargar Reporte",
@@ -327,7 +347,7 @@ fun DashboardOption(
 
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_download)
+            leadingIcon = painterResource(Res.drawable.ic_download)
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
@@ -336,7 +356,7 @@ fun DashboardOption(
 
                 onDismissRequest()
             },
-            leadingIcon = painterResource(id = R.drawable.ic_config)
+            leadingIcon = painterResource(Res.drawable.ic_config)
         )
     }
 }
@@ -365,39 +385,39 @@ fun MainBottomNavigation(
     val navItems = listOf(
         BottomNavItem(
             tab = DASHBOARD,
-            iconResId = R.drawable.ic_dashboard,
-            labelResId = R.string.tab_dashboard,
-            contentDescriptionResId = R.string.tab_dashboard
+            icon = painterResource(Res.drawable.ic_dashboard),
+            label = stringResource(Res.string.tab_dashboard),
+            contentDescription = stringResource(Res.string.tab_dashboard)
         ),
         BottomNavItem(
             tab = PRODUCTS,
-            iconResId = R.drawable.ic_products,
-            labelResId = R.string.tab_products,
-            contentDescriptionResId = R.string.tab_products
+            icon = painterResource(Res.drawable.ic_products),
+            label = stringResource(Res.string.tab_products),
+            contentDescription = stringResource(Res.string.tab_products)
         ),
         BottomNavItem(
             tab = SALES,
-            iconResId = R.drawable.ic_sales,
-            labelResId = R.string.tab_sales,
-            contentDescriptionResId = R.string.tab_sales
+            icon = painterResource(Res.drawable.ic_sales),
+            label = stringResource(Res.string.tab_sales),
+            contentDescription = stringResource(Res.string.tab_sales)
         ),
         BottomNavItem(
             tab = REPORTS,
-            iconResId = R.drawable.ic_reports,
-            labelResId = R.string.tab_reports,
-            contentDescriptionResId = R.string.tab_reports
+            icon = painterResource(Res.drawable.ic_reports),
+            label = stringResource(Res.string.tab_reports),
+            contentDescription = stringResource(Res.string.tab_reports)
         ),
         BottomNavItem(
             tab = DEBT,
-            iconResId = R.drawable.ic_debt,
-            labelResId = R.string.tab_debt,
-            contentDescriptionResId = R.string.tab_debt
+            icon = painterResource(Res.drawable.ic_debt),
+            label = stringResource(Res.string.tab_debt),
+            contentDescription = stringResource(Res.string.tab_debt)
         ),
         BottomNavItem(
             tab = PROFILE,
-            iconResId = R.drawable.ic_profile,
-            labelResId = R.string.tab_profile,
-            contentDescriptionResId = R.string.tab_profile
+            icon = painterResource(Res.drawable.ic_profile),
+            label = stringResource(Res.string.tab_profile),
+            contentDescription = stringResource(Res.string.tab_profile)
         )
     )
 
@@ -421,10 +441,8 @@ fun MainBottomNavigation(
                 onClick = { onTabSelected(item.tab) },
                 icon = {
                     IconTabNavigation(
-                        painter = painterResource(id = item.iconResId),
-                        contentDescription = stringResource(
-                            id = item.contentDescriptionResId ?: item.labelResId
-                        ),
+                        painter = item.icon,
+                        contentDescription = item.contentDescription ?: item.label,
                         tint = if (isSelected) navItemActiveColor else navItemInactiveColor,
                         size = 24.dp
                     )
@@ -432,7 +450,7 @@ fun MainBottomNavigation(
 
                 label = {
                     Text(
-                        text = stringResource(id = item.labelResId),
+                        text = item.label,
                         fontSize = 12.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )
@@ -455,7 +473,7 @@ fun MainTopBar(
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     when (selectedTab) {
-        MainTab.DASHBOARD -> TopAppBarShared(
+        DASHBOARD -> TopAppBarShared(
             nameTopBar = "Dashboard",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
@@ -463,7 +481,7 @@ fun MainTopBar(
             scrollBehavior = scrollBehavior
         )
 
-        MainTab.PRODUCTS -> TopAppBarShared(
+        PRODUCTS -> TopAppBarShared(
             nameTopBar = "Productos",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
@@ -471,7 +489,7 @@ fun MainTopBar(
             scrollBehavior = scrollBehavior,
         )
 
-        MainTab.SALES -> TopAppBarShared(
+        SALES -> TopAppBarShared(
             nameTopBar = "Ventas",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
@@ -479,7 +497,7 @@ fun MainTopBar(
             scrollBehavior = scrollBehavior,
         )
 
-        MainTab.REPORTS -> TopAppBarShared(
+        REPORTS -> TopAppBarShared(
             nameTopBar = "Reportes",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
@@ -487,7 +505,7 @@ fun MainTopBar(
             scrollBehavior = scrollBehavior,
         )
 
-        MainTab.DEBT -> TopAppBarShared(
+        DEBT -> TopAppBarShared(
             nameTopBar = "Morosos",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
@@ -495,7 +513,7 @@ fun MainTopBar(
             scrollBehavior = scrollBehavior,
         )
 
-        MainTab.PROFILE -> TopAppBarShared(
+        PROFILE -> TopAppBarShared(
             nameTopBar = "Perfil",
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,

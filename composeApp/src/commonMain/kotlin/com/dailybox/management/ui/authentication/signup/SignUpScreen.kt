@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.dailybox.management.ui.authentication.login.ProcessState
 import com.dailybox.management.ui.authentication.shared.AuthFormShared
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
@@ -21,10 +20,11 @@ import com.dailybox.management.ui.authentication.shared.InputDataShared
 import com.dailybox.management.ui.authentication.shared.InputShared
 import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
 import com.dailybox.management.ui.theme.appBackgroundColor
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SignUpScreen(
-    sigUpViewModel: SigUpViewModel = hiltViewModel(),
+    sigUpViewModel: SigUpViewModel = koinViewModel(),
     onLoginClicked: () -> Unit,
 ) {
     Box(

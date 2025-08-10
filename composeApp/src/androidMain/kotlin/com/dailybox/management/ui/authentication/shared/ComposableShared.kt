@@ -116,7 +116,11 @@ fun AuthFormShared(
 }
 
 @Composable
-fun ButtonSharedLS(onClicked: () -> Unit, isLoading: Boolean) {
+fun ButtonSharedLS(
+    buttonText: String,
+    onClicked: () -> Unit,
+    isLoading: Boolean
+) {
     Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             modifier = Modifier.fillMaxWidth(),
@@ -135,7 +139,7 @@ fun ButtonSharedLS(onClicked: () -> Unit, isLoading: Boolean) {
                     strokeWidth = 3.dp
                 )
             } else {
-                Text(text = "Iniciar sesión", color = loginButtonTextColor, fontSize = 18.sp)
+                Text(text = buttonText, color = loginButtonTextColor, fontSize = 18.sp)
             }
         }
 

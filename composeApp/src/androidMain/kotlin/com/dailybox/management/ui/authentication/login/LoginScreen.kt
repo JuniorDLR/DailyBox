@@ -168,6 +168,7 @@ fun AuthFormContent(
             }
             item {
                 ButtonSharedLS(
+                    buttonText = "Iniciar sesión",
                     isLoading = isLoading,
                     onClicked = {
                         loginViewModel.onLoginClicked(onNavigateToHome = onNavigateToHome)

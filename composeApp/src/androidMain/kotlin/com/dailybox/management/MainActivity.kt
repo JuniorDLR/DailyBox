@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             val navController = rememberNavController()
 
 
-            NavHost(navController = navController, startDestination = AppScreen.HomeScreen.route) {
+            NavHost(navController = navController, startDestination = AppScreen.Login.route) {
 
                 composable(route = AppScreen.Login.route) {
                     LoginScreen(

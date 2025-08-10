@@ -107,6 +107,7 @@ fun SignUpBody(
             }
             item {
                 ButtonSharedLS(
+                    buttonText = "Crear cuenta",
                     onClicked = {
                         sigUpViewModel.onSignUpClicked(onLoginClicked)
                     },

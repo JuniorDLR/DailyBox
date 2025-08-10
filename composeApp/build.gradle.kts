@@ -38,6 +38,7 @@ kotlin {
             implementation(libs.androidx.compose.material3.windowSizeClass)
             implementation (libs.androidx.material.icons.extended)
 
+            implementation(libs.androidx.compose.material3)
 
             //navigation
             implementation(libs.androidx.navigation.compose)

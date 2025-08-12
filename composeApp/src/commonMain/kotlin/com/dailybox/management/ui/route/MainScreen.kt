@@ -7,6 +7,7 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,6 +32,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = koinViewModel(),
+    widthSizeClass: WindowWidthSizeClass,
     onNavigation: (String) -> Unit
 ) {
     val topAppBarState = rememberTopAppBarState()
@@ -48,14 +50,23 @@ fun MainScreen(
     val always = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
 
 
+    val scrollBehavior = when (mainUIState.selectedTab) {
+        MainTab.DASHBOARD -> pinned
+        MainTab.PRODUCTS -> always
+        MainTab.SALES -> pinned
+        MainTab.REPORTS -> pinned
+        MainTab.DEBT -> pinned
+        MainTab.PROFILE -> pinned
+    }
 
 
     Scaffold(
-        modifier = Modifier.fillMaxSize()
-            .nestedScroll(always.nestedScrollConnection),
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = appBackgroundColor,
         topBar = {
-            MainTopBar(selectedTab = mainUIState.selectedTab, scrollBehavior = always)
+            MainTopBar(selectedTab = mainUIState.selectedTab, scrollBehavior = scrollBehavior)
         },
         bottomBar = {
             MainBottomNavigation(
@@ -79,6 +90,7 @@ fun MainScreen(
         floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         MainContent(
+            widthSizeClass = widthSizeClass,
             selectedTab = mainUIState.selectedTab,
             modifier = Modifier.padding(paddingValues)
         )
@@ -87,9 +99,13 @@ fun MainScreen(
 
 
 @Composable
-fun MainContent(selectedTab: MainTab, modifier: Modifier) {
+fun MainContent(
+    selectedTab: MainTab,
+    modifier: Modifier,
+    widthSizeClass: WindowWidthSizeClass
+) {
     when (selectedTab) {
-        MainTab.DASHBOARD -> DashboardScreen(modifier)
+        MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.PRODUCTS -> ProductsScreen(modifier)
         MainTab.SALES -> SalesScreen(modifier)
         MainTab.REPORTS -> ReportsScreen(modifier)

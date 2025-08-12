@@ -19,7 +19,6 @@ import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
 
 
-
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 @Preview
@@ -28,10 +27,7 @@ fun App() {
         val windowSizeClass = calculateWindowSizeClass()
         val widthSizeClass = windowSizeClass.widthSizeClass
         val navController = rememberNavController()
-
-
-
-        NavHost(navController = navController, startDestination = AppScreen.Login.route) {
+        NavHost(navController = navController, startDestination = AppScreen.HomeScreen.route) {
 
             composable(route = AppScreen.Login.route) {
                 LoginScreen(
@@ -56,7 +52,11 @@ fun App() {
                     })
             }
 
-            composable(route = AppScreen.HomeScreen.route) { MainScreen {} }
+            composable(route = AppScreen.HomeScreen.route) {
+                MainScreen(widthSizeClass = widthSizeClass, onNavigation = {
+
+                })
+            }
             composable(route = AppScreen.ProductsScreen.route) { ProductsScreen() }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }

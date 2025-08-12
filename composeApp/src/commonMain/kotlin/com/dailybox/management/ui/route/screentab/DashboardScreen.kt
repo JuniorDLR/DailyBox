@@ -1,58 +1,207 @@
 package com.dailybox.management.ui.route.screentab
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.route.shared.CardDesign
+import com.dailybox.management.ui.route.shared.ContentPrimaryAndSupporting
+import com.dailybox.management.ui.route.shared.HeaderLeadingIcon
+import com.dailybox.management.ui.route.shared.HeaderTrailingIcon
+import com.dailybox.management.ui.route.shared.TopDebt
+import com.dailybox.management.ui.route.shared.VerticalSeparator
+import com.dailybox.management.ui.theme.dashboardCardBrush
+import com.dailybox.management.ui.theme.inputIconErrorColor
+import com.dailybox.management.ui.theme.splashBackground
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_dashboard
+import dailybox.composeapp.generated.resources.ic_debt
+import dailybox.composeapp.generated.resources.ic_products
+import dailybox.composeapp.generated.resources.ic_sales
+import org.jetbrains.compose.resources.painterResource
 
-data class FakeItem(val id: Int, val title: String, val subtitle: String)
+
 @Composable
-fun DashboardScreen(modifier: Modifier) {
+fun DashboardScreen(modifier: Modifier, widthSizeClass: WindowWidthSizeClass) {
 
-    val list = remember {
-        List(100) { index ->
-            FakeItem(
-                id = index,
-                title = "Título ${index + 1}",
-                subtitle = "Subtítulo descriptivo para el ítem ${index + 1}"
+    Box(modifier = modifier) {
+        DashboardBody(widthSizeClass = widthSizeClass)
+    }
+
+}
+
+@Composable
+fun DashboardBody(widthSizeClass: WindowWidthSizeClass) {
+    val height = 180.dp
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        item { DailySalesCard() }
+        item { WeeklySalesAndProductsRow(height) }
+        item { DebtorsCard() }
+    }
+}
+
+@Composable
+fun DailySalesCard() {
+    CardDesign(
+        backgroundBrush = dashboardCardBrush,
+        header = {
+            HeaderTrailingIcon(
+                title = "Ventas del Día",
+                icon = painterResource(Res.drawable.ic_dashboard),
+                titleColor = Color.White,
+                iconTint = Color.White.copy(alpha = 0.9f)
+            )
+        },
+        content = {
+            ContentPrimaryAndSupporting(
+                isDashboard = true,
+                primary = "$1,250.00",
+                supporting = "Total de 12 ventas hoy",
+                primaryColor = Color.White,
+                secondaryColor = Color.White.copy(alpha = 0.85f)
             )
         }
-    }
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(8.dp),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    )
+}
+
+@Composable
+fun WeeklySalesAndProductsRow(height: Dp) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height = height),
+        horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
     ) {
-        items(items = list, key = { it.id }) { item ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(text = item.title, style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+        Box(modifier = Modifier.weight(weight = 1f)) {
+            WeeklySalesCard(height)
+        }
+        Box(modifier = Modifier.weight(weight = 1f)) {
+            ProductsSoldCard(height)
         }
     }
+}
 
+@Composable
+fun WeeklySalesCard(height: Dp) {
+    CardDesign(
+        containerColor = Color.White,
+        height = height,
+        header = {
+            HeaderLeadingIcon(
+                title = "Ventas Semanales",
+                icon = painterResource(Res.drawable.ic_sales),
+                tint = splashBackground
+            )
+        },
+        content = {
+            ContentPrimaryAndSupporting(
+                primary = "$4,500",
+                supporting = "Comparado con la semana anterior",
+                primaryColor = Color(0xFF111827),
+                secondaryColor = Color(0xFF6B7280)
+            )
+        }
+    )
+}
+
+@Composable
+fun ProductsSoldCard(height: Dp) {
+    CardDesign(
+        containerColor = Color.White,
+        height = height,
+        header = {
+            HeaderLeadingIcon(
+                title = "Productos vendidos",
+                icon = painterResource(resource = Res.drawable.ic_products),
+                tint = Color(color = 0xFFFF6B35),
+            )
+        },
+        content = {
+            ContentPrimaryAndSupporting(
+                primary = "145",
+                supporting = "Este mes",
+                primaryColor = Color(color = 0xFF111827),
+                secondaryColor = Color(color = 0xFF6B7280)
+            )
+        }
+    )
+}
+
+@Composable
+fun DebtorsCard() {
+    CardDesign(
+        containerColor = Color.White,
+        header = {
+            HeaderLeadingIcon(
+                title = "Morosos",
+                icon = painterResource(resource = Res.drawable.ic_debt),
+                tint = inputIconErrorColor,
+            )
+            Spacer(Modifier.weight(weight = 1f))
+            Text(text = "Total: 5")
+        },
+        content = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(space = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DebtorsLeftColumn(modifier = Modifier.weight(weight = 1f))
+                VerticalSeparator(color = Color(color = 0xFFE5E7EB))
+                DebtorsRightColumn(modifier = Modifier.weight(weight = 1f))
+            }
+        }
+    )
+}
+
+@Composable
+fun DebtorsLeftColumn(modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = "5",
+            color = Color(0xFF111827),
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = "Pagos pendientes",
+            color = Color(0xFF6B7280)
+        )
+    }
+}
+
+@Composable
+fun DebtorsRightColumn(modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = "Top 3 Deudores",
+            color = Color.Black,
+            fontWeight = FontWeight.SemiBold
+        )
+        TopDebt(name = "Juan Pérez", amount = "$250")
+        TopDebt(name = "María López", amount = "$180")
+        TopDebt(name = "Carlos Ruíz", amount = "$120")
+    }
 }

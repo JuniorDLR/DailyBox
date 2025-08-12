@@ -1,6 +1,7 @@
 package com.dailybox.management.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 
 
 // PALETA DE COLORES DE LA APLICACIÓN DAILYBOX
@@ -94,6 +95,14 @@ val toastSuccessTextColor = Color(0xFFFFFFFF) // Color blanco del texto de toast
 
 // FONDO PRINCIPAL DE LA APLICACIÓN
 val appBackgroundColor = Color(0xFFF3F4F6) // Fondo gris claro de toda la aplicación
+
+// BRUSHES PARA CARDS
+val dashboardCardBrush = Brush.verticalGradient(
+    colors = listOf(
+        Color(0xFF10B981), // Verde principal
+        Color(0xFF059669)  // Verde más oscuro
+    )
+)
 
 // SOMBRAS
 val shadowDark = Color(0x80000000) // Negro con transparencia para sombras oscuras

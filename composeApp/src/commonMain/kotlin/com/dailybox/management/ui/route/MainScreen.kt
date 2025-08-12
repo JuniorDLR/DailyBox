@@ -60,37 +60,21 @@ fun MainScreen(
     viewModel: MainViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val topAppBarState = rememberTopAppBarState()
     val mainUIState by viewModel.mainViewModel.collectAsState()
-    
-
     var localTabState by rememberSaveable { mutableStateOf(TabState.NONE) }
-    
 
     val viewModelTabState by viewModel.tabState.collectAsState()
     if (viewModelTabState != localTabState) {
         localTabState = viewModelTabState
     }
 
-
-    // 1. pinnedScrollBehavior: La barra superior permanece fija y siempre visible.
-    val pinned = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
-
-    // 2. exitUntilCollapsedScrollBehavior: La barra se colapsa a una altura menor al desplazarse hacia abajo y se expande al desplazarse hacia arriba.
-    // Aunque este se puede usar con SmallTopAppBar, su efecto es más notorio con Medium/LargeTopAppBar.
-    val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
-
-    // 3. enterAlwaysScrollBehavior: La barra desaparece al desplazarse hacia abajo y reaparece inmediatamente al desplazarse hacia arriba.
-    val always = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-
-
     val scrollBehavior = when (mainUIState.selectedTab) {
-        MainTab.DASHBOARD -> pinned
-        MainTab.PRODUCTS -> always
-        MainTab.SALES -> pinned
-        MainTab.REPORTS -> pinned
-        MainTab.DEBT -> pinned
-        MainTab.PROFILE -> pinned
+        MainTab.DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        MainTab.PRODUCTS -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+        MainTab.SALES -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        MainTab.REPORTS -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        MainTab.DEBT -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        MainTab.PROFILE -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     }
 
 

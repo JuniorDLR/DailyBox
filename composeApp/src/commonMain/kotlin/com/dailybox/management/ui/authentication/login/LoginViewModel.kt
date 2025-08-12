@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 
-class LoginViewModel () : ViewModel() {
+class LoginViewModel() : ViewModel() {
 
     private val _loginUIState = MutableStateFlow(value = LoginUIState())
     val loginUIState: StateFlow<LoginUIState> = _loginUIState
@@ -66,7 +66,6 @@ class LoginViewModel () : ViewModel() {
 
             if (username == "Junaxer" && password == "123") {
                 onNavigateToHome()
-                handleLoading(loginProcess = ProcessState.Idle)
             } else {
 
                 _loginUIState.update {
@@ -85,10 +84,7 @@ class LoginViewModel () : ViewModel() {
             it.copy(
                 usernameError = null,
                 passwordError = null,
-                loginProcessState = loginProcess,
-                username = "",
-                password = "",
-                isError = false
+                loginProcessState = loginProcess
             )
         }
     }

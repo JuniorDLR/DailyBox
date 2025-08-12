@@ -239,7 +239,8 @@ fun HeaderLS(
             fontSize = 36.sp,
             fontWeight = FontWeight.Bold,
             color = authTitleColor,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center ,
+            lineHeight = 42.sp
         )
 
         Text(
@@ -250,5 +251,4 @@ fun HeaderLS(
         )
     }
 }
-
 

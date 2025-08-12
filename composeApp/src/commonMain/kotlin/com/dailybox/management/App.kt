@@ -13,7 +13,7 @@ import com.dailybox.management.ui.authentication.signup.SignUpScreen
 import com.dailybox.management.ui.route.MainScreen
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
-import com.dailybox.management.ui.route.screentab.ProductsScreen
+import com.dailybox.management.ui.route.screentab.ProductScreen.ProductsScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
@@ -24,6 +24,8 @@ import com.dailybox.management.ui.route.screentab.SalesScreen
 @Preview
 fun App() {
     MaterialTheme {
+
+        //https://developer.android.com/develop/ui/compose/components/menu?hl=es-419
         val windowSizeClass = calculateWindowSizeClass()
         val widthSizeClass = windowSizeClass.widthSizeClass
         val navController = rememberNavController()
@@ -52,12 +54,8 @@ fun App() {
                     })
             }
 
-            composable(route = AppScreen.HomeScreen.route) {
-                MainScreen(widthSizeClass = widthSizeClass, onNavigation = {
-
-                })
-            }
-            composable(route = AppScreen.ProductsScreen.route) { ProductsScreen() }
+            composable(route = AppScreen.HomeScreen.route) { MainScreen(widthSizeClass = widthSizeClass) }
+            composable(route = AppScreen.ProductsScreen.route) { ProductsScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
             composable(route = AppScreen.DebtScreen.route) { DebtScreen() }

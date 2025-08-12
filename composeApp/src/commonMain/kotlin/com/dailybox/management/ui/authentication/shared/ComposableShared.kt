@@ -42,7 +42,6 @@ import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.loginButtonTextColor
 import com.dailybox.management.ui.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
-import dailybox.composeapp.generated.resources.compose_multiplatform
 import dailybox.composeapp.generated.resources.splash
 import org.jetbrains.compose.resources.painterResource
 
@@ -123,29 +122,28 @@ fun ButtonSharedLS(
     onClicked: () -> Unit,
     isLoading: Boolean
 ) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        OutlinedButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onClicked,
-            enabled = !isLoading,
-            border = BorderStroke(width = 1.dp, color = Color.Transparent),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = loginButtonBackground,
-                disabledContainerColor = loginButtonBackground.copy(alpha = 0.7f)
+    OutlinedButton(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClicked,
+        enabled = !isLoading,
+        border = BorderStroke(width = 1.dp, color = Color.Transparent),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = loginButtonBackground,
+            disabledContainerColor = loginButtonBackground.copy(alpha = 0.7f)
+        )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = loginButtonTextColor,
+                strokeWidth = 3.dp
             )
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = loginButtonTextColor,
-                    strokeWidth = 3.dp
-                )
-            } else {
-                Text(text = buttonText, color = loginButtonTextColor, fontSize = 18.sp)
-            }
+        } else {
+            Text(text = buttonText, color = loginButtonTextColor, fontSize = 18.sp)
         }
-
     }
+
+
 }
 
 @Composable

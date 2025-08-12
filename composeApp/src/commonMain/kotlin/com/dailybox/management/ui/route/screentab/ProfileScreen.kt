@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Card
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
@@ -128,6 +131,7 @@ fun ChangePasswordCard() {
 
 
             InputTextProfile(
+                modifier = Modifier.fillMaxWidth(),
                 value = "",
                 text = "Contraseña Actual",
                 placeholder = "Ingrese su contraseña actual",
@@ -137,10 +141,11 @@ fun ChangePasswordCard() {
 
 
             InputTextProfile(
+                modifier = Modifier.fillMaxWidth(),
                 value = "",
                 text = "Nueva Contraseña",
                 placeholder = "Ingrese la nueva Contraseña",
-                onValueChange = {  },
+                onValueChange = { },
                 supportingText = {
                     Text(text = "Mínimo 8 caracteres", fontSize = 12.sp, color = Color.Gray)
                 }
@@ -148,6 +153,7 @@ fun ChangePasswordCard() {
 
 
             InputTextProfile(
+                modifier = Modifier.fillMaxWidth(),
                 value = "",
                 text = "Confirmar Nueva Contraseña",
                 placeholder = "Confirme la nueva Contraseña",
@@ -169,14 +175,16 @@ fun ChangePasswordCard() {
 
 @Composable
 fun InputTextProfile(
+    modifier: Modifier,
     value: String,
     text: String,
     placeholder: String,
     onValueChange: (String) -> Unit,
+    keyboardType: KeyboardType? = null,
     supportingText: @Composable (() -> Unit)? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(space = 4.dp),
         horizontalAlignment = Alignment.Start
     ) {
@@ -187,10 +195,14 @@ fun InputTextProfile(
             maxLines = 1,
             minLines = 1,
             value = value,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = keyboardType ?: KeyboardType.Text
+            ),
             placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
             onValueChange = { newValue ->
                 onValueChange(newValue)
             },
+            shape = RoundedCornerShape(size = 12.dp),
             supportingText = supportingText,
         )
     }

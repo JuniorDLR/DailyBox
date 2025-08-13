@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.times
 import com.dailybox.management.ui.route.model.BottomNavItem
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.model.MainTab.*
@@ -150,6 +152,7 @@ fun TopAppBarShared(
 ) {
 
     var expanded by remember { mutableStateOf(value = false) }
+    val scrolledElevation = 16.dp
     TopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
@@ -227,11 +230,30 @@ fun TopAppBarShared(
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = bottomNavBackground,
+            scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
             titleContentColor = MaterialTheme.colorScheme.onSurface
         ),
-        modifier = Modifier.graphicsLayer {
-            shadowElevation = 16f
-        }
+        modifier = Modifier
+            .graphicsLayer {
+                // Elevación dinámica y moderna basada en el scroll
+                shadowElevation =
+                    (scrolledElevation + (scrollBehavior.state.overlappedFraction * 12.dp)).toPx()
+
+                // Transparencia dinámica para efecto glassmorphism premium
+                alpha = 0.98f + (scrollBehavior.state.overlappedFraction * 0.02f)
+
+                // Rotación sutil y elegante
+                rotationZ = scrollBehavior.state.overlappedFraction * 0.3f
+
+                // Escala sutil para feedback visual premium
+                scaleX = 1f + (scrollBehavior.state.overlappedFraction * 0.015f)
+                scaleY = 1f + (scrollBehavior.state.overlappedFraction * 0.015f)
+
+                // Transformación de perspectiva para efecto 3D sutil
+                translationX = scrollBehavior.state.overlappedFraction * 2f
+                translationY = scrollBehavior.state.overlappedFraction * 1f
+            }
+
     )
 
 }

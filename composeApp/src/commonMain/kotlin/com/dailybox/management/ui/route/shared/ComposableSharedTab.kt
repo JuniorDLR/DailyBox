@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -54,6 +53,8 @@ import androidx.compose.ui.unit.times
 import com.dailybox.management.ui.route.model.BottomNavItem
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.model.MainTab.*
+import com.dailybox.management.ui.route.screentab.productScreen.model.ProductUIState
+import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.fabBackground
@@ -131,9 +132,10 @@ fun SharedExtendedFab(
 }
 
 @Composable
-fun MainFabForTab(selectedTab: MainTab, onAdd: () -> Unit) {
+fun MainFabForTab(selectedTab: MainTab, onAdd: () -> Unit, productUIState: ProductUIState) {
+    val productNameTab = if (productUIState.uiDialogState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
     when (selectedTab) {
-        PRODUCTS -> SharedExtendedFab(text = "Agregar productos", onAdd = onAdd)
+        PRODUCTS -> SharedExtendedFab(text = productNameTab, onAdd = onAdd)
         SALES -> SharedExtendedFab(text = "Agregar ventas", onAdd = onAdd)
         DEBT -> SharedExtendedFab(text = "Agregar moroso", onAdd = onAdd)
         else -> {}

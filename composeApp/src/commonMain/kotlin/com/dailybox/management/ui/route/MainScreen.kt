@@ -20,6 +20,8 @@ import com.dailybox.management.ui.route.screentab.productScreen.ProductsScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.productScreen.viewmodel.ProductViewModel
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
 import com.dailybox.management.ui.route.shared.MainFabForTab
@@ -38,6 +40,7 @@ fun MainScreen(
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
+    val productUIState by productViewModel.productUIState.collectAsState()
 
 
     val scrollBehavior = when (mainUIState.selectedTab) {
@@ -66,10 +69,18 @@ fun MainScreen(
         },
         floatingActionButton = {
             MainFabForTab(
+                productUIState=productUIState,
                 selectedTab = mainUIState.selectedTab,
                 onAdd = {
                     when (mainUIState.selectedTab) {
-                        MainTab.PRODUCTS -> productViewModel.showAddProductDialog(showDialog = true)
+                        MainTab.PRODUCTS -> {
+                            if (productUIState.uiDialogState.tab == TabField.PRODUCT) {
+                                productViewModel.showAddDialogPI(showDialog = ShowDialog.ProductDialog)
+                            } else {
+                                productViewModel.showAddDialogPI(showDialog = ShowDialog.StockDialog)
+                            }
+                        }
+
                         MainTab.SALES -> {}
                         MainTab.DEBT -> {}
                         else -> {}

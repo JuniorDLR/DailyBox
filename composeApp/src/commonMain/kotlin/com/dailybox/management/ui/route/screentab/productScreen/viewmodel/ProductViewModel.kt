@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.dailybox.management.ui.route.screentab.productScreen.model.ProductError
 import com.dailybox.management.ui.route.screentab.productScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.productScreen.model.ProductField
+import com.dailybox.management.ui.route.screentab.productScreen.model.ProductField.*
+import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,31 +23,31 @@ class ProductViewModel : ViewModel() {
 
         _productUIState.update { currentState ->
             when (field) {
-                ProductField.PRODUCT_NAME ->
+                PRODUCT_NAME ->
                     currentState.copy(
                         productName = value,
                         productNameError = null
                     )
 
-                ProductField.VOLUME ->
+                VOLUME ->
                     currentState.copy(
                         volume = value,
                         volumeError = null
                     )
 
-                ProductField.AMOUNT_OF_CASE ->
+                AMOUNT_OF_CASE ->
                     currentState.copy(
                         amountOfCase = value,
                         amountOfCaseError = null
                     )
 
-                ProductField.UNIT_PRICE ->
+                UNIT_PRICE ->
                     currentState.copy(
                         unitPrice = value,
                         unitPriceError = null
                     )
 
-                ProductField.CASE_PRICE ->
+                CASE_PRICE ->
                     currentState.copy(
                         casePrice = value,
                         casePriceError = null
@@ -54,11 +57,43 @@ class ProductViewModel : ViewModel() {
 
     }
 
-
-    fun showAddProductDialog(showDialog: Boolean) {
-        setFieldNull()
-        _productUIState.update { it.copy(showAddProductDialog = showDialog) }
+    fun selectContentTab(tabField: TabField) {
+        _productUIState.update { productUIState ->
+            productUIState.copy(
+                uiDialogState = productUIState.uiDialogState.copy(
+                    tab = tabField
+                )
+            )
+        }
     }
+
+    fun showAddDialogPI(showDialog: ShowDialog) {
+        when (_productUIState.value.uiDialogState.tab) {
+            TabField.PRODUCT -> {
+                setFieldNull()
+                _productUIState.update { productUIState ->
+                    productUIState.copy(
+                        uiDialogState = productUIState.uiDialogState.copy(
+                            dialog = showDialog
+                        )
+                    )
+                }
+            }
+
+            TabField.STOCK -> {
+                _productUIState.update { productUIState ->
+                    productUIState.copy(
+                        uiDialogState = productUIState.uiDialogState.copy(
+                            dialog = showDialog
+                        )
+                    )
+
+                }
+            }
+
+        }
+    }
+
     fun savedProduct(onSuccess: () -> Unit) {
         viewModelScope.launch {
             val currentState = _productUIState.value
@@ -162,7 +197,11 @@ class ProductViewModel : ViewModel() {
                 unitPriceError = null,
                 casePrice = "",
                 casePriceError = null,
-                productError = ProductError.Pdl
+                productError = ProductError.Pdl,
+                uiDialogState = it.uiDialogState.copy(
+                    dialog = ShowDialog.None
+                )
+
             )
         }
     }

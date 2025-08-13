@@ -12,13 +12,24 @@ data class ProductUIState(
     val casePrice: String = "",
     val casePriceError: String? = null,
     val productError: ProductError = ProductError.Pdl,
-    val showAddProductDialog: Boolean = false
+    val uiDialogState: DialogState = DialogState()
 )
 
 sealed class ProductError {
     object Pdl : ProductError()
     object Loading : ProductError()
 }
+
+data class DialogState(
+    val tab: TabField = TabField.PRODUCT,
+    val dialog: ShowDialog = ShowDialog.None
+)
+sealed class ShowDialog {
+    data object None : ShowDialog()
+    data object ProductDialog : ShowDialog()
+    data object StockDialog : ShowDialog()
+}
+
 
 
 enum class ProductField {
@@ -27,5 +38,10 @@ enum class ProductField {
     AMOUNT_OF_CASE,
     UNIT_PRICE,
     CASE_PRICE
+}
+
+enum class TabField {
+    PRODUCT,
+    STOCK
 }
 

@@ -63,7 +63,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
 
 
 @Composable
@@ -86,15 +90,25 @@ fun ProductsBody(
     productViewModel: ProductViewModel
 ) {
     val productUIState by productViewModel.productUIState.collectAsState()
+    val selected = productUIState.uiDialogState.tab
+    val showDialog = productUIState.uiDialogState.dialog
 
-    if (productUIState.showAddProductDialog) {
-        DialogProductDesign(
-            productViewModel = productViewModel,
-            productUIState = productUIState,
-            onDismissRequest = {
-                productViewModel.showAddProductDialog(showDialog = false)
-            })
+
+
+    when (showDialog) {
+        ShowDialog.None -> {}
+        ShowDialog.ProductDialog -> {
+            DialogProductDesign(
+                productViewModel = productViewModel,
+                productUIState = productUIState,
+                onDismissRequest = {
+                    productViewModel.showAddDialogPI(showDialog = ShowDialog.None)
+                })
+        }
+
+        ShowDialog.StockDialog -> {}
     }
+
 
     var query by rememberSaveable { mutableStateOf("") }
     var expandedProductName by remember { mutableStateOf<String?>(null) }
@@ -130,25 +144,59 @@ fun ProductsBody(
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
-        ProductsSearchBar(query = query, onQueryChange = { query = it })
-        ProductsList(
-            products = filteredProducts,
-            productViewModel = productViewModel,
-            expandedProductName = expandedProductName,
-            onToggleExpanded = { productName ->
-                expandedProductName = if (expandedProductName == productName) {
-                    null
-                } else {
-                    productName
-                }
+        TabRow(selectedTabIndex = productUIState.uiDialogState.tab.ordinal) {
+
+            Tab(
+                selected = selected == TabField.PRODUCT,
+                onClick = { productViewModel.selectContentTab(tabField = TabField.PRODUCT) },
+                text = { Text(text = "Productos") }
+            )
+            Tab(
+                selected = selected == TabField.STOCK,
+                onClick = { productViewModel.selectContentTab(tabField = TabField.STOCK) },
+                text = { Text(text = "Inventario") })
+        }
+
+        when (selected) {
+            TabField.PRODUCT -> {
+                ProductsSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Buscar productos..."
+                )
+                ProductsList(
+                    products = filteredProducts,
+                    productViewModel = productViewModel,
+                    expandedProductName = expandedProductName,
+                    onToggleExpanded = { productName ->
+                        expandedProductName = if (expandedProductName == productName) {
+                            null
+                        } else {
+                            productName
+                        }
+                    }
+                )
             }
-        )
+
+            TabField.STOCK -> {
+                ProductsSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Buscar stock..."
+                )
+            }
+        }
+
     }
 }
 
 
 @Composable
-fun ProductsSearchBar(query: String, onQueryChange: (String) -> Unit) {
+fun ProductsSearchBar(
+    placeholder:String,
+    query: String,
+    onQueryChange: (String) -> Unit
+) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -157,7 +205,7 @@ fun ProductsSearchBar(query: String, onQueryChange: (String) -> Unit) {
             .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp)),
         placeholder = {
             Text(
-                text = "Buscar productos...",
+                text = placeholder,
                 color = Color.Gray
             )
         },
@@ -235,8 +283,7 @@ fun ProductCard(
 ) {
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggleExpanded() },
+            .fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),

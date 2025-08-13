@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.background
@@ -54,6 +55,15 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.drink
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.graphics.vector.ImageVector
 
 
 @Composable
@@ -75,10 +85,8 @@ fun ProductsBody(
     widthSizeClass: WindowWidthSizeClass,
     productViewModel: ProductViewModel
 ) {
-
-
     val productUIState by productViewModel.productUIState.collectAsState()
-    
+
     if (productUIState.showAddProductDialog) {
         DialogProductDesign(
             productViewModel = productViewModel,
@@ -87,7 +95,10 @@ fun ProductsBody(
                 productViewModel.showAddProductDialog(showDialog = false)
             })
     }
+
     var query by rememberSaveable { mutableStateOf("") }
+    var expandedProductName by remember { mutableStateOf<String?>(null) }
+
     val allProducts = remember {
         List(size = 100) {
             ProductUIState(
@@ -120,10 +131,19 @@ fun ProductsBody(
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
         ProductsSearchBar(query = query, onQueryChange = { query = it })
-        ProductsList(products = filteredProducts)
+        ProductsList(
+            products = filteredProducts,
+            productViewModel = productViewModel,
+            expandedProductName = expandedProductName,
+            onToggleExpanded = { productName ->
+                expandedProductName = if (expandedProductName == productName) {
+                    null
+                } else {
+                    productName
+                }
+            }
+        )
     }
-
-
 }
 
 
@@ -180,7 +200,12 @@ fun ProductsSearchBar(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-fun ProductsList(products: List<ProductUIState>) {
+fun ProductsList(
+    products: List<ProductUIState>,
+    productViewModel: ProductViewModel,
+    expandedProductName: String?,
+    onToggleExpanded: (String) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = 8.dp)
@@ -189,15 +214,29 @@ fun ProductsList(products: List<ProductUIState>) {
             items = products,
             key = { it.productName }
         ) { product ->
-            ProductCard(item = product)
+            ProductCard(
+                item = product,
+                productViewModel = productViewModel,
+                isExpanded = product.productName == expandedProductName,
+                onToggleExpanded = {
+                    onToggleExpanded(product.productName)
+                }
+            )
         }
     }
 }
 
 @Composable
-fun ProductCard(item: ProductUIState) {
+fun ProductCard(
+    item: ProductUIState,
+    productViewModel: ProductViewModel,
+    isExpanded: Boolean,
+    onToggleExpanded: () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggleExpanded() },
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
@@ -206,58 +245,185 @@ fun ProductCard(item: ProductUIState) {
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column {
+            ProductCardHeader(
+                item = item,
+                isExpanded = isExpanded,
+                onToggleExpanded = onToggleExpanded
+            )
 
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .background(
-                        color = Color(0xFFF8F9FA),
-                        shape = RoundedCornerShape(10.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(resource = Res.drawable.drink),
-                    contentDescription = "Producto",
-                    modifier = Modifier.size(35.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.padding(horizontal = 12.dp))
-
-            // Información del producto
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = item.productName,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Text(
-                    text = item.volume,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.W600,
-                    color = Color.Gray
-                )
-                TypeDesign(
-                    type = "1",
-                    price = "1.50"
-                )
-                TypeDesign(
-                    type = "12",
-                    price = "15.00"
-                )
-            }
+            ProductCardActions(
+                isExpanded = isExpanded
+            )
         }
     }
+}
+
+@Composable
+fun ProductCardHeader(
+    item: ProductUIState,
+    isExpanded: Boolean,
+    onToggleExpanded: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProductImage()
+
+        Spacer(modifier = Modifier.padding(horizontal = 12.dp))
+
+        ProductInfo(item = item, modifier = Modifier.weight(weight = 1f))
+
+        ExpandCollapseButton(
+            isExpanded = isExpanded,
+            onToggleExpanded = onToggleExpanded
+        )
+    }
+}
+
+@Composable
+fun ProductImage() {
+    Box(
+        modifier = Modifier
+            .size(60.dp)
+            .background(
+                color = Color(0xFFF8F9FA),
+                shape = RoundedCornerShape(10.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(resource = Res.drawable.drink),
+            contentDescription = "Producto",
+            modifier = Modifier.size(35.dp)
+        )
+    }
+}
+
+@Composable
+fun ProductInfo(item: ProductUIState, modifier: Modifier) {
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            text = item.productName,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Text(
+            text = item.volume,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W600,
+            color = Color.Gray
+        )
+        TypeDesign(
+            type = "1",
+            price = "1.50"
+        )
+        TypeDesign(
+            type = "12",
+            price = "15.00"
+        )
+    }
+}
+
+@Composable
+fun ExpandCollapseButton(
+    isExpanded: Boolean,
+    onToggleExpanded: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(50.dp)
+            .background(
+                color = Color(0xFFE0E0E0),
+                shape = RoundedCornerShape(25.dp)
+            )
+            .clickable { onToggleExpanded() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            contentDescription = if (isExpanded) "Contraer" else "Expandir",
+            tint = Color.Gray,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+@Composable
+fun ProductCardActions(
+    isExpanded: Boolean
+) {
+    AnimatedVisibility(
+        visible = isExpanded,
+        enter = slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = tween(durationMillis = 300)
+        ) + fadeIn(animationSpec = tween(durationMillis = 300)),
+        exit = slideOutVertically(
+            targetOffsetY = { it },
+            animationSpec = tween(durationMillis = 300)
+        ) + fadeOut(animationSpec = tween(durationMillis = 300))
+    ) {
+        SeparatorLine()
+        ActionButtons()
+    }
+}
+
+@Composable
+fun SeparatorLine() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(Color.LightGray.copy(alpha = 0.3f))
+    )
+}
+
+@Composable
+fun ActionButtons() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        EditButton()
+        DeleteButton()
+    }
+}
+
+@Composable
+fun EditButton() {
+    ActionButton(
+        icon = Icons.Default.Search, // Por ahora uso Search, pero debería ser un icono de editar
+        text = "Editar",
+        backgroundColor = Color(0xFFE8F5E8), // Verde claro
+        iconTint = Color(0xFF2E7D32), // Verde oscuro
+        textColor = Color(0xFF2E7D32),
+        onClick = {
+            // Aquí iría la lógica para editar
+        }
+    )
+}
+
+@Composable
+fun DeleteButton() {
+    ActionButton(
+        icon = Icons.Default.Close,
+        text = "Eliminar",
+        backgroundColor = Color(0xFFFFEBEE), // Rojo claro
+        iconTint = Color(0xFFD32F2F), // Rojo oscuro
+        textColor = Color(0xFFD32F2F),
+        onClick = {
+            // Aquí iría la lógica para eliminar
+        }
+    )
 }
 
 @Composable
@@ -435,5 +601,45 @@ fun DialogProductDesign(
         }
     )
 
+}
+
+
+@Composable
+fun ActionButton(
+    icon: ImageVector,
+    text: String,
+    backgroundColor: Color,
+    iconTint: Color,
+    textColor: Color,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .background(
+                    color = backgroundColor,
+                    shape = RoundedCornerShape(28.dp)
+                )
+                .clickable { onClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = text,
+                tint = iconTint,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        Spacer(modifier = Modifier.padding(vertical = 4.dp))
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            color = textColor,
+            fontWeight = FontWeight.Medium
+        )
+    }
 }
 

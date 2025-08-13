@@ -24,6 +24,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,10 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.splashBackground
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier) {
@@ -146,9 +149,6 @@ fun ChangePasswordCard() {
                 text = "Nueva Contraseña",
                 placeholder = "Ingrese la nueva Contraseña",
                 onValueChange = { },
-                supportingText = {
-                    Text(text = "Mínimo 8 caracteres", fontSize = 12.sp, color = Color.Gray)
-                }
             )
 
 
@@ -181,7 +181,8 @@ fun InputTextProfile(
     placeholder: String,
     onValueChange: (String) -> Unit,
     keyboardType: KeyboardType? = null,
-    supportingText: @Composable (() -> Unit)? = null,
+    isLoading: Boolean = false,
+    warningError: String? = null
 ) {
     Column(
         modifier = modifier,
@@ -190,10 +191,12 @@ fun InputTextProfile(
     ) {
         Text(text = text, fontSize = 15.sp)
         OutlinedTextField(
+            enabled = !isLoading,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             maxLines = 1,
             minLines = 1,
+            isError = warningError != null,
             value = value,
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType ?: KeyboardType.Text
@@ -203,7 +206,23 @@ fun InputTextProfile(
                 onValueChange(newValue)
             },
             shape = RoundedCornerShape(size = 12.dp),
-            supportingText = supportingText,
+            supportingText = {
+                if (warningError != null) {
+                    Text(
+                        text = warningError,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Start
+                    )
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                errorBorderColor = MaterialTheme.colorScheme.error,
+                unfocusedTextColor = Color.Gray,
+                focusedTextColor = Color.Black,
+                unfocusedBorderColor = Color.Gray,
+                focusedBorderColor = splashBackground
+            )
         )
     }
 }

@@ -13,7 +13,7 @@ import com.dailybox.management.ui.authentication.signup.SignUpScreen
 import com.dailybox.management.ui.route.MainScreen
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
-import com.dailybox.management.ui.route.screentab.ProductScreen.ProductsScreen
+import com.dailybox.management.ui.route.screentab.productScreen.ProductsScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen

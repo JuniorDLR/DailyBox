@@ -2,7 +2,7 @@ package com.dailybox.management.di
 
 import com.dailybox.management.ui.authentication.login.LoginViewModel
 import com.dailybox.management.ui.authentication.signup.SigUpViewModel
-import com.dailybox.management.ui.route.screentab.productScreen.viewmodel.ProductViewModel
+import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
@@ -14,5 +14,5 @@ val sharedModule = module {
     viewModelOf(constructor = ::LoginViewModel)
     viewModelOf(constructor = ::SigUpViewModel)
     viewModelOf(constructor = ::MainViewModel)
-    viewModelOf(constructor = ::ProductViewModel)
+    viewModelOf(constructor = ::InventoryViewModel)
 }

@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.screentab.productScreen
+package com.dailybox.management.ui.route.screentab.inventoryScreen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -46,10 +46,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.InputTextProfile
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductError
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductField
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductUIState
-import com.dailybox.management.ui.route.screentab.productScreen.viewmodel.ProductViewModel
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
+import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.drink
@@ -61,24 +61,40 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
-import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.Dp
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.StockUIState
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
+import com.dailybox.management.ui.theme.inputIconErrorColor
+import dailybox.composeapp.generated.resources.ic_cart
+import dailybox.composeapp.generated.resources.ic_warehouse
 
 
 @Composable
-fun ProductsScreen(
-    productViewModel: ProductViewModel = koinViewModel(),
+fun InventoryScreen(
+    inventoryViewModel: InventoryViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
     widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = modifier) {
         ProductsBody(
-            productViewModel = productViewModel,
+            inventoryViewModel = inventoryViewModel,
             widthSizeClass = widthSizeClass
         )
     }
@@ -87,10 +103,10 @@ fun ProductsScreen(
 @Composable
 fun ProductsBody(
     widthSizeClass: WindowWidthSizeClass,
-    productViewModel: ProductViewModel
+    inventoryViewModel: InventoryViewModel
 ) {
-    val productUIState by productViewModel.productUIState.collectAsState()
-    val selected = productUIState.uiDialogState.tab
+    val productUIState by inventoryViewModel.productUIState.collectAsState()
+    val selectedTab = productUIState.uiDialogState.tab
     val showDialog = productUIState.uiDialogState.dialog
 
 
@@ -99,10 +115,10 @@ fun ProductsBody(
         ShowDialog.None -> {}
         ShowDialog.ProductDialog -> {
             DialogProductDesign(
-                productViewModel = productViewModel,
+                inventoryViewModel = inventoryViewModel,
                 productUIState = productUIState,
                 onDismissRequest = {
-                    productViewModel.showAddDialogPI(showDialog = ShowDialog.None)
+                    inventoryViewModel.showAddDialogPI(showDialog = ShowDialog.None)
                 })
         }
 
@@ -113,6 +129,7 @@ fun ProductsBody(
     var query by rememberSaveable { mutableStateOf("") }
     var expandedProductName by remember { mutableStateOf<String?>(null) }
 
+
     val allProducts = remember {
         List(size = 100) {
             ProductUIState(
@@ -121,6 +138,30 @@ fun ProductsBody(
                 unitPrice = "$10.0",
                 casePrice = "$14.5"
             )
+        }
+    }
+
+    val allStock = remember {
+        List(size = 100) {
+            StockUIState(
+                nameProduct = "Producto $it",
+                stockAmount = 5
+            )
+
+        }
+    }
+
+    val filteredStock = remember(
+        query,
+        allStock
+    ) {
+        if (query.isEmpty()) {
+            allStock
+        } else {
+            allStock.filter { product ->
+                product.nameProduct.contains(query, ignoreCase = true)
+
+            }
         }
     }
 
@@ -144,46 +185,76 @@ fun ProductsBody(
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
-        TabRow(selectedTabIndex = productUIState.uiDialogState.tab.ordinal) {
 
-            Tab(
-                selected = selected == TabField.PRODUCT,
-                onClick = { productViewModel.selectContentTab(tabField = TabField.PRODUCT) },
-                text = { Text(text = "Productos") }
-            )
-            Tab(
-                selected = selected == TabField.STOCK,
-                onClick = { productViewModel.selectContentTab(tabField = TabField.STOCK) },
-                text = { Text(text = "Inventario") })
-        }
 
-        when (selected) {
-            TabField.PRODUCT -> {
-                ProductsSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = "Buscar productos..."
+        TabRow(
+            selectedTabIndex = selectedTab.ordinal,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = Color.White, shape = RoundedCornerShape(10.dp))
+                .border(
+                    width = 1.dp,
+                    color = Color.Gray.copy(alpha = 0.4f),
+                    shape = RoundedCornerShape(10.dp)
                 )
-                ProductsList(
-                    products = filteredProducts,
-                    productViewModel = productViewModel,
-                    expandedProductName = expandedProductName,
-                    onToggleExpanded = { productName ->
-                        expandedProductName = if (expandedProductName == productName) {
-                            null
-                        } else {
-                            productName
-                        }
+                .padding(all = 5.dp),
+            containerColor = Color.White,
+            indicator = { tabPositions -> },
+            divider = {}
+        )
+        {
+            TabShared(
+                selected = selectedTab == TabField.PRODUCT,
+                onClick = { inventoryViewModel.selectContentTab(tabField = TabField.PRODUCT) },
+                text = "Productos"
+            )
+            TabShared(
+                selected = selectedTab == TabField.STOCK,
+                onClick = { inventoryViewModel.selectContentTab(tabField = TabField.STOCK) },
+                text = "Stocks"
+            )
+        }
+        ProductsSearchBar(query = query, onQueryChange = { query = it })
+
+
+        when (selectedTab) {
+            TabField.PRODUCT -> {
+                SharedList(
+                    items = filteredProducts,
+                    key = { it.productName },
+                    itemContent = { product ->
+                        ProductCard(
+                            item = product,
+                            inventoryViewModel = inventoryViewModel,
+                            isExpanded = product.productName == expandedProductName,
+                            onToggleExpanded = {
+                                expandedProductName =
+                                    if (expandedProductName == product.productName) {
+                                        null
+                                    } else {
+                                        product.productName
+                                    }
+
+                            }
+                        )
+
                     }
                 )
             }
 
             TabField.STOCK -> {
-                ProductsSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = "Buscar stock..."
+                SharedList(
+                    items = filteredStock,
+                    key = { it.nameProduct },
+                    itemContent = { stock ->
+                        StockCard(
+                            onClick = {
+
+                            }
+                        )
+                    }
                 )
+
             }
         }
 
@@ -192,8 +263,30 @@ fun ProductsBody(
 
 
 @Composable
+fun TabShared(
+    selected: Boolean,
+    onClick: () -> Unit,
+    text: String
+) {
+
+    Tab(
+        modifier = Modifier
+            .height(height = 35.dp)
+            .background(
+                color = if (selected) splashBackground else Color.White,
+                shape = RoundedCornerShape(size = 10.dp)
+            ),
+        selected = selected,
+        onClick = onClick,
+        text = { Text(text = text) },
+        selectedContentColor = Color.White,
+        unselectedContentColor = Color.Black
+    )
+
+}
+
+@Composable
 fun ProductsSearchBar(
-    placeholder:String,
     query: String,
     onQueryChange: (String) -> Unit
 ) {
@@ -205,7 +298,7 @@ fun ProductsSearchBar(
             .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp)),
         placeholder = {
             Text(
-                text = placeholder,
+                text = "Buscar por nombre...",
                 color = Color.Gray
             )
         },
@@ -235,7 +328,7 @@ fun ProductsSearchBar(
             focusedContainerColor = Color.White,
             disabledContainerColor = Color.White,
             focusedBorderColor = Color.Gray,
-            unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f),
+            unfocusedBorderColor = Color.Gray.copy(alpha = 0.4f),
             focusedTextColor = Color.Black,
             unfocusedTextColor = Color.Black,
             cursorColor = Color.Black,
@@ -248,133 +341,226 @@ fun ProductsSearchBar(
 }
 
 @Composable
-fun ProductsList(
-    products: List<ProductUIState>,
-    productViewModel: ProductViewModel,
-    expandedProductName: String?,
-    onToggleExpanded: (String) -> Unit
+fun <T> SharedList(
+    items: List<T>,
+    key: (item: T) -> Any,
+    modifier: Modifier = Modifier,
+    itemContent: @Composable (item: T) -> Unit
+
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = 8.dp)
     ) {
         items(
-            items = products,
-            key = { it.productName }
-        ) { product ->
-            ProductCard(
-                item = product,
-                productViewModel = productViewModel,
-                isExpanded = product.productName == expandedProductName,
-                onToggleExpanded = {
-                    onToggleExpanded(product.productName)
-                }
-            )
+            items = items,
+            key = key
+        ) { item ->
+            itemContent(item)
+
         }
     }
 }
+
+@Composable
+fun SharedCard(
+    modifier: Modifier,
+    isExpanded: Boolean? = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(size = 12.dp),
+        content = {
+            Column {
+                content()
+                ProductCardActions(
+                    isExpanded = isExpanded == true
+                )
+            }
+        }
+    )
+}
+
+
+@Composable
+fun StockCard(
+    onClick: () -> Unit
+) {
+
+    SharedCard(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            SharedCardHeader {
+                SharedImage(
+                    size = 60.dp,
+                    background = Color(color = 0XFFdaeaff),
+                    painter = painterResource(resource = Res.drawable.ic_warehouse),
+                    tint = Color(color = 0XFF2562ea)
+                )
+                Spacer(modifier = Modifier.padding(horizontal = 12.dp))
+                SharedInfo(
+                    item = TabData.WithStock(
+                        name = "Café Americano",
+                        stockAvailable = 4
+                    ),
+                    modifier = Modifier.weight(weight = 1f)
+                )
+
+
+                Button(
+                    onClick = onClick,
+                    modifier = Modifier
+                        .border(
+                            width = 1.dp,
+                            color = splashBackground,
+                            shape = RoundedCornerShape(size = 8.dp)
+                        ),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = splashBackground.copy(alpha = 0.1f),
+                        contentColor = splashBackground
+                    ),
+                    shape = RoundedCornerShape(size = 8.dp),
+                    contentPadding = PaddingValues(all = 12.dp)
+                ) {
+
+                    Icon(
+                        modifier = Modifier.size(size = 20.dp),
+                        painter = painterResource(resource = Res.drawable.ic_cart),
+                        contentDescription = "Ajustar",
+                        tint = splashBackground
+                    )
+                    Spacer(modifier = Modifier.width(width = 5.dp))
+                    Text(
+                        text = "Ajustar",
+                        color = splashBackground,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+            }
+        }
+    )
+
+}
+
 
 @Composable
 fun ProductCard(
     item: ProductUIState,
-    productViewModel: ProductViewModel,
+    inventoryViewModel: InventoryViewModel,
     isExpanded: Boolean,
     onToggleExpanded: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 4.dp
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column {
-            ProductCardHeader(
-                item = item,
-                isExpanded = isExpanded,
-                onToggleExpanded = onToggleExpanded
+    SharedCard(
+        modifier = Modifier.fillMaxWidth(),
+        isExpanded = isExpanded,
+        content = {
+            SharedCardHeader(
+                content = {
+                    SharedImage(
+                        size = 60.dp,
+                        background = Color(color = 0xFFF8F9FA),
+                        painter = painterResource(resource = Res.drawable.drink)
+                    )
+                    Spacer(modifier = Modifier.padding(horizontal = 12.dp))
+                    SharedInfo(
+                        item = TabData.WithProduct(
+                            productName = item.productName,
+                            volume = item.volume,
+                            unitPrice = item.unitPrice,
+                            casePrice = item.casePrice
+                        ), modifier = Modifier.weight(weight = 1f)
+                    )
+                    ExpandCollapseButton(
+                        isExpanded = isExpanded,
+                        onToggleExpanded = onToggleExpanded
+                    )
+                }
             )
+        })
 
-            ProductCardActions(
-                isExpanded = isExpanded
-            )
-        }
-    }
 }
 
 @Composable
-fun ProductCardHeader(
-    item: ProductUIState,
-    isExpanded: Boolean,
-    onToggleExpanded: () -> Unit
+fun SharedCardHeader(
+    content: @Composable RowScope.() -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ProductImage()
-
-        Spacer(modifier = Modifier.padding(horizontal = 12.dp))
-
-        ProductInfo(item = item, modifier = Modifier.weight(weight = 1f))
-
-        ExpandCollapseButton(
-            isExpanded = isExpanded,
-            onToggleExpanded = onToggleExpanded
-        )
-    }
+        verticalAlignment = Alignment.CenterVertically, content = content
+    )
 }
 
 @Composable
-fun ProductImage() {
+fun SharedImage(
+    size: Dp,
+    background: Color,
+    painter: Painter,
+    tint: Color? = null
+
+) {
     Box(
         modifier = Modifier
-            .size(60.dp)
+            .size(size = size)
             .background(
-                color = Color(0xFFF8F9FA),
-                shape = RoundedCornerShape(10.dp)
+                color = background,
+                shape = RoundedCornerShape(size = 10.dp)
             ),
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(resource = Res.drawable.drink),
-            contentDescription = "Producto",
-            modifier = Modifier.size(35.dp)
+            painter = painter,
+            contentDescription = "Icono",
+            modifier = Modifier.size(size = 35.dp),
+            colorFilter = tint?.let { ColorFilter.tint(it) }
         )
+
     }
 }
 
 @Composable
-fun ProductInfo(item: ProductUIState, modifier: Modifier) {
+fun SharedInfo(
+    item: TabData,
+    modifier: Modifier
+) {
     Column(
         modifier = modifier
     ) {
-        Text(
-            text = item.productName,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
-        Text(
-            text = item.volume,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.W600,
-            color = Color.Gray
-        )
-        TypeDesign(
-            type = "1",
-            price = "1.50"
-        )
-        TypeDesign(
-            type = "12",
-            price = "15.00"
-        )
+        when (item) {
+            is TabData.WithProduct -> {
+                Text(
+                    text = item.productName,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Text(
+                    text = item.volume,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W600,
+                    color = Color.Gray
+                )
+                TypeDesign(
+                    type = "1",
+                    price = "1.50"
+                )
+                TypeDesign(
+                    type = "12",
+                    price = "15.00"
+                )
+            }
+
+            is TabData.WithStock -> {
+                Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Stock: ${item.stockAvailable} disponibles", color = Color.Gray)
+            }
+        }
     }
 }
 
@@ -440,37 +626,21 @@ fun ActionButtons() {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        EditButton()
-        DeleteButton()
+        ActionButton(
+            text = "Editar",
+            backgroundColor = splashBackground.copy(alpha = 0.8f),
+            onClick = {
+
+            }
+        )
+        ActionButton(
+            text = "Eliminar",
+            backgroundColor = inputIconErrorColor.copy(alpha = 0.8f),
+            onClick = {
+
+            }
+        )
     }
-}
-
-@Composable
-fun EditButton() {
-    ActionButton(
-        icon = Icons.Default.Search, // Por ahora uso Search, pero debería ser un icono de editar
-        text = "Editar",
-        backgroundColor = Color(0xFFE8F5E8), // Verde claro
-        iconTint = Color(0xFF2E7D32), // Verde oscuro
-        textColor = Color(0xFF2E7D32),
-        onClick = {
-            // Aquí iría la lógica para editar
-        }
-    )
-}
-
-@Composable
-fun DeleteButton() {
-    ActionButton(
-        icon = Icons.Default.Close,
-        text = "Eliminar",
-        backgroundColor = Color(0xFFFFEBEE), // Rojo claro
-        iconTint = Color(0xFFD32F2F), // Rojo oscuro
-        textColor = Color(0xFFD32F2F),
-        onClick = {
-            // Aquí iría la lógica para eliminar
-        }
-    )
 }
 
 @Composable
@@ -499,7 +669,7 @@ fun TypeDesign(type: String, price: String) {
 fun DialogProductDesign(
     productUIState: ProductUIState,
     onDismissRequest: () -> Unit,
-    productViewModel: ProductViewModel
+    inventoryViewModel: InventoryViewModel
 ) {
     val isLoading = productUIState.productError == ProductError.Loading
 
@@ -537,7 +707,7 @@ fun DialogProductDesign(
                             contentDescription = "Cerrar",
                             tint = Color.Gray,
                             modifier = Modifier.size(size = 25.dp).clickable {
-                                productViewModel.setFieldNull()
+                                inventoryViewModel.setFieldNull()
                                 onDismissRequest()
                             }
                         )
@@ -551,7 +721,7 @@ fun DialogProductDesign(
                         isLoading = isLoading,
                         placeholder = "Eje: Coca cola ",
                         onValueChange = { newValue ->
-                            productViewModel.onFieldValueChange(
+                            inventoryViewModel.onFieldValueChange(
                                 field = ProductField.PRODUCT_NAME,
                                 value = newValue
                             )
@@ -567,7 +737,7 @@ fun DialogProductDesign(
                         text = "Medida (ej: 250ml, 1L)",
                         placeholder = "Eje:1L",
                         onValueChange = { newValue ->
-                            productViewModel.onFieldValueChange(
+                            inventoryViewModel.onFieldValueChange(
                                 field = ProductField.VOLUME,
                                 value = newValue
                             )
@@ -583,7 +753,7 @@ fun DialogProductDesign(
                         text = "Cantidad de Unidades por Cajilla",
                         placeholder = "Eje: 12",
                         onValueChange = { newValue ->
-                            productViewModel.onFieldValueChange(
+                            inventoryViewModel.onFieldValueChange(
                                 field = ProductField.AMOUNT_OF_CASE,
                                 value = newValue
                             )
@@ -606,7 +776,7 @@ fun DialogProductDesign(
                             placeholder = "0.00",
                             keyboardType = KeyboardType.Number,
                             onValueChange = { newValue ->
-                                productViewModel.onFieldValueChange(
+                                inventoryViewModel.onFieldValueChange(
                                     field = ProductField.UNIT_PRICE,
                                     value = newValue
                                 )
@@ -621,7 +791,7 @@ fun DialogProductDesign(
                             placeholder = "0.00",
                             keyboardType = KeyboardType.Number,
                             onValueChange = { newValue ->
-                                productViewModel.onFieldValueChange(
+                                inventoryViewModel.onFieldValueChange(
                                     field = ProductField.CASE_PRICE,
                                     value = newValue
                                 )
@@ -634,7 +804,7 @@ fun DialogProductDesign(
                     ButtonSharedLS(
                         buttonText = "Guardar Producto",
                         onClicked = {
-                            productViewModel.savedProduct {
+                            inventoryViewModel.savedProduct {
                                 onDismissRequest()
                             }
                         },
@@ -653,40 +823,21 @@ fun DialogProductDesign(
 
 @Composable
 fun ActionButton(
-    icon: ImageVector,
     text: String,
     backgroundColor: Color,
-    iconTint: Color,
-    textColor: Color,
     onClick: () -> Unit
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+    OutlinedButton(
+        onClick = onClick,
+        border = BorderStroke(width = 1.dp, color = Color.Transparent),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = backgroundColor,
+            contentColor = Color.White
+        ),
+        shape = RoundedCornerShape(size = 8.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .background(
-                    color = backgroundColor,
-                    shape = RoundedCornerShape(28.dp)
-                )
-                .clickable { onClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = text,
-                tint = iconTint,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Spacer(modifier = Modifier.padding(vertical = 4.dp))
-        Text(
-            text = text,
-            fontSize = 14.sp,
-            color = textColor,
-            fontWeight = FontWeight.Medium
-        )
+        Text(text = text)
+
     }
 }
 

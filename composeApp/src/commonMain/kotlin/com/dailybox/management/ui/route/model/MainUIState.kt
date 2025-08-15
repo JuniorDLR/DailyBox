@@ -11,7 +11,7 @@ data class MainUIState(
 
 enum class MainTab {
     DASHBOARD,
-    PRODUCTS,
+    INVENTORY,
     SALES,
     REPORTS,
     DEBT,

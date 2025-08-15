@@ -16,13 +16,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.screentab.DashboardScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
-import com.dailybox.management.ui.route.screentab.productScreen.ProductsScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
-import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
-import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
-import com.dailybox.management.ui.route.screentab.productScreen.viewmodel.ProductViewModel
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
+import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
 import com.dailybox.management.ui.route.shared.MainFabForTab
 import com.dailybox.management.ui.route.shared.MainTopBar
@@ -35,17 +35,17 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(
     mainViewModel: MainViewModel = koinViewModel(),
-    productViewModel: ProductViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
-    val productUIState by productViewModel.productUIState.collectAsState()
+    val productUIState by inventoryViewModel.productUIState.collectAsState()
 
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         MainTab.DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
-        MainTab.PRODUCTS -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+        MainTab.INVENTORY -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
         MainTab.SALES -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         MainTab.REPORTS -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         MainTab.DEBT -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -73,11 +73,11 @@ fun MainScreen(
                 selectedTab = mainUIState.selectedTab,
                 onAdd = {
                     when (mainUIState.selectedTab) {
-                        MainTab.PRODUCTS -> {
+                        MainTab.INVENTORY -> {
                             if (productUIState.uiDialogState.tab == TabField.PRODUCT) {
-                                productViewModel.showAddDialogPI(showDialog = ShowDialog.ProductDialog)
+                                inventoryViewModel.showAddDialogPI(showDialog = ShowDialog.ProductDialog)
                             } else {
-                                productViewModel.showAddDialogPI(showDialog = ShowDialog.StockDialog)
+                                inventoryViewModel.showAddDialogPI(showDialog = ShowDialog.StockDialog)
                             }
                         }
 
@@ -108,7 +108,7 @@ fun MainContent(
 ) {
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.PRODUCTS -> ProductsScreen(modifier = modifier, widthSizeClass = widthSizeClass)
+        MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.SALES -> SalesScreen(modifier)
         MainTab.REPORTS -> ReportsScreen(modifier)
         MainTab.DEBT -> DebtScreen(modifier)

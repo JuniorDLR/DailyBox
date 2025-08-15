@@ -31,7 +31,7 @@ import com.dailybox.management.ui.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dashboard
 import dailybox.composeapp.generated.resources.ic_debt
-import dailybox.composeapp.generated.resources.ic_products
+import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_sales
 import org.jetbrains.compose.resources.painterResource
 
@@ -134,7 +134,7 @@ fun ProductsSoldCard(height: Dp) {
         header = {
             HeaderLeadingIcon(
                 title = "Productos vendidos",
-                icon = painterResource(resource = Res.drawable.ic_products),
+                icon = painterResource(resource = Res.drawable.ic_inventory),
                 tint = Color(color = 0xFFFF6B35),
             )
         },

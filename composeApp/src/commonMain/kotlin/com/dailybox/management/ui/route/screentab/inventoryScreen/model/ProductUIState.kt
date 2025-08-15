@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.screentab.productScreen.model
+package com.dailybox.management.ui.route.screentab.inventoryScreen.model
 
 data class ProductUIState(
     val productName: String = "",

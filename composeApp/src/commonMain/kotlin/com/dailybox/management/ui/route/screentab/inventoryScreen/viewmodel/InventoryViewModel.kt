@@ -1,20 +1,20 @@
-package com.dailybox.management.ui.route.screentab.productScreen.viewmodel
+package com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductError
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductUIState
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductField
-import com.dailybox.management.ui.route.screentab.productScreen.model.ProductField.*
-import com.dailybox.management.ui.route.screentab.productScreen.model.ShowDialog
-import com.dailybox.management.ui.route.screentab.productScreen.model.TabField
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField.*
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ShowDialog
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ProductViewModel : ViewModel() {
+class InventoryViewModel : ViewModel() {
 
     private val _productUIState = MutableStateFlow(value = ProductUIState())
     val productUIState: StateFlow<ProductUIState> = _productUIState

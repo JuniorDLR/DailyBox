@@ -121,15 +121,19 @@ fun ButtonSharedLS(
     modifier: Modifier,
     buttonText: String,
     onClicked: () -> Unit,
-    isLoading: Boolean
+    isLoading: Boolean,
+    isCancel: Boolean = false
 ) {
+    val background  = if (isCancel) Color.White else loginButtonBackground
+    val border = if (isCancel) loginButtonBackground else Color.Transparent
+    val textColor = if(isCancel) loginButtonBackground else Color.White
     OutlinedButton(
         modifier = modifier,
         onClick = onClicked,
         enabled = !isLoading,
-        border = BorderStroke(width = 1.dp, color = Color.Transparent),
+        border = BorderStroke(width = 1.dp, color = border),
         colors = ButtonDefaults.buttonColors(
-            containerColor = loginButtonBackground,
+            containerColor = background,
             disabledContainerColor = loginButtonBackground.copy(alpha = 0.7f)
         )
     ) {
@@ -140,7 +144,7 @@ fun ButtonSharedLS(
                 strokeWidth = 3.dp
             )
         } else {
-            Text(text = buttonText, color = loginButtonTextColor, fontSize = 18.sp)
+            Text(text = buttonText, color = textColor, fontSize = 18.sp)
         }
     }
 
@@ -240,7 +244,7 @@ fun HeaderLS(
             fontSize = 36.sp,
             fontWeight = FontWeight.Bold,
             color = authTitleColor,
-            textAlign = TextAlign.Center ,
+            textAlign = TextAlign.Center,
             lineHeight = 42.sp
         )
 

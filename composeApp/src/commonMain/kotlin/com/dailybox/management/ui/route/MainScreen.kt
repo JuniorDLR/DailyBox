@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.MainTab
-import com.dailybox.management.ui.route.screentab.DashboardScreen.DashboardScreen
+import com.dailybox.management.ui.route.screentab.dashboardScreen.DashboardScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen

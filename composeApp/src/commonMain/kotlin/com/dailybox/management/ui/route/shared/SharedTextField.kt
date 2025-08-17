@@ -18,6 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.theme.backgroundField
+import com.dailybox.management.ui.theme.borderField
 import com.dailybox.management.ui.theme.splashBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,7 +27,7 @@ import com.dailybox.management.ui.theme.splashBackground
 fun CustomOutlinedTextField(
     textFieldData: TextFieldData
 ) {
-    val(
+    val (
         modifier,
         value,
         text,
@@ -69,10 +71,12 @@ fun CustomOutlinedTextField(
                 }
             },
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = backgroundField,
                 errorBorderColor = MaterialTheme.colorScheme.error,
                 unfocusedTextColor = Color.Gray,
                 focusedTextColor = Color.Black,
-                unfocusedBorderColor = Color.Gray,
+                unfocusedBorderColor = borderField,
                 focusedBorderColor = splashBackground
             )
         )

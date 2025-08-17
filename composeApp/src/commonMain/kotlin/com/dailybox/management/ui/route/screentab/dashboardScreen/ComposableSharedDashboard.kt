@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.screentab.DashboardScreen
+package com.dailybox.management.ui.route.screentab.dashboardScreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

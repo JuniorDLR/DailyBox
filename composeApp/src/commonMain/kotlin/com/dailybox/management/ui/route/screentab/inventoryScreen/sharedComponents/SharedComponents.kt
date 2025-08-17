@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -28,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -228,42 +228,37 @@ fun HandledInventory(
     content: LazyListScope.() -> Unit,
     onBackClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(color = appBackgroundColor),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        TopAppBar(
-            title = { Text(text = title) },
-            modifier = Modifier.fillMaxWidth(),
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Retroceder"
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = bottomNavBackground,
-                scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-                titleContentColor = MaterialTheme.colorScheme.onSurface
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = title) },
+                modifier = Modifier.fillMaxWidth(),
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Retroceder"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = bottomNavBackground,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                )
             )
-        )
+        },
+        containerColor = appBackgroundColor
+    ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .safeContentPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(paddingValues)
+                .padding(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content
         )
-
-
-
     }
-
 }
 

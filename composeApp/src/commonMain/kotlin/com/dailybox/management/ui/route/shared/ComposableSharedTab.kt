@@ -134,7 +134,8 @@ fun SharedExtendedFab(
 
 @Composable
 fun MainFabForTab(selectedTab: MainTab, onAdd: () -> Unit, productUIState: ProductUIState) {
-    val productNameTab = if (productUIState.uiDialogState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
+    val productNameTab =
+        if (productUIState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
     when (selectedTab) {
         INVENTORY -> SharedExtendedFab(text = productNameTab, onAdd = onAdd)
         SALES -> SharedExtendedFab(text = "Agregar ventas", onAdd = onAdd)

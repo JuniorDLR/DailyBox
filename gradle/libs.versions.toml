@@ -20,7 +20,7 @@ kotlin = "2.2.0"
 #kmp
 koin = "4.1.0"
 koinComposeMultiplatform = "4.1.0"
-navigationCompose = "2.8.0-alpha13"
+navigationCompose = "2.9.0-beta05"
 lifecycleViewModel = " 2.9.2"
 chrisBanesMaterial3WindowSizeClassMultiplatform = "0.5.0"
 compose-material3 = "1.7.3"

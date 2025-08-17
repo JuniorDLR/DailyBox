@@ -3,6 +3,7 @@ package com.dailybox.management.ui.authentication.signup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -107,6 +108,7 @@ fun SignUpBody(
             }
             item {
                 ButtonSharedLS(
+                    modifier = Modifier.fillMaxWidth(),
                     buttonText = "Crear cuenta",
                     onClicked = {
                         sigUpViewModel.onSignUpClicked(onLoginClicked)

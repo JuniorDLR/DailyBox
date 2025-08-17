@@ -1,0 +1,269 @@
+package com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
+import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.bottomNavBackground
+import com.dailybox.management.ui.theme.splashBackground
+
+
+@Composable
+fun ActionButton(
+    text: String,
+    backgroundColor: Color,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        border = BorderStroke(width = 1.dp, color = Color.Transparent),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = backgroundColor,
+            contentColor = Color.White
+        ),
+        shape = RoundedCornerShape(size = 8.dp),
+    ) {
+        Text(text = text)
+
+    }
+}
+
+@Composable
+fun SharedInfo(
+    item: TabData,
+    modifier: Modifier
+) {
+    Column(
+        modifier = modifier
+    ) {
+        when (item) {
+            is TabData.WithProduct -> {
+                Text(
+                    text = item.productName,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Text(
+                    text = item.volume,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W600,
+                    color = Color.Gray
+                )
+                TypeDesign(
+                    type = "1",
+                    price = "1.50"
+                )
+                TypeDesign(
+                    type = "12",
+                    price = "15.00"
+                )
+            }
+
+            is TabData.WithStock -> {
+                Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Stock: ${item.stockAvailable} disponibles", color = Color.Gray)
+            }
+        }
+    }
+}
+
+@Composable
+fun SharedCardHeader(
+    content: @Composable RowScope.() -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = 16.dp),
+        verticalAlignment = Alignment.CenterVertically, content = content
+    )
+}
+
+@Composable
+fun SharedImage(
+    size: Dp,
+    background: Color,
+    painter: Painter,
+    tint: Color? = null
+
+) {
+    Box(
+        modifier = Modifier
+            .size(size = size)
+            .background(
+                color = background,
+                shape = RoundedCornerShape(size = 10.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = "Icono",
+            modifier = Modifier.size(size = 35.dp),
+            colorFilter = tint?.let { ColorFilter.tint(it) }
+        )
+
+    }
+}
+
+@Composable
+fun SharedCard(
+    modifier: Modifier,
+    isExpanded: Boolean? = false,
+    content: @Composable ColumnScope.() -> Unit,
+    onDelete: () -> Unit = {},
+    onEdit: () -> Unit = {}
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(size = 12.dp),
+        content = {
+            Column {
+                content()
+                ProductCardActions(
+                    isExpanded = isExpanded == true,
+                    onDelete = onDelete,
+                    onEdit = onEdit,
+                )
+            }
+        }
+    )
+}
+
+@Composable
+fun <T> SharedList(
+    items: List<T>,
+    key: (item: T) -> Any,
+    modifier: Modifier = Modifier,
+    itemContent: @Composable (item: T) -> Unit
+
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = 8.dp)
+    ) {
+        items(
+            items = items,
+            key = key
+        ) { item ->
+            itemContent(item)
+
+        }
+    }
+}
+
+
+@Composable
+fun TabShared(
+    selected: Boolean,
+    onClick: () -> Unit,
+    text: String
+) {
+
+    Tab(
+        modifier = Modifier
+            .height(height = 35.dp)
+            .background(
+                color = if (selected) splashBackground else Color.White,
+                shape = RoundedCornerShape(size = 10.dp)
+            ),
+        selected = selected,
+        onClick = onClick,
+        text = { Text(text = text) },
+        selectedContentColor = Color.White,
+        unselectedContentColor = Color.Black
+    )
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HandledInventory(
+    title: String,
+    content: LazyListScope.() -> Unit,
+    onBackClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(color = appBackgroundColor),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        TopAppBar(
+            title = { Text(text = title) },
+            modifier = Modifier.fillMaxWidth(),
+            navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Retroceder"
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = bottomNavBackground,
+                scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                titleContentColor = MaterialTheme.colorScheme.onSurface
+            )
+        )
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .safeContentPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content
+        )
+
+
+
+    }
+
+}
+

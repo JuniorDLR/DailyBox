@@ -6,7 +6,6 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductE
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField.*
-import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ShowDialog
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,39 +59,11 @@ class InventoryViewModel : ViewModel() {
     fun selectContentTab(tabField: TabField) {
         _productUIState.update { productUIState ->
             productUIState.copy(
-                uiDialogState = productUIState.uiDialogState.copy(
-                    tab = tabField
-                )
+                tab = tabField
             )
         }
     }
 
-    fun showAddDialogPI(showDialog: ShowDialog) {
-        when (_productUIState.value.uiDialogState.tab) {
-            TabField.PRODUCT -> {
-                setFieldNull()
-                _productUIState.update { productUIState ->
-                    productUIState.copy(
-                        uiDialogState = productUIState.uiDialogState.copy(
-                            dialog = showDialog
-                        )
-                    )
-                }
-            }
-
-            TabField.STOCK -> {
-                _productUIState.update { productUIState ->
-                    productUIState.copy(
-                        uiDialogState = productUIState.uiDialogState.copy(
-                            dialog = showDialog
-                        )
-                    )
-
-                }
-            }
-
-        }
-    }
 
     fun savedProduct(onSuccess: () -> Unit) {
         viewModelScope.launch {
@@ -198,9 +169,7 @@ class InventoryViewModel : ViewModel() {
                 casePrice = "",
                 casePriceError = null,
                 productError = ProductError.Pdl,
-                uiDialogState = it.uiDialogState.copy(
-                    dialog = ShowDialog.None
-                )
+                tab = TabField.PRODUCT
 
             )
         }

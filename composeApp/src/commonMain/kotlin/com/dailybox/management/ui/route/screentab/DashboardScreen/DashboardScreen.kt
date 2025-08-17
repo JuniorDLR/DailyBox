@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.screentab
+package com.dailybox.management.ui.route.screentab.DashboardScreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dailybox.management.ui.route.shared.CardDesign
-import com.dailybox.management.ui.route.shared.ContentPrimaryAndSupporting
-import com.dailybox.management.ui.route.shared.HeaderLeadingIcon
-import com.dailybox.management.ui.route.shared.HeaderTrailingIcon
-import com.dailybox.management.ui.route.shared.TopDebt
-import com.dailybox.management.ui.route.shared.VerticalSeparator
 import com.dailybox.management.ui.theme.dashboardCardBrush
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import com.dailybox.management.ui.theme.splashBackground

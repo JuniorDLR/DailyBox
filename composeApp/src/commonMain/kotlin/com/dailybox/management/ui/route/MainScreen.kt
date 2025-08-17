@@ -13,14 +13,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.MainTab
-import com.dailybox.management.ui.route.screentab.DashboardScreen
+import com.dailybox.management.ui.route.screentab.DashboardScreen.DashboardScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
-import com.dailybox.management.ui.route.screentab.inventoryScreen.InventoryScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
-import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ShowDialog
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
@@ -36,7 +36,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MainScreen(
     mainViewModel: MainViewModel = koinViewModel(),
     inventoryViewModel: InventoryViewModel = koinViewModel(),
-    widthSizeClass: WindowWidthSizeClass
+    widthSizeClass: WindowWidthSizeClass,
+    navigationTo: (String) -> Unit
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
@@ -69,15 +70,15 @@ fun MainScreen(
         },
         floatingActionButton = {
             MainFabForTab(
-                productUIState=productUIState,
+                productUIState = productUIState,
                 selectedTab = mainUIState.selectedTab,
                 onAdd = {
                     when (mainUIState.selectedTab) {
                         MainTab.INVENTORY -> {
-                            if (productUIState.uiDialogState.tab == TabField.PRODUCT) {
-                                inventoryViewModel.showAddDialogPI(showDialog = ShowDialog.ProductDialog)
+                            if (productUIState.tab == TabField.PRODUCT) {
+                                navigationTo(AppScreen.AddProduct.route)
                             } else {
-                                inventoryViewModel.showAddDialogPI(showDialog = ShowDialog.StockDialog)
+                                navigationTo(AppScreen.AddStockScreen.route)
                             }
                         }
 

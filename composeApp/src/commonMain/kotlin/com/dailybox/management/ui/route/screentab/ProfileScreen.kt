@@ -15,29 +15,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
+import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
+import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.theme.appBackgroundColor
-import com.dailybox.management.ui.theme.splashBackground
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier) {
@@ -133,37 +128,44 @@ fun ChangePasswordCard() {
             )
 
 
-            InputTextProfile(
-                modifier = Modifier.fillMaxWidth(),
-                value = "",
-                text = "Contraseña Actual",
-                placeholder = "Ingrese su contraseña actual",
-                onValueChange = { }
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = "",
+                    text = "Contraseña Actual",
+                    placeholder = "Ingrese su contraseña actual",
+                    onValueChange = { }
+                )
 
             )
 
 
-            InputTextProfile(
-                modifier = Modifier.fillMaxWidth(),
-                value = "",
-                text = "Nueva Contraseña",
-                placeholder = "Ingrese la nueva Contraseña",
-                onValueChange = { },
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = "",
+                    text = "Nueva Contraseña",
+                    placeholder = "Ingrese la nueva Contraseña",
+                    onValueChange = { },
+                )
             )
 
 
-            InputTextProfile(
-                modifier = Modifier.fillMaxWidth(),
-                value = "",
-                text = "Confirmar Nueva Contraseña",
-                placeholder = "Confirme la nueva Contraseña",
-                onValueChange = { }
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = "",
+                    text = "Confirmar Nueva Contraseña",
+                    placeholder = "Confirme la nueva Contraseña",
+                    onValueChange = { }
+                )
 
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             ButtonSharedLS(
+                modifier = Modifier.fillMaxWidth(),
                 buttonText = "Cambiar Contraseña",
                 onClicked = {},
                 isLoading = false,
@@ -173,57 +175,4 @@ fun ChangePasswordCard() {
 }
 
 
-@Composable
-fun InputTextProfile(
-    modifier: Modifier,
-    value: String,
-    text: String,
-    placeholder: String,
-    onValueChange: (String) -> Unit,
-    keyboardType: KeyboardType? = null,
-    isLoading: Boolean = false,
-    warningError: String? = null
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = 4.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
-        Text(text = text, fontSize = 15.sp)
-        OutlinedTextField(
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            maxLines = 1,
-            minLines = 1,
-            isError = warningError != null,
-            value = value,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = keyboardType ?: KeyboardType.Text
-            ),
-            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
-            onValueChange = { newValue ->
-                onValueChange(newValue)
-            },
-            shape = RoundedCornerShape(size = 12.dp),
-            supportingText = {
-                if (warningError != null) {
-                    Text(
-                        text = warningError,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Start
-                    )
-                }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                errorBorderColor = MaterialTheme.colorScheme.error,
-                unfocusedTextColor = Color.Gray,
-                focusedTextColor = Color.Black,
-                unfocusedBorderColor = Color.Gray,
-                focusedBorderColor = splashBackground
-            )
-        )
-    }
-}
 

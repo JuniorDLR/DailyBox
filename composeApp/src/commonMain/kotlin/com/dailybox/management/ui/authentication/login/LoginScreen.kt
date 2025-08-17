@@ -168,6 +168,7 @@ fun AuthFormContent(
             }
             item {
                 ButtonSharedLS(
+                    modifier = Modifier.fillMaxWidth(),
                     buttonText = "Iniciar sesión",
                     isLoading = isLoading,
                     onClicked = {

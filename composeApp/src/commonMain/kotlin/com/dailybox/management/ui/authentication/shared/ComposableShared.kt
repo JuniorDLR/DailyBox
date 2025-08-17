@@ -118,12 +118,13 @@ fun AuthFormShared(
 
 @Composable
 fun ButtonSharedLS(
+    modifier: Modifier,
     buttonText: String,
     onClicked: () -> Unit,
     isLoading: Boolean
 ) {
     OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         onClick = onClicked,
         enabled = !isLoading,
         border = BorderStroke(width = 1.dp, color = Color.Transparent),

@@ -104,6 +104,16 @@ val dashboardCardBrush = Brush.verticalGradient(
     )
 )
 
+//Stock
+
+val tintIconStock = Color(color = 0xFF3B82F6)
+val textColorUnit = Color(color = 0xFF1D4ED8)
+val backgroundIconStock = Color(color = 0xFFDBEAFE)
+val textColorDate = Color(color = 0xFF047857)
+val backgroundIconDate = Color(color =0xFFECFDF5 )
+val tintIconDate = Color(color = 0xFF10B981)
+
+
 // SOMBRAS
 val shadowDark = Color(0x80000000) // Negro con transparencia para sombras oscuras
 val shadowLight = Color(0x1A000000) // Negro con baja transparencia para sombras suaves
@@ -111,3 +121,24 @@ val shadowLight = Color(0x1A000000) // Negro con baja transparencia para sombras
 // FOCUS RING
 val focusRingColor = Color(0xFF10B981) // Color verde del ring de focus
 val focusRingLightColor = Color(0x1A10B981) // Color verde con transparencia del ring de focus
+
+/*
+*
+* Colores del Nuevo Diseño:
+Borde de la tarjeta: 0xFFE5E7EB
+Fondo del icono azul:
+Color del icono azul: 0xFF3B82F6
+Texto gris medio: 0xFF4B5563
+Texto gris oscuro: 0xFF1F2937
+Fondo del badge azul: 0xFFDBEAFE
+Texto del badge azul: 0xFF1D4ED8
+
+Fondo del badge verde: 0xFFD1FAE5
+Texto del badge verde: 0xFF047857
+Fondo de la tarjeta tipo: 0xFFECFDF5
+Borde de la tarjeta tipo: 0xFFA7F3D0
+Color del icono carrito: 0xFF059669
+Texto del tipo: 0xFF059669
+*
+*
+* */

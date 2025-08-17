@@ -13,10 +13,12 @@ import com.dailybox.management.ui.authentication.signup.SignUpScreen
 import com.dailybox.management.ui.route.MainScreen
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.DebtScreen
-import com.dailybox.management.ui.route.screentab.inventoryScreen.InventoryScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
 
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -48,18 +50,32 @@ fun App() {
 
             }
             composable(route = AppScreen.SignUp.route) {
-                SignUpScreen(
-                    onLoginClicked = {
-                        navController.navigate(route = AppScreen.Login.route)
-                    })
+                SignUpScreen(onLoginClicked = {
+                    navController.navigate(route = AppScreen.Login.route)
+                })
             }
 
-            composable(route = AppScreen.HomeScreen.route) { MainScreen(widthSizeClass = widthSizeClass) }
+            composable(route = AppScreen.HomeScreen.route) {
+                MainScreen(widthSizeClass = widthSizeClass, navigationTo = { route ->
+                    navController.navigate(route = route)
+
+                })
+            }
             composable(route = AppScreen.ProductsScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
             composable(route = AppScreen.DebtScreen.route) { DebtScreen() }
             composable(route = AppScreen.ProfileScreen.route) { ProfileScreen() }
+            composable(route = AppScreen.AddProduct.route) {
+                AddProductScreen {
+                    navController.popBackStack()
+                }
+            }
+            composable(route = AppScreen.AddStockScreen.route) {
+                AddStockScreen(onBackClick = {
+                    navController.popBackStack()
+                })
+            }
         }
     }
 }

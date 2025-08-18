@@ -34,7 +34,7 @@ fun App() {
         val navController = rememberNavController()
         NavHost(
             navController = navController,
-            startDestination = AppScreen.InventoryMovementScreen.route
+            startDestination = AppScreen.HomeScreen.route
         ) {
 
             composable(route = AppScreen.Login.route) {

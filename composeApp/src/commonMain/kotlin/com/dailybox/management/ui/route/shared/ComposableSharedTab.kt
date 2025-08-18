@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
+import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.BottomNavItem
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.model.MainTab.*
@@ -152,7 +153,8 @@ fun TopAppBarShared(
     showNavigationIcon: Boolean = false,
     onNavigationClick: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior,
-    selectedTab: MainTab
+    selectedTab: MainTab,
+    navigationTo: (String) -> Unit
 ) {
 
     var expanded by remember { mutableStateOf(value = false) }
@@ -204,9 +206,13 @@ fun TopAppBarShared(
                 )
 
             ) {
-                GetOptionByScreen(selectedTab = selectedTab) {
-                    expanded = false
-                }
+                GetOptionByScreen(
+                    selectedTab = selectedTab,
+                    onDismissRequest = {
+                        expanded = false
+                    },
+                    navigationTo = navigationTo
+                )
             }
 
 
@@ -263,10 +269,14 @@ fun TopAppBarShared(
 }
 
 @Composable
-fun GetOptionByScreen(selectedTab: MainTab, onDismissRequest: () -> Unit) {
+fun GetOptionByScreen(
+    selectedTab: MainTab,
+    onDismissRequest: () -> Unit,
+    navigationTo: (String) -> Unit
+) {
     return when (selectedTab) {
         DASHBOARD -> DashboardOption(onDismissRequest)
-        INVENTORY -> InventoryOption(onDismissRequest)
+        INVENTORY -> InventoryOption(onDismissRequest, navigationTo)
         SALES -> {}
         REPORTS -> {}
         DEBT -> {}
@@ -275,7 +285,7 @@ fun GetOptionByScreen(selectedTab: MainTab, onDismissRequest: () -> Unit) {
 }
 
 @Composable
-fun InventoryOption(onDismissRequest: () -> Unit) {
+fun InventoryOption(onDismissRequest: () -> Unit, navigationTo: (String) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = 5.dp),
         horizontalAlignment = Alignment.Start
@@ -334,6 +344,7 @@ fun InventoryOption(onDismissRequest: () -> Unit) {
         DropItemShared(
             text = "Movimientos de inventario",
             onItemClick = {
+                navigationTo(AppScreen.InventoryMovementScreen.route)
                 onDismissRequest()
             },
             leadingIcon = painterResource(Res.drawable.ic_stock_log)
@@ -503,7 +514,8 @@ fun MainTopBar(
     selectedTab: MainTab,
     showNavigationIcon: Boolean = false,
     onNavigationClick: (() -> Unit)? = null,
-    scrollBehavior: TopAppBarScrollBehavior
+    scrollBehavior: TopAppBarScrollBehavior,
+    navigationTo: (String) -> Unit
 ) {
     when (selectedTab) {
         DASHBOARD -> TopAppBarShared(
@@ -511,7 +523,8 @@ fun MainTopBar(
             selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
 
         INVENTORY -> TopAppBarShared(
@@ -520,6 +533,7 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
 
         SALES -> TopAppBarShared(
@@ -528,6 +542,7 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
 
         REPORTS -> TopAppBarShared(
@@ -536,6 +551,7 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
 
         DEBT -> TopAppBarShared(
@@ -544,6 +560,7 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
 
         PROFILE -> TopAppBarShared(
@@ -552,6 +569,7 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
+            navigationTo = navigationTo
         )
     }
 }

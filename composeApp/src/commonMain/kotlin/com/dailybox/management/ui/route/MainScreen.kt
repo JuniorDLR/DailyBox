@@ -60,7 +60,11 @@ fun MainScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = appBackgroundColor,
         topBar = {
-            MainTopBar(selectedTab = mainUIState.selectedTab, scrollBehavior = scrollBehavior)
+            MainTopBar(
+                selectedTab = mainUIState.selectedTab,
+                scrollBehavior = scrollBehavior,
+                navigationTo = navigationTo
+            )
         },
         bottomBar = {
             MainBottomNavigation(

@@ -68,7 +68,6 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedInfo
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedList
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.TabShared
-import com.dailybox.management.ui.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.ic_warehouse
 
@@ -319,7 +318,6 @@ fun StockCard(
         content = {
             SharedCardHeader {
                 SharedImage(
-                    size = 60.dp,
                     background = Color(color = 0XFFdaeaff),
                     painter = painterResource(resource = Res.drawable.ic_warehouse),
                     tint = Color(color = 0XFF2562ea)
@@ -349,7 +347,6 @@ fun StockCard(
                     shape = RoundedCornerShape(size = 8.dp),
                     contentPadding = PaddingValues(all = 12.dp)
                 ) {
-
                     Icon(
                         modifier = Modifier.size(size = 20.dp),
                         painter = painterResource(resource = Res.drawable.ic_cart),
@@ -390,7 +387,6 @@ fun ProductCard(
             SharedCardHeader(
                 content = {
                     SharedImage(
-                        size = 60.dp,
                         background = Color(color = 0xFFF8F9FA),
                         painter = painterResource(resource = Res.drawable.drink)
                     )
@@ -485,11 +481,11 @@ fun ActionButtons(
             backgroundColor = splashBackground.copy(alpha = 0.8f),
             onClick = onEdit
         )
-        ActionButton(
+  /*      ActionButton(
             text = "Eliminar",
             backgroundColor = inputIconErrorColor.copy(alpha = 0.8f),
             onClick = onDelete
-        )
+        )*/
     }
 }
 
@@ -516,11 +512,3 @@ fun TypeDesign(type: String, price: String) {
 }
 
 
-@Composable
-fun DialogProductDesign(
-    dynamicText: Pair<String, String>,
-    productUIState: ProductUIState,
-    onDismissRequest: () -> Unit,
-    inventoryViewModel: InventoryViewModel
-) {
-}

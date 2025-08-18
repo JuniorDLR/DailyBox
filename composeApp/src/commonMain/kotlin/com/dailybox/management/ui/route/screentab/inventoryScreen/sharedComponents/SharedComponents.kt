@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
@@ -57,16 +56,16 @@ fun ActionButton(
     onClick: () -> Unit
 ) {
     OutlinedButton(
+        modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         border = BorderStroke(width = 1.dp, color = Color.Transparent),
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor,
             contentColor = Color.White
         ),
-        shape = RoundedCornerShape(size = 8.dp),
+        shape = RoundedCornerShape(size = 8.dp)
     ) {
         Text(text = text)
-
     }
 }
 
@@ -103,8 +102,8 @@ fun SharedInfo(
             }
 
             is TabData.WithStock -> {
-                Text(text = item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(text = "Stock: ${item.stockAvailable} disponibles", color = Color.Gray)
+                Text(text = item.name, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Stock: ${item.stockAvailable} disponibles",fontSize = 14.sp, color = Color.Gray)
             }
         }
     }
@@ -124,7 +123,6 @@ fun SharedCardHeader(
 
 @Composable
 fun SharedImage(
-    size: Dp,
     background: Color,
     painter: Painter,
     tint: Color? = null
@@ -132,7 +130,7 @@ fun SharedImage(
 ) {
     Box(
         modifier = Modifier
-            .size(size = size)
+            .size(size = 45.dp,)
             .background(
                 color = background,
                 shape = RoundedCornerShape(size = 10.dp)
@@ -142,7 +140,7 @@ fun SharedImage(
         Image(
             painter = painter,
             contentDescription = "Icono",
-            modifier = Modifier.size(size = 35.dp),
+            modifier = Modifier.size(size = 30.dp),
             colorFilter = tint?.let { ColorFilter.tint(it) }
         )
 
@@ -185,7 +183,7 @@ fun <T> SharedList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 8.dp)
+        verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
         items(
             items = items,

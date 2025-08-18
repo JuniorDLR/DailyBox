@@ -81,7 +81,9 @@ fun App() {
                 })
             }
             composable(route = AppScreen.InventoryMovementScreen.route) {
-                InventoryMovementScreen(onBackClick = {})
+                InventoryMovementScreen(onBackClick = {
+                    navController.popBackStack()
+                })
             }
         }
     }

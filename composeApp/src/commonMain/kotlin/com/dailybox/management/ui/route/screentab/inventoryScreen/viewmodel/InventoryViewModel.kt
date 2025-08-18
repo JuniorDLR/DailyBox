@@ -2,6 +2,8 @@ package com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.Chip
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.MovementUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
@@ -17,6 +19,9 @@ class InventoryViewModel : ViewModel() {
 
     private val _productUIState = MutableStateFlow(value = ProductUIState())
     val productUIState: StateFlow<ProductUIState> = _productUIState
+
+    private val _movementUIState = MutableStateFlow(value = MovementUIState())
+    val movementUIState: StateFlow<MovementUIState> = _movementUIState
 
     fun onFieldValueChange(field: ProductField, value: String) {
 
@@ -54,6 +59,12 @@ class InventoryViewModel : ViewModel() {
             }
         }
 
+    }
+
+    fun selectChip(chip: Chip){
+        _movementUIState.update { movementUIState ->
+            movementUIState.copy(selectedChip = chip)
+        }
     }
 
     fun selectContentTab(tabField: TabField) {

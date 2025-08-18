@@ -6,7 +6,7 @@ sealed class AppScreen(val route: String) {
     object SignUp : AppScreen(route = "SignUp")
 
     object HomeScreen : AppScreen(route = "Home")
-    object ProductsScreen : AppScreen(route = "Products")
+    object InventoryScreen : AppScreen(route = "Inventory")
     object SalesScreen : AppScreen(route = "Sales")
     object ReportsScreen : AppScreen(route = "Reports")
     object DebtScreen : AppScreen(route = "Debt")
@@ -14,6 +14,7 @@ sealed class AppScreen(val route: String) {
     object AddProduct : AppScreen(route = "AddProduct")
 
     object AddStockScreen : AppScreen(route = "AddStock")
+    object InventoryMovementScreen : AppScreen(route = "InventoryMovement")
 
 }
 

@@ -1,6 +1,7 @@
 package com.dailybox.management.ui.route.shared
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.input.KeyboardType
 
 data class TextFieldData(
@@ -12,5 +13,6 @@ data class TextFieldData(
     val keyboardType: KeyboardType? = null,
     val isLoading: Boolean = false,
     val warningError: String? = null,
+    val trailingIcon: Painter? = null,
 
 )

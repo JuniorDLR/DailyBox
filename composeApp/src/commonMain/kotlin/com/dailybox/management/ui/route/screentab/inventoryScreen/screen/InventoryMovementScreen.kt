@@ -1,10 +1,342 @@
 package com.dailybox.management.ui.route.screentab.inventoryScreen.screen
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.Chip
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.MovementUIState
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
+import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
+import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
+import com.dailybox.management.ui.route.shared.SearchCustomShared
+import com.dailybox.management.ui.route.shared.SharedSearchBar
+import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.theme.loginButtonBackground
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.calendar
+import dailybox.composeapp.generated.resources.ic_filter
+import dailybox.composeapp.generated.resources.ic_inbox_empty
+import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun InventoryMovementScreen() {
+fun InventoryMovementScreen(
+    onBackClick: () -> Unit, inventoryViewModel: InventoryViewModel = koinViewModel()
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+    ) {
+        InventoryMovementBody(
+            onBackClick = onBackClick, inventoryViewModel = inventoryViewModel
+        )
+    }
+}
+
+@Composable
+fun InventoryMovementBody(
+    onBackClick: () -> Unit, inventoryViewModel: InventoryViewModel
+) {
+
+    val movementUIState by inventoryViewModel.movementUIState.collectAsState()
+
+    HandledInventory(
+        title = "Movimientos de Inventario", onBackClick = onBackClick, content = {
+            item {
+                RecordMovement(
+                    movementUIState = movementUIState, inventoryViewModel = inventoryViewModel
+                )
+            }
+            items(10) {
+                ResultMovement()
+            }
+            item {
+                EmptyFilter()
+            }
+
+        })
+}
+
+@Composable
+fun ResultMovement() {
+
+}
+
+@Composable
+fun RecordMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+
+    var showDialog by remember { mutableStateOf(value = false) }
+    Card(
+        modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ), border = BorderStroke(
+            width = 1.dp, color = Color.White
+        ), elevation = CardDefaults.cardElevation(
+            defaultElevation = 18.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row {
+                Column(modifier = Modifier.weight(weight = 1f)) {
+                    Text(
+                        text = "Historial de Movimientos",
+                        fontSize = 20.sp,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Mostrando 3 de 3 movimientos",
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                IconButton(onClick = {
+                    showDialog = !showDialog
+                }) {
+                    Image(
+                        painter = painterResource(resource = Res.drawable.ic_filter),
+                        contentDescription = "Filtro",
+                        colorFilter = ColorFilter.tint(color = loginButtonBackground),
+                        modifier = Modifier.size(size = 30.dp)
+                    )
+                }
+
+            }
+            SharedSearchBar(
+                placeholder = "Buscar por producto,descripcion o ID...",
+                query = "",
+                onQueryChange = {})
+            FilterOption(movementUIState, inventoryViewModel)
 
 
+        }
+
+    }
+
+    if (showDialog) {
+        DialogMovement(
+            onDismissRequest = {
+                showDialog = false
+            })
+    }
+}
+
+@Composable
+fun DialogMovement(onDismissRequest: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismissRequest, properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
+        ), content = {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .background(color = Color.White, shape = RoundedCornerShape(size = 16.dp))
+                    .padding(all = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(space = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                HeaderMovement(onClick = onDismissRequest)
+                SectionDate()
+                SearchCustomShared(
+                    title = "Producto",
+                    placeholder = "Todos..."
+                )
+                SearchCustomShared(
+                    title = "Tipo de Movimiento",
+                    placeholder = "Todos..."
+                )
+                SectionButton(
+                    onCancel = onDismissRequest,
+                    onConfirm = {}
+                )
+
+            }
+        })
+}
+
+@Composable
+fun SectionDate() {
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(space = 10.dp)
+    ) {
+        CustomOutlinedTextField(
+            textFieldData = TextFieldData(
+                modifier = Modifier.weight(weight = 1f),
+                value = "",
+                text = "Desde",
+                placeholder = "dd/mm/aaaa",
+                onValueChange = {},
+                isLoading = false,
+                warningError = null,
+                trailingIcon = painterResource(resource = Res.drawable.calendar)
+            )
+        )
+        CustomOutlinedTextField(
+            textFieldData = TextFieldData(
+                modifier = Modifier.weight(weight = 1f),
+                value = "",
+                text = "Hasta",
+                placeholder = "dd/mm/aaaa",
+                onValueChange = {},
+                isLoading = false,
+                warningError = null,
+                trailingIcon = painterResource(resource = Res.drawable.calendar)
+            )
+        )
+    }
+}
+
+@Composable
+fun HeaderMovement(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "Filtros de Movimientos",
+            color = Color.Black,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            modifier = Modifier.weight(weight = 1f)
+        )
+
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = "Cerrar",
+            tint = Color.Gray,
+            modifier = Modifier.size(size = 30.dp).clickable(onClick = onClick)
+        )
+    }
+}
+
+@Composable
+fun FilterOption(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        ChipDesign(
+            selected = movementUIState.selectedChip == Chip.ALL, onClick = {
+                inventoryViewModel.selectChip(chip = Chip.ALL)
+            }, label = "Todos"
+        )
+        ChipDesign(
+            selected = movementUIState.selectedChip == Chip.SALES, onClick = {
+                inventoryViewModel.selectChip(chip = Chip.SALES)
+            }, label = "Ventas"
+        )
+        ChipDesign(
+            selected = movementUIState.selectedChip == Chip.PURCHASE, onClick = {
+                inventoryViewModel.selectChip(chip = Chip.PURCHASE)
+            }, label = "Compras"
+        )
+        ChipDesign(
+            selected = movementUIState.selectedChip == Chip.ADJUST, onClick = {
+                inventoryViewModel.selectChip(chip = Chip.ADJUST)
+            }, label = "Ajustes"
+        )
+    }
+
+}
+
+@Composable
+fun ChipDesign(
+    selected: Boolean, onClick: () -> Unit, label: String
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text = label) },
+        shape = RoundedCornerShape(size = 12.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            selectedContainerColor = loginButtonBackground,
+            labelColor = Color.Black.copy(alpha = 0.4f),
+            selectedLabelColor = Color.White
+        ),
+        border = BorderStroke(
+            width = 1.dp, color = Color.Transparent
+        ),
+        elevation = FilterChipDefaults.filterChipElevation(
+            elevation = 2.dp, pressedElevation = 2.dp
+        )
+    )
+}
+
+@Composable
+fun EmptyFilter() {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = 26.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(resource = Res.drawable.ic_inbox_empty),
+                contentDescription = "Vacio",
+                modifier = Modifier.size(size = 30.dp),
+                colorFilter = ColorFilter.tint(color = Color.Gray)
+            )
+            Spacer(modifier = Modifier.height(height = 12.dp))
+            Text(
+                text = "No hay movimientos registrados", color = Color.Gray,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
 
 }

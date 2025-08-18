@@ -21,10 +21,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
+import com.dailybox.management.ui.route.shared.SearchCustomShared
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.theme.backgroundDateContainer
 import com.dailybox.management.ui.theme.backgroundIconDate
@@ -105,40 +106,21 @@ fun CardStockDesign() {
             verticalArrangement = Arrangement.spacedBy(space = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SearchCustomStock()
+            SearchCustomShared()
             SectionStockAndMovements()
             MovementType()
             SectionAmountCase()
             TotalPrice()
-            SectionButton()
+            SectionButton(
+                onCancel = {},
+                onConfirm = {}
+            )
         }
     }
 
 }
 
-@Composable
-fun SectionButton() {
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp)
-    ) {
-        ButtonSharedLS(
-            modifier = Modifier.weight(weight = 1f),
-            buttonText = "Cancelar",
-            onClicked = {},
-            isLoading = false,
-            isCancel = true
-        )
-        ButtonSharedLS(
-            modifier = Modifier.weight(weight = 1f),
-            buttonText = "Guardar",
-            onClicked = {},
-            isLoading = false
-        )
-    }
-}
 
 @Composable
 fun TotalPrice() {
@@ -334,26 +316,6 @@ fun IconDesign(
             tint = iconTint,
             modifier = Modifier.size(size = 20.dp)
         )
-    }
-}
-
-@Composable
-fun SearchCustomStock() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 8.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
-        Text(text = "Producto")
-        ProductsSearchBar(
-            query = "",
-            placeholder = "Buscar producto...",
-            isSearchStock = true,
-            onQueryChange = {
-
-            }
-        )
-
     }
 }
 

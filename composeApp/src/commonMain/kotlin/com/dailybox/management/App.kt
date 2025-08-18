@@ -19,6 +19,7 @@ import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
+import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryMovementScreen
 
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -31,7 +32,10 @@ fun App() {
         val windowSizeClass = calculateWindowSizeClass()
         val widthSizeClass = windowSizeClass.widthSizeClass
         val navController = rememberNavController()
-        NavHost(navController = navController, startDestination = AppScreen.HomeScreen.route) {
+        NavHost(
+            navController = navController,
+            startDestination = AppScreen.InventoryMovementScreen.route
+        ) {
 
             composable(route = AppScreen.Login.route) {
                 LoginScreen(
@@ -61,7 +65,7 @@ fun App() {
 
                 })
             }
-            composable(route = AppScreen.ProductsScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
+            composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
             composable(route = AppScreen.DebtScreen.route) { DebtScreen() }
@@ -75,6 +79,9 @@ fun App() {
                 AddStockScreen(onBackClick = {
                     navController.popBackStack()
                 })
+            }
+            composable(route = AppScreen.InventoryMovementScreen.route) {
+                InventoryMovementScreen(onBackClick = {})
             }
         }
     }

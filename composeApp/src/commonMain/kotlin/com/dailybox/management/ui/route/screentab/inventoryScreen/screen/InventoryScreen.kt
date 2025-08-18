@@ -14,12 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -49,8 +44,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -68,6 +61,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedInfo
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedList
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.TabShared
+import com.dailybox.management.ui.route.shared.SharedSearchBar
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.ic_warehouse
 
@@ -184,10 +178,11 @@ fun ProductsBody(
                 text = "Stocks"
             )
         }
-        ProductsSearchBar(
+        SharedSearchBar(
             query = query,
             placeholder = "Buscar por nombre...",
-            onQueryChange = { query = it })
+            onQueryChange = { query = it }
+        )
 
 
         when (selectedTab) {
@@ -236,78 +231,6 @@ fun ProductsBody(
     }
 }
 
-
-@Composable
-fun ProductsSearchBar(
-    placeholder: String,
-    query: String,
-    onQueryChange: (String) -> Unit,
-    isSearchStock: Boolean = false
-) {
-
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp)),
-        placeholder = {
-            Text(
-                text = placeholder,
-                color = if (isSearchStock) Color.Black else Color.Gray
-            )
-        },
-        leadingIcon = if (!isSearchStock) {
-            {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Buscar",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        } else null,
-        trailingIcon = {
-            if (!isSearchStock) {
-                if (query.isNotEmpty()) {
-                    IconButton(
-                        onClick = { onQueryChange("") }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "Limpiar búsqueda",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(size = 20.dp)
-                        )
-                    }
-                }
-            } else {
-                Icon(
-                    imageVector = if (isFocused) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (isFocused) "Contraer" else "Expandir",
-                    tint = Color.Gray,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            disabledContainerColor = Color.White,
-            focusedBorderColor = Color.Gray,
-            unfocusedBorderColor = Color.Gray.copy(alpha = 0.4f),
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black,
-            cursorColor = Color.Black,
-            focusedPlaceholderColor = Color.Gray,
-            unfocusedPlaceholderColor = Color.Gray
-        ),
-        shape = RoundedCornerShape(size = 12.dp),
-        singleLine = true,
-        interactionSource = interactionSource
-    )
-}
 
 @Composable
 fun StockCard(
@@ -481,11 +404,11 @@ fun ActionButtons(
             backgroundColor = splashBackground.copy(alpha = 0.8f),
             onClick = onEdit
         )
-  /*      ActionButton(
-            text = "Eliminar",
-            backgroundColor = inputIconErrorColor.copy(alpha = 0.8f),
-            onClick = onDelete
-        )*/
+        /*      ActionButton(
+                  text = "Eliminar",
+                  backgroundColor = inputIconErrorColor.copy(alpha = 0.8f),
+                  onClick = onDelete
+              )*/
     }
 }
 

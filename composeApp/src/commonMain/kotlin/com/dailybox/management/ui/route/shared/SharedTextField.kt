@@ -1,8 +1,10 @@
 package com.dailybox.management.ui.route.shared
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -21,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.theme.backgroundField
 import com.dailybox.management.ui.theme.borderField
 import com.dailybox.management.ui.theme.splashBackground
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +40,7 @@ fun CustomOutlinedTextField(
         keyboardType,
         isLoading,
         warningError,
+        painter
     ) = textFieldData
 
     Column(
@@ -70,6 +75,16 @@ fun CustomOutlinedTextField(
                     )
                 }
             },
+            trailingIcon = if (painter != null) {
+                {
+                    Image(
+                        painter = painter,
+                        contentDescription = "Calendario",
+                        colorFilter = ColorFilter.tint(color = Color.Black.copy(alpha = 0.3f)),
+                        modifier = Modifier.size(size = 20.dp)
+                    )
+                }
+            } else null,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = backgroundField,

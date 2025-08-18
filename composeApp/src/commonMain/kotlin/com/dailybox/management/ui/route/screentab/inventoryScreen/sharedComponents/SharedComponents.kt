@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
@@ -103,7 +104,11 @@ fun SharedInfo(
 
             is TabData.WithStock -> {
                 Text(text = item.name, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(text = "Stock: ${item.stockAvailable} disponibles",fontSize = 14.sp, color = Color.Gray)
+                Text(
+                    text = "Stock: ${item.stockAvailable} disponibles",
+                    fontSize = 14.sp,
+                    color = Color.Gray
+                )
             }
         }
     }
@@ -130,7 +135,7 @@ fun SharedImage(
 ) {
     Box(
         modifier = Modifier
-            .size(size = 45.dp,)
+            .size(size = 45.dp)
             .background(
                 color = background,
                 shape = RoundedCornerShape(size = 10.dp)
@@ -260,3 +265,30 @@ fun HandledInventory(
     }
 }
 
+
+@Composable
+fun SectionButton(
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit
+) {
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(space = 8.dp)
+    ) {
+        ButtonSharedLS(
+            modifier = Modifier.weight(weight = 1f),
+            buttonText = "Cancelar",
+            onClicked = onCancel,
+            isLoading = false,
+            isCancel = true
+        )
+        ButtonSharedLS(
+            modifier = Modifier.weight(weight = 1f),
+            buttonText = "Guardar",
+            onClicked = onConfirm,
+            isLoading = false
+        )
+    }
+}

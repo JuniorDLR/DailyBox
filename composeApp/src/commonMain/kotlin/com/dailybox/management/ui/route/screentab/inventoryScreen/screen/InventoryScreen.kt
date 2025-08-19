@@ -237,7 +237,6 @@ fun StockCard(
     onAdjustStock: () -> Unit
 ) {
     SharedCard(
-        modifier = Modifier.fillMaxWidth(),
         content = {
             SharedCardHeader {
                 SharedImage(
@@ -302,7 +301,6 @@ fun ProductCard(
     onDelete: () -> Unit
 ) {
     SharedCard(
-        modifier = Modifier.fillMaxWidth(),
         isExpanded = isExpanded,
         onEdit = onEdit,
         onDelete = onDelete,

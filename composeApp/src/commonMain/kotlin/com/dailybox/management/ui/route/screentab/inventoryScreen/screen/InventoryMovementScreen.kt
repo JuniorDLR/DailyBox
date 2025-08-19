@@ -23,7 +23,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,12 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.dailybox.management.ui.route.screentab.inventoryScreen.model.Chip
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ChipMovement
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.MovementUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
@@ -173,7 +173,9 @@ fun DialogMovement(onDismissRequest: () -> Unit) {
             usePlatformDefaultWidth = false
         ), content = {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth()
                     .background(color = Color.White, shape = RoundedCornerShape(size = 16.dp))
                     .padding(all = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(space = 16.dp),
@@ -262,23 +264,23 @@ fun FilterOption(movementUIState: MovementUIState, inventoryViewModel: Inventory
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         ChipDesign(
-            selected = movementUIState.selectedChip == Chip.ALL, onClick = {
-                inventoryViewModel.selectChip(chip = Chip.ALL)
+            selected = movementUIState.selectedChipMovement == ChipMovement.ALL, onClick = {
+                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ALL)
             }, label = "Todos"
         )
         ChipDesign(
-            selected = movementUIState.selectedChip == Chip.SALES, onClick = {
-                inventoryViewModel.selectChip(chip = Chip.SALES)
+            selected = movementUIState.selectedChipMovement == ChipMovement.SALES, onClick = {
+                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.SALES)
             }, label = "Ventas"
         )
         ChipDesign(
-            selected = movementUIState.selectedChip == Chip.PURCHASE, onClick = {
-                inventoryViewModel.selectChip(chip = Chip.PURCHASE)
+            selected = movementUIState.selectedChipMovement == ChipMovement.PURCHASE, onClick = {
+                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.PURCHASE)
             }, label = "Compras"
         )
         ChipDesign(
-            selected = movementUIState.selectedChip == Chip.ADJUST, onClick = {
-                inventoryViewModel.selectChip(chip = Chip.ADJUST)
+            selected = movementUIState.selectedChipMovement == ChipMovement.ADJUST, onClick = {
+                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ADJUST)
             }, label = "Ajustes"
         )
     }
@@ -287,7 +289,10 @@ fun FilterOption(movementUIState: MovementUIState, inventoryViewModel: Inventory
 
 @Composable
 fun ChipDesign(
-    selected: Boolean, onClick: () -> Unit, label: String
+    selected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    leadingIcon: Painter? = null
 ) {
     FilterChip(
         selected = selected,
@@ -295,9 +300,9 @@ fun ChipDesign(
         label = { Text(text = label) },
         shape = RoundedCornerShape(size = 12.dp),
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = Color.White,
             selectedContainerColor = loginButtonBackground,
-            labelColor = Color.Black.copy(alpha = 0.4f),
+            labelColor = Color.Black,
             selectedLabelColor = Color.White
         ),
         border = BorderStroke(
@@ -305,7 +310,17 @@ fun ChipDesign(
         ),
         elevation = FilterChipDefaults.filterChipElevation(
             elevation = 2.dp, pressedElevation = 2.dp
-        )
+        ),
+        leadingIcon = if (leadingIcon != null) {
+            {
+                Image(
+                    painter = leadingIcon,
+                    contentDescription = "Filter",
+                    colorFilter = ColorFilter.tint(color = if (selected) Color.White else Color.Black),
+                    modifier = Modifier.size(size = 20.dp )
+                )
+            }
+        } else null
     )
 }
 

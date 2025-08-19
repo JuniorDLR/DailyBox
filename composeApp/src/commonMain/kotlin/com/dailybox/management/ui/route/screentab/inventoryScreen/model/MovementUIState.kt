@@ -2,11 +2,10 @@ package com.dailybox.management.ui.route.screentab.inventoryScreen.model
 
 
 data class MovementUIState(
-    val onClick: () -> Unit = {},
-    val selectedChip: Chip = Chip.ALL
+    val selectedChipMovement: ChipMovement = ChipMovement.ALL
 )
 
-enum class Chip {
+enum class ChipMovement {
     ALL,
     SALES,
     PURCHASE,

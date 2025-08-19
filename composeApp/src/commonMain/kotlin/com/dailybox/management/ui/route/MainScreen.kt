@@ -16,11 +16,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.screentab.dashboardScreen.DashboardScreen
-import com.dailybox.management.ui.route.screentab.DebtScreen
+import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
@@ -36,6 +37,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MainScreen(
     mainViewModel: MainViewModel = koinViewModel(),
     inventoryViewModel: InventoryViewModel = koinViewModel(),
+    debtViewModel: DebtViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass,
     navigationTo: (String) -> Unit
 ) {
@@ -87,7 +89,10 @@ fun MainScreen(
                         }
 
                         MainTab.SALES -> {}
-                        MainTab.DEBT -> {}
+                        MainTab.DEBT -> {
+                            debtViewModel.showDialog(showDialog = true)
+                        }
+
                         else -> {}
                     }
                 }
@@ -114,10 +119,10 @@ fun MainContent(
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.SALES -> SalesScreen(modifier)
-        MainTab.REPORTS -> ReportsScreen(modifier)
-        MainTab.DEBT -> DebtScreen(modifier)
-        MainTab.PROFILE -> ProfileScreen(modifier)
+        MainTab.SALES -> SalesScreen(modifier = modifier)
+        MainTab.REPORTS -> ReportsScreen(modifier = modifier)
+        MainTab.DEBT -> DebtScreen(modifier = modifier)
+        MainTab.PROFILE -> ProfileScreen(modifier = modifier)
     }
 
 }

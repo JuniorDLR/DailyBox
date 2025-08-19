@@ -2,7 +2,7 @@ package com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dailybox.management.ui.route.screentab.inventoryScreen.model.Chip
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ChipMovement
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.MovementUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
@@ -61,9 +61,9 @@ class InventoryViewModel : ViewModel() {
 
     }
 
-    fun selectChip(chip: Chip){
+    fun selectChipMovement(chipMovement: ChipMovement){
         _movementUIState.update { movementUIState ->
-            movementUIState.copy(selectedChip = chip)
+            movementUIState.copy(selectedChipMovement = chipMovement)
         }
     }
 

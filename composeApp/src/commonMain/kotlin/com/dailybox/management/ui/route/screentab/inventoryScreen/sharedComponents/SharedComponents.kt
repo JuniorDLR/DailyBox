@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +43,7 @@ import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
+import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.splashBackground
@@ -154,28 +153,24 @@ fun SharedImage(
 
 @Composable
 fun SharedCard(
-    modifier: Modifier,
     isExpanded: Boolean? = false,
     content: @Composable ColumnScope.() -> Unit,
     onDelete: () -> Unit = {},
     onEdit: () -> Unit = {}
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(size = 12.dp),
-        content = {
-            Column {
-                content()
-                ProductCardActions(
-                    isExpanded = isExpanded == true,
-                    onDelete = onDelete,
-                    onEdit = onEdit,
-                )
-            }
+    SharedCardDesign(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            content()
+            ProductCardActions(
+                isExpanded = isExpanded == true,
+                onDelete = onDelete,
+                onEdit = onEdit,
+            )
         }
-    )
+    }
+
 }
 
 @Composable
@@ -269,26 +264,27 @@ fun HandledInventory(
 @Composable
 fun SectionButton(
     onCancel: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    isLoading: Boolean = false
 ) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp)
+        horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
     ) {
         ButtonSharedLS(
             modifier = Modifier.weight(weight = 1f),
             buttonText = "Cancelar",
             onClicked = onCancel,
-            isLoading = false,
+            isLoading = isLoading,
             isCancel = true
         )
         ButtonSharedLS(
             modifier = Modifier.weight(weight = 1f),
             buttonText = "Guardar",
             onClicked = onConfirm,
-            isLoading = false
+            isLoading = isLoading
         )
     }
 }

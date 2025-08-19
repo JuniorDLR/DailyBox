@@ -3,10 +3,14 @@ package com.dailybox.management.ui.route.shared
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +19,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -60,6 +66,8 @@ import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.fabTextColor
+import com.dailybox.management.ui.theme.inputIconErrorColor
+import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res
@@ -181,10 +189,9 @@ fun TopAppBarShared(
                 }
 
                 DEBT -> {
-                    Text(
-                        text = "Total:5",
-                        modifier = Modifier.padding(end = 10.dp),
-                        fontSize = 18.sp
+                    InfoDefaulter(
+                        title = "Activos: ",
+                        value = "4",
                     )
                 }
 
@@ -267,6 +274,42 @@ fun TopAppBarShared(
     )
 
 }
+
+@Composable
+fun InfoDefaulter(
+    title: String,
+    value: String,
+) {
+    Box(modifier = Modifier.padding(end = 10.dp)) {
+        Row(
+            modifier = Modifier
+                .background(
+                    color = Color(color = 0XFFe0f1ed),
+                    shape = RoundedCornerShape(size = 10.dp)
+
+                ).padding(all = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(space = 6.dp)
+        ) {
+            Image(
+                painter = painterResource(resource = Res.drawable.ic_debt),
+                contentDescription = "Warning",
+                colorFilter = ColorFilter.tint(color = loginButtonBackground),
+                modifier = Modifier.size(size = 22.dp)
+            )
+            Text(text = title, fontSize = 16.sp, color = loginButtonBackground)
+            Text(
+                text = value,
+                fontSize = 16.sp,
+                color = loginButtonBackground,
+                fontWeight = FontWeight.Bold
+            )
+
+        }
+    }
+
+}
+
 
 @Composable
 fun GetOptionByScreen(
@@ -572,5 +615,27 @@ fun MainTopBar(
             navigationTo = navigationTo
         )
     }
+}
+
+@Composable
+fun SharedCardDesign(
+    modifier: Modifier,
+    content: @Composable (ColumnScope) -> Unit
+) {
+    Card(
+        modifier = modifier,
+        border = BorderStroke(
+            width = 1.dp,
+            color = Color(color = 0XFFe3e8f1)
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(color = 0XFFf9fbfc)
+        ),
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = 2.dp
+        ),
+        content = content
+    )
+
 }
 

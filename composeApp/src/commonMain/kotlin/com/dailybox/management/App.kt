@@ -12,11 +12,12 @@ import com.dailybox.management.ui.authentication.login.LoginScreen
 import com.dailybox.management.ui.authentication.signup.SignUpScreen
 import com.dailybox.management.ui.route.MainScreen
 import com.dailybox.management.ui.route.model.AppScreen
-import com.dailybox.management.ui.route.screentab.DebtScreen
+import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
 import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryMovementScreen
@@ -65,10 +66,12 @@ fun App() {
 
                 })
             }
+            composable(route = AppScreen.DebtScreen.route) {
+                DebtScreen()
+            }
             composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
-            composable(route = AppScreen.DebtScreen.route) { DebtScreen() }
             composable(route = AppScreen.ProfileScreen.route) { ProfileScreen() }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen {
@@ -84,6 +87,14 @@ fun App() {
                 InventoryMovementScreen(onBackClick = {
                     navController.popBackStack()
                 })
+            }
+
+            composable(route = AppScreen.DetailDebtScreen.route) {
+                DetailDebtScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }

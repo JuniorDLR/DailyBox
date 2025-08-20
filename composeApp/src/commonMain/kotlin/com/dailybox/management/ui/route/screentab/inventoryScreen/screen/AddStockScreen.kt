@@ -112,14 +112,13 @@ fun CardStockDesign() {
             SectionAmountCase()
             TotalPrice()
             SectionButton(
-                onCancel = {},
+                isTwoButton = false,
                 onConfirm = {}
             )
         }
     }
 
 }
-
 
 
 @Composable

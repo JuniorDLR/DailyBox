@@ -86,11 +86,12 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(space = 10.dp)
             ) {
-                FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
                 SharedSearchBar(
                     placeholder = "Buscar por nombre...",
                     query = "",
                     onQueryChange = {})
+                FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
+
             }
         }
         ItemDebt(mainViewModel)

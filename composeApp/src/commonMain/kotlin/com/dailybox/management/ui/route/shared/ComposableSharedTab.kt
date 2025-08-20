@@ -63,10 +63,10 @@ import com.dailybox.management.ui.route.model.MainTab.*
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.fabTextColor
-import com.dailybox.management.ui.theme.inputIconErrorColor
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
@@ -626,10 +626,10 @@ fun SharedCardDesign(
         modifier = modifier,
         border = BorderStroke(
             width = 1.dp,
-            color = Color(color = 0XFFe3e8f1)
+            color = borderCard
         ),
         colors = CardDefaults.cardColors(
-            containerColor = Color(color = 0XFFf9fbfc)
+            containerColor = Color(color = 0XFFf8fbfd)
         ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp

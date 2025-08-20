@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -224,7 +225,8 @@ fun TabShared(
 fun HandledInventory(
     title: String,
     content: LazyListScope.() -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    contentBody: (@Composable () -> Unit)? = null
 ) {
     Scaffold(
         topBar = {
@@ -248,24 +250,32 @@ fun HandledInventory(
         },
         containerColor = appBackgroundColor
     ) { paddingValues ->
-        LazyColumn(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(paddingValues)
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content
-        )
+                .fillMaxSize()
+                .padding(paddingValues),
+            verticalArrangement = Arrangement.spacedBy(space = 10.dp)
+        ) {
+            contentBody?.invoke()
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(all = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = content
+            )
+        }
     }
 }
 
 
 @Composable
 fun SectionButton(
-    onCancel: () -> Unit,
-    onConfirm: () -> Unit,
-    isLoading: Boolean = false
+    onCancel: () -> Unit = {},
+    onConfirm: () -> Unit = {},
+    isLoading: Boolean = false,
+    isTwoButton: Boolean = true
 ) {
 
     Row(
@@ -273,13 +283,15 @@ fun SectionButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
     ) {
-        ButtonSharedLS(
-            modifier = Modifier.weight(weight = 1f),
-            buttonText = "Cancelar",
-            onClicked = onCancel,
-            isLoading = isLoading,
-            isCancel = true
-        )
+        if (isTwoButton) {
+            ButtonSharedLS(
+                modifier = Modifier.weight(weight = 1f),
+                buttonText = "Cancelar",
+                onClicked = onCancel,
+                isLoading = isLoading,
+                isCancel = true
+            )
+        }
         ButtonSharedLS(
             modifier = Modifier.weight(weight = 1f),
             buttonText = "Guardar",

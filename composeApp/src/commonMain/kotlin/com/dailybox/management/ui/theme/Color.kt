@@ -39,7 +39,7 @@ val navItemActiveColor = Color(0xFF10B981) // Color verde del elemento activo
 // BOTÓN FLOTANTE DE ACCIÓN
 val fabBackground = Color(0xFF10B981) // Fondo verde del botón flotante
 val fabTextColor = Color(0xFFFFFFFF) // Color blanco del icono del FAB
-val fabShadowColor = Color(0x1A000000) // Color de sombra del FAB
+
 
 // MODALES
 val modalOverlayBackground = Color(0x80000000) // Fondo negro con transparencia del overlay
@@ -109,32 +109,26 @@ val backgroundTypeContainer = Color(0xFFF0FDFA)
 val borderTypeContainer = Color(0xFFB2F5EA)
 val backgroundIconType = Color(0xFFCCFBF1)
 val iconType = Color(0xFF0D9488)
-val textTypeLabel = Color(0xFF6B7280)
-val textTypeValue = Color(0xFF1F2937)
+
 
 val backgroundStockContainer = Color(0xFFEFF6FF)
 val borderStockContainer = Color(0xFFDBEAFE)
 val backgroundIconStock = Color(0xFFDBEAFE)
 val iconStock = Color(0xFF2563EB)
-val textStockLabel = Color(0xFF6B7280)
-val textStockValue = Color(0xFF1F2937)
+
 val textStockAccent = Color(0xFF2563EB)
 val backgroundDateContainer = Color(0xFFF0FDF4)
 val borderDateContainer = Color(0xFFBBF7D0)
 val backgroundIconDate = Color(0xFFBBF7D0)
 val iconDate = Color(0xFF16A34A)
-val textDateLabel = Color(0xFF6B7280)
-val textDateValue = Color(0xFF1F2937)
+
 val textDateAccent = Color(0xFF16A34A)
 
 val backgroundField = Color(0xFFFFFFFF)
 val borderField = Color(0xFFE5E7EB)
 
-// SOMBRAS
-val shadowDark = Color(0x80000000) // Negro con transparencia para sombras oscuras
-val shadowLight = Color(0x1A000000) // Negro con baja transparencia para sombras suaves
+//Diseño card
 
-// FOCUS RING
-val focusRingColor = Color(0xFF10B981) // Color verde del ring de focus
-val focusRingLightColor = Color(0x1A10B981) // Color verde con transparencia del ring de focus
+val borderCard = Color(color = 0XFFe3e8f1)
+val containerColorCard = Color(color = 0XFFf9fbfc)
 

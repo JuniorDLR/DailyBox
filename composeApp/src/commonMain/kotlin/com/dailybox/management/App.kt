@@ -21,6 +21,8 @@ import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryMovementScreen
+import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -30,9 +32,17 @@ fun App() {
     MaterialTheme {
 
         //https://developer.android.com/develop/ui/compose/components/menu?hl=es-419
+        val mainViewModel: MainViewModel = koinViewModel()
         val windowSizeClass = calculateWindowSizeClass()
         val widthSizeClass = windowSizeClass.widthSizeClass
         val navController = rememberNavController()
+
+
+        LaunchedEffect(Unit) {
+            mainViewModel.navigationEvents.collect { route ->
+                navController.navigate(route)
+            }
+        }
         NavHost(
             navController = navController,
             startDestination = AppScreen.HomeScreen.route
@@ -61,13 +71,10 @@ fun App() {
             }
 
             composable(route = AppScreen.HomeScreen.route) {
-                MainScreen(widthSizeClass = widthSizeClass, navigationTo = { route ->
-                    navController.navigate(route = route)
-
-                })
+                MainScreen(widthSizeClass = widthSizeClass, mainViewModel = mainViewModel)
             }
             composable(route = AppScreen.DebtScreen.route) {
-                DebtScreen()
+                DebtScreen(mainViewModel = mainViewModel)
             }
             composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.SalesScreen.route) { SalesScreen() }

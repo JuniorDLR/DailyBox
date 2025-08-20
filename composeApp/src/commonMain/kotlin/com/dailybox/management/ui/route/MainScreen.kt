@@ -35,11 +35,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    mainViewModel: MainViewModel = koinViewModel(),
+    mainViewModel: MainViewModel,
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     debtViewModel: DebtViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass,
-    navigationTo: (String) -> Unit
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
@@ -65,7 +64,10 @@ fun MainScreen(
             MainTopBar(
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
-                navigationTo = navigationTo
+                navigationTo = { route ->
+                    mainViewModel.navigateTo(route = route)
+
+                }
             )
         },
         bottomBar = {
@@ -82,9 +84,9 @@ fun MainScreen(
                     when (mainUIState.selectedTab) {
                         MainTab.INVENTORY -> {
                             if (productUIState.tab == TabField.PRODUCT) {
-                                navigationTo(AppScreen.AddProduct.route)
+                                mainViewModel.navigateTo(AppScreen.AddProduct.route)
                             } else {
-                                navigationTo(AppScreen.AddStockScreen.route)
+                                mainViewModel.navigateTo(AppScreen.AddStockScreen.route)
                             }
                         }
 
@@ -103,6 +105,7 @@ fun MainScreen(
         MainContent(
             widthSizeClass = widthSizeClass,
             selectedTab = mainUIState.selectedTab,
+            mainViewModel=mainViewModel,
             modifier = Modifier.padding(paddingValues)
         )
     }
@@ -114,14 +117,15 @@ fun MainScreen(
 fun MainContent(
     selectedTab: MainTab,
     modifier: Modifier,
-    widthSizeClass: WindowWidthSizeClass
+    widthSizeClass: WindowWidthSizeClass,
+    mainViewModel: MainViewModel
 ) {
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.SALES -> SalesScreen(modifier = modifier)
         MainTab.REPORTS -> ReportsScreen(modifier = modifier)
-        MainTab.DEBT -> DebtScreen(modifier = modifier)
+        MainTab.DEBT -> DebtScreen(modifier = modifier, mainViewModel = mainViewModel)
         MainTab.PROFILE -> ProfileScreen(modifier = modifier)
     }
 

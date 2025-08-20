@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
@@ -38,6 +39,7 @@ import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_check
@@ -48,23 +50,23 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DebtScreen(
+    mainViewModel: MainViewModel,
     debtViewModel: DebtViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
 
-) {
+    ) {
 
     Box(modifier = modifier) {
-        DebtBody(debtViewModel = debtViewModel)
+        DebtBody(debtViewModel = debtViewModel, mainViewModel = mainViewModel)
     }
 
 }
 
 
 @Composable
-fun DebtBody(debtViewModel: DebtViewModel) {
+fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -91,7 +93,7 @@ fun DebtBody(debtViewModel: DebtViewModel) {
                     onQueryChange = {})
             }
         }
-        ItemDebt()
+        ItemDebt(mainViewModel)
     }
 
     if (debtUIState.showDialog) {
@@ -205,7 +207,7 @@ fun AddDebtorDialog(
 
 
 @Composable
-fun ItemDebt() {
+fun ItemDebt(mainViewModel: MainViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth(),
@@ -213,19 +215,19 @@ fun ItemDebt() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(count = 100) {
-            CardDebtDesign()
+            CardDebtDesign(mainViewModel)
         }
     }
 }
 
 @Composable
-fun CardDebtDesign() {
+fun CardDebtDesign(mainViewModel: MainViewModel) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth()
-            .pointerInput(Unit){
+            .pointerInput(Unit) {
                 detectTapGestures(
                     onDoubleTap = {
-
+                        mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
                     }
                 )
             }

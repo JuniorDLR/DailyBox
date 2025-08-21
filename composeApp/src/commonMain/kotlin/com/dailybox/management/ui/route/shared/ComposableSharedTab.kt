@@ -65,6 +65,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.bottomNavBackground
+import com.dailybox.management.ui.theme.containerColorCard
 import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.fabTextColor
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -629,7 +630,7 @@ fun SharedCardDesign(
             color = borderCard
         ),
         colors = CardDefaults.cardColors(
-            containerColor = Color(color = 0XFFf8fbfd)
+            containerColor = containerColorCard
         ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp

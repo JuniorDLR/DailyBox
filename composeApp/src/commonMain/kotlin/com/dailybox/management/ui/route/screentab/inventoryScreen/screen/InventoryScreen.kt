@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TabRow
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.StockUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
@@ -60,6 +59,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedInfo
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedList
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedTabRow
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.TabShared
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import dailybox.composeapp.generated.resources.ic_cart
@@ -151,22 +151,9 @@ fun ProductsBody(
     ) {
 
 
-        TabRow(
-            selectedTabIndex = selectedTab.ordinal,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(color = Color.White, shape = RoundedCornerShape(10.dp))
-                .border(
-                    width = 1.dp,
-                    color = Color.Gray.copy(alpha = 0.4f),
-                    shape = RoundedCornerShape(10.dp)
-                )
-                .padding(all = 5.dp),
-            containerColor = Color.White,
-            indicator = { tabPositions -> },
-            divider = {}
-        )
-        {
+        SharedTabRow(
+            selectedTabIndex = selectedTab.ordinal
+        ) {
             TabShared(
                 selected = selectedTab == TabField.PRODUCT,
                 onClick = { inventoryViewModel.selectContentTab(tabField = TabField.PRODUCT) },

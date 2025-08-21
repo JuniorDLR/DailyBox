@@ -3,6 +3,7 @@ package com.dailybox.management.ui.route.screentab.inventoryScreen.sharedCompone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
@@ -130,25 +133,36 @@ fun SharedCardHeader(
 fun SharedImage(
     background: Color,
     painter: Painter,
-    tint: Color? = null
+    tint: Color? = null,
+    imageSize: Dp = 30.dp,
+    isOnlyImage: Boolean = false
 
 ) {
-    Box(
-        modifier = Modifier
-            .size(size = 45.dp)
-            .background(
-                color = background,
-                shape = RoundedCornerShape(size = 10.dp)
-            ),
-        contentAlignment = Alignment.Center
-    ) {
+    if (!isOnlyImage) {
+        Box(
+            modifier = Modifier
+                .size(size = 45.dp)
+                .background(
+                    color = background,
+                    shape = RoundedCornerShape(size = 10.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painter,
+                contentDescription = "Icono",
+                modifier = Modifier.size(imageSize),
+                colorFilter = tint?.let { ColorFilter.tint(it) }
+            )
+
+        }
+    } else {
         Image(
             painter = painter,
             contentDescription = "Icono",
-            modifier = Modifier.size(size = 30.dp),
+            modifier = Modifier.size(imageSize),
             colorFilter = tint?.let { ColorFilter.tint(it) }
         )
-
     }
 }
 
@@ -196,12 +210,34 @@ fun <T> SharedList(
     }
 }
 
+@Composable
+fun SharedTabRow(
+    selectedTabIndex: Int,
+    tabs: @Composable () -> Unit
+) {
+    TabRow(
+        selectedTabIndex = selectedTabIndex,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(color = Color.White, shape = RoundedCornerShape(10.dp))
+            .border(
+                width = 1.dp,
+                color = Color.Gray.copy(alpha = 0.4f),
+                shape = RoundedCornerShape(10.dp)
+            )
+            .padding(all = 5.dp),
+        containerColor = Color.White,
+        indicator = { tabPositions -> },
+        divider = {},
+        tabs = tabs
+    )
+}
 
 @Composable
 fun TabShared(
     selected: Boolean,
     onClick: () -> Unit,
-    text: String
+    text: String,
 ) {
 
     Tab(
@@ -215,7 +251,7 @@ fun TabShared(
         onClick = onClick,
         text = { Text(text = text) },
         selectedContentColor = Color.White,
-        unselectedContentColor = Color.Black
+        unselectedContentColor = Color.Gray,
     )
 
 }

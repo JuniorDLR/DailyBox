@@ -16,7 +16,7 @@ import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
-import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
@@ -77,7 +77,7 @@ fun App() {
                 DebtScreen(mainViewModel = mainViewModel)
             }
             composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
-            composable(route = AppScreen.SalesScreen.route) { SalesScreen() }
+            composable(route = AppScreen.SalesScreen.route) { SalesScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
             composable(route = AppScreen.ProfileScreen.route) { ProfileScreen() }
             composable(route = AppScreen.AddProduct.route) {

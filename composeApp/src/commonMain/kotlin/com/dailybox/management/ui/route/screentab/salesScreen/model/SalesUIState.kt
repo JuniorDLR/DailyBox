@@ -1,0 +1,16 @@
+package com.dailybox.management.ui.route.screentab.salesScreen.model
+
+
+data class SalesUIState(
+    val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL
+)
+
+enum class SelectedChipSales {
+    ALL,
+    CASH,
+    CREDIT,
+    PAID,
+    PENDING
+
+
+}

@@ -94,7 +94,7 @@ val toastSuccessBackground = Color(0xFF10B981) // Fondo verde de toast de éxito
 val toastSuccessTextColor = Color(0xFFFFFFFF) // Color blanco del texto de toast
 
 // FONDO PRINCIPAL DE LA APLICACIÓN
-val appBackgroundColor = Color(0xFFF3F4F6) // Fondo gris claro de toda la aplicación
+val appBackgroundColor =Color(color = 0xFFF8F9FA) // Fondo gris claro de toda la aplicación
 
 // BRUSHES PARA CARDS
 val dashboardCardBrush = Brush.verticalGradient(
@@ -129,6 +129,6 @@ val borderField = Color(0xFFE5E7EB)
 
 //Diseño card
 
-val borderCard = Color(color = 0XFFe3e8f1)
-val containerColorCard = Color(color = 0XFFf9fbfc)
+val borderCard = Color(color = 0xFFE5E7EB)
+val containerColorCard = Color(color = 0xFFFFFFFF)
 

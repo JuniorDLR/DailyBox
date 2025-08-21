@@ -20,7 +20,7 @@ import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
 import com.dailybox.management.ui.route.screentab.ReportsScreen
-import com.dailybox.management.ui.route.screentab.SalesScreen
+import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
@@ -123,7 +123,7 @@ fun MainContent(
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.SALES -> SalesScreen(modifier = modifier)
+        MainTab.SALES -> SalesScreen(modifier = modifier,widthSizeClass=widthSizeClass)
         MainTab.REPORTS -> ReportsScreen(modifier = modifier)
         MainTab.DEBT -> DebtScreen(modifier = modifier, mainViewModel = mainViewModel)
         MainTab.PROFILE -> ProfileScreen(modifier = modifier)

@@ -70,20 +70,14 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(all =  16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 10.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    color = Color(color = 0XFFf9fbfc),
-                    shape = RoundedCornerShape(size = 16.dp)
-                )
-                .padding(all = 16.dp)
-        ) {
+        SharedCardDesign(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(all = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(space = 10.dp)
             ) {
                 SharedSearchBar(
@@ -212,7 +206,7 @@ fun ItemDebt(mainViewModel: MainViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(count = 100) {

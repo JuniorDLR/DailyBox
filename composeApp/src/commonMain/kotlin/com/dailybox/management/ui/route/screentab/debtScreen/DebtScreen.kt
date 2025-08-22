@@ -70,22 +70,13 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp)
+        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SharedCardDesign(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(space = 10.dp)
-            ) {
-                SharedSearchBar(
-                    placeholder = "Buscar por nombre...",
-                    query = "",
-                    onQueryChange = {})
-                FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
-
-            }
+        SharedCardDesign(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            FilterDebt(debtUIState,debtViewModel)
         }
         Spacer(modifier = Modifier.height(height = 28.dp))
         ItemDebt(mainViewModel)
@@ -113,6 +104,25 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
             lastNameError = null
         )
     }
+
+}
+
+@Composable
+fun FilterDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        SharedSearchBar(
+            placeholder = "Buscar por nombre...",
+            query = "",
+            onQueryChange = {})
+        FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
+    }
+
 
 }
 

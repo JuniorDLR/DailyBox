@@ -19,7 +19,7 @@ import com.dailybox.management.ui.route.screentab.dashboardScreen.DashboardScree
 import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
-import com.dailybox.management.ui.route.screentab.ReportsScreen
+import com.dailybox.management.ui.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField

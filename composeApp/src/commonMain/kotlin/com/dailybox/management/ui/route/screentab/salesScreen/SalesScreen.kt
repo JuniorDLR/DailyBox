@@ -185,8 +185,8 @@ fun FilterDate() {
             TextButton(
                 enabled = fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty(),
                 onClick = {
-                    fechaDesde = "21"
-                    fechaHasta = "23"
+                    fechaDesde = ""
+                    fechaHasta = ""
                 },
                 colors = ButtonDefaults.textButtonColors(
                     containerColor = if (fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty())

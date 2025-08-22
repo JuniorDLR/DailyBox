@@ -15,7 +15,7 @@ import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.ui.route.screentab.ProfileScreen
-import com.dailybox.management.ui.route.screentab.ReportsScreen
+import com.dailybox.management.ui.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen

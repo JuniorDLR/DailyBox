@@ -149,7 +149,11 @@ fun ProductsBody(
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
-
+        SharedSearchBar(
+            query = query,
+            placeholder = "Buscar por nombre...",
+            onQueryChange = { query = it }
+        )
 
         SharedTabRow(
             selectedTabIndex = selectedTab.ordinal
@@ -165,12 +169,6 @@ fun ProductsBody(
                 text = "Stocks"
             )
         }
-        SharedSearchBar(
-            query = query,
-            placeholder = "Buscar por nombre...",
-            onQueryChange = { query = it }
-        )
-
 
         when (selectedTab) {
             TabField.PRODUCT -> {

@@ -1,15 +1,14 @@
 package com.dailybox.management.ui.route.screentab.debtScreen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,11 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.ui.route.model.AppScreen
@@ -36,12 +32,15 @@ import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewM
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
+import com.dailybox.management.ui.route.shared.InfoCard
+import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_check
 import dailybox.composeapp.generated.resources.ic_debt
 import org.jetbrains.compose.resources.painterResource
@@ -70,7 +69,7 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all =  16.dp),
+            .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 10.dp)
     ) {
         SharedCardDesign(modifier = Modifier.fillMaxWidth()) {
@@ -88,6 +87,7 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
 
             }
         }
+        Spacer(modifier = Modifier.height(height = 28.dp))
         ItemDebt(mainViewModel)
     }
 
@@ -203,6 +203,8 @@ fun AddDebtorDialog(
 
 @Composable
 fun ItemDebt(mainViewModel: MainViewModel) {
+
+    //Usar SharedList en el futuro
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth(),
@@ -217,78 +219,21 @@ fun ItemDebt(mainViewModel: MainViewModel) {
 
 @Composable
 fun CardDebtDesign(mainViewModel: MainViewModel) {
-    SharedCardDesign(
-        modifier = Modifier.fillMaxWidth()
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onDoubleTap = {
-                        mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
-                    }
-                )
-            }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(space = 8.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "María Lopez",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                        color = Color(0xFF333333)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = inputIconErrorColor,
-                                shape = RoundedCornerShape(size = 8.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "1 deuda",
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Row {
-                    Text(
-                        text = "Total adeudado: ",
-                        color = Color(0xFF666666),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal
-                    )
-                    Text(
-                        text = "$80.50",
-                        color = inputIconErrorColor,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-
-            Image(
-                painter = painterResource(resource = Res.drawable.ic_debt),
-                contentDescription = "Warning",
-                modifier = Modifier.size(size = 25.dp),
-                colorFilter = ColorFilter.tint(color = inputIconErrorColor)
-            )
+    InfoCard(
+        data = InfoCardData(
+            title = "Mara Lopez",
+            badgeText = "1 deuda",
+            label = "Total adeudado: ",
+            value = "$80.50",
+            extraValue = null,
+            iconRes = Res.drawable.ic_debt,
+            iconTint = inputIconErrorColor,
+            backgroundBox = inputIconErrorColor
+        ),
+        onDoubleTap = {
+            mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
         }
-    }
+    )
 }
 
 @Composable
@@ -301,6 +246,7 @@ fun FilterChipDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
         ChipDesign(
             label = "Todos",
             selected = debtUIState.selectedChipDebt == SelectedChipDebt.ALL,
+            leadingIcon = painterResource(resource = Res.drawable.ic_all),
             onClick = {
                 debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ALL)
             }

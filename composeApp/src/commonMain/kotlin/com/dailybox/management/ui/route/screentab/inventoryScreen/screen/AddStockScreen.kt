@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
@@ -70,7 +70,7 @@ fun AddStockBody(
 ) {
 
 
-    HandledInventory(
+    HandledCustomScreen(
         title = "Agregar Stock",
         onBackClick = onBackClick,
         content = {

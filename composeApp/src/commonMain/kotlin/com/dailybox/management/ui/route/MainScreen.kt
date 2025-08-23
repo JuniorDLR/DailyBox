@@ -123,7 +123,7 @@ fun MainContent(
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.SALES -> SalesScreen(modifier = modifier,widthSizeClass=widthSizeClass)
+        MainTab.SALES -> SalesScreen(modifier = modifier, widthSizeClass =widthSizeClass, mainViewModel = mainViewModel)
         MainTab.REPORTS -> ReportsScreen(modifier = modifier)
         MainTab.DEBT -> DebtScreen(modifier = modifier, mainViewModel = mainViewModel)
         MainTab.PROFILE -> ProfileScreen(modifier = modifier)

@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
-import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -49,7 +49,7 @@ fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
         DebtItem("Agua Purificada", 5, "20/10/2023", 40.00, "Pagar")
     )
 
-    HandledInventory(
+    HandledCustomScreen(
         title = "Detalles del Moroso",
         onBackClick = onBackClick,
         contentBody = {

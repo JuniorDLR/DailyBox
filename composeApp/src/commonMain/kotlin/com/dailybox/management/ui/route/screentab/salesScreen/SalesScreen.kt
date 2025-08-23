@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SelectedChipSales
@@ -37,6 +38,7 @@ import com.dailybox.management.ui.route.shared.InfoCard
 import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res
@@ -55,19 +57,25 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SalesScreen(
     salesViewModel: SalesViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
-    widthSizeClass: WindowWidthSizeClass
+    widthSizeClass: WindowWidthSizeClass,
+    mainViewModel: MainViewModel
 ) {
 
     Box(modifier = modifier) {
         SalesBody(
             widthSizeClass = widthSizeClass,
-            salesViewModel = salesViewModel
+            salesViewModel = salesViewModel,
+            mainViewModel = mainViewModel
         )
     }
 }
 
 @Composable
-fun SalesBody(widthSizeClass: WindowWidthSizeClass, salesViewModel: SalesViewModel) {
+fun SalesBody(
+    widthSizeClass: WindowWidthSizeClass,
+    salesViewModel: SalesViewModel,
+    mainViewModel: MainViewModel
+) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
 
@@ -119,14 +127,14 @@ fun SalesBody(widthSizeClass: WindowWidthSizeClass, salesViewModel: SalesViewMod
         }
         ItemSalesTab(listChip)
         Spacer(modifier = Modifier.height(height = 20.dp))
-        ItemSales()
+        ItemSales(mainViewModel)
     }
 
 
 }
 
 @Composable
-fun ItemSales() {
+fun ItemSales(mainViewModel: MainViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth(),
@@ -146,7 +154,7 @@ fun ItemSales() {
                     backgroundBox = loginButtonBackground
                 ),
                 onDoubleTap = {
-
+                    mainViewModel.navigateTo(AppScreen.DetailSalesScreen.route)
                 },
                 size = 35.dp
             )

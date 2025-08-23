@@ -16,6 +16,7 @@ sealed class AppScreen(val route: String) {
     object AddStockScreen : AppScreen(route = "AddStock")
     object InventoryMovementScreen : AppScreen(route = "InventoryMovement")
     object DetailDebtScreen : AppScreen(route = "DetailDebt")
+    object DetailSalesScreen : AppScreen(route = "DetailSales")
 
 }
 

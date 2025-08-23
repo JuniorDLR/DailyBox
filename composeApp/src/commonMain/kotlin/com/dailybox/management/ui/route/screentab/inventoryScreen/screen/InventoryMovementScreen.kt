@@ -42,7 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ChipMovement
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.MovementUIState
-import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
@@ -77,7 +77,7 @@ fun InventoryMovementBody(
 
     val movementUIState by inventoryViewModel.movementUIState.collectAsState()
 
-    HandledInventory(
+    HandledCustomScreen(
         title = "Movimientos de Inventario", onBackClick = onBackClick, content = {
             item {
                 RecordMovement(

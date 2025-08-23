@@ -258,11 +258,12 @@ fun TabShared(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HandledInventory(
+fun HandledCustomScreen(
     title: String,
     content: LazyListScope.() -> Unit,
     onBackClick: () -> Unit,
-    contentBody: (@Composable () -> Unit)? = null
+    contentBody: (@Composable () -> Unit)? = null,
+    summarySales: (@Composable () -> Unit)? = null
 ) {
     Scaffold(
         topBar = {
@@ -301,6 +302,7 @@ fun HandledInventory(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content
             )
+            summarySales?.invoke()
         }
     }
 }

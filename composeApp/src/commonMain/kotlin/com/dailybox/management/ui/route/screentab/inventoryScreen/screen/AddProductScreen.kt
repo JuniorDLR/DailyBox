@@ -32,7 +32,7 @@ import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
-import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledInventory
+import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.TextFieldData
@@ -63,7 +63,7 @@ fun AddProductBody(inventoryViewModel: InventoryViewModel, onBackClick: () -> Un
     val isLoading = productUIState.productError == ProductError.Loading
 
 
-    HandledInventory(
+    HandledCustomScreen(
         title = "Agregar producto",
         onBackClick = onBackClick,
         content = {

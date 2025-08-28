@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -260,10 +259,9 @@ fun TabShared(
 @Composable
 fun HandledCustomScreen(
     title: String,
-    content: LazyListScope.() -> Unit,
+    content: @Composable () -> Unit,
     onBackClick: () -> Unit,
     contentBody: (@Composable () -> Unit)? = null,
-    summarySales: (@Composable () -> Unit)? = null
 ) {
     Scaffold(
         topBar = {
@@ -291,18 +289,10 @@ fun HandledCustomScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(space = 10.dp)
+            verticalArrangement = Arrangement.spacedBy(space = 12.dp)
         ) {
             contentBody?.invoke()
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = content
-            )
-            summarySales?.invoke()
+            content()
         }
     }
 }

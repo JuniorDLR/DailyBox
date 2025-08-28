@@ -625,16 +625,19 @@ fun MainTopBar(
 @Composable
 fun SharedCardDesign(
     modifier: Modifier,
+    borderStroke: Color = borderCard,
+    containerColor: Color = containerColorCard,
     content: @Composable (ColumnScope) -> Unit
 ) {
     Card(
         modifier = modifier,
         border = BorderStroke(
             width = 1.dp,
-            color = borderCard
+            color = borderStroke
         ),
         colors = CardDefaults.cardColors(
-            containerColor = containerColorCard
+            containerColor = containerColor
+
         ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp

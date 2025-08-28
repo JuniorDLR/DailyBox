@@ -74,7 +74,7 @@ fun AddStockBody(
         title = "Agregar Stock",
         onBackClick = onBackClick,
         content = {
-            item { CardStockDesign() }
+            CardStockDesign()
         }
     )
 }
@@ -87,7 +87,8 @@ fun CardStockDesign() {
         modifier = Modifier
             .fillMaxSize()
             .background(color = Color.White, shape = roundedCornerShape)
-            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape),
+            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape)
+            .padding(all = 16.dp),
         contentAlignment = Alignment.TopCenter
     ) {
         Box(

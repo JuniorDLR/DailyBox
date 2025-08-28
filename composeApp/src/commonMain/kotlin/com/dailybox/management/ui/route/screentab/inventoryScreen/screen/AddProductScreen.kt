@@ -67,14 +67,11 @@ fun AddProductBody(inventoryViewModel: InventoryViewModel, onBackClick: () -> Un
         title = "Agregar producto",
         onBackClick = onBackClick,
         content = {
-            item {
-                CardProductDesign(
-                    inventoryViewModel = inventoryViewModel,
-                    productUIState = productUIState,
-                    isLoading = isLoading
-                )
-            }
-
+            CardProductDesign(
+                inventoryViewModel = inventoryViewModel,
+                productUIState = productUIState,
+                isLoading = isLoading
+            )
         }
     )
 
@@ -92,7 +89,8 @@ fun CardProductDesign(
         modifier = Modifier
             .fillMaxSize()
             .background(color = Color.White, shape = roundedCornerShape)
-            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape),
+            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape)
+            .padding(all = 16.dp),
         contentAlignment = Alignment.TopCenter
     ) {
         Box(

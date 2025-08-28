@@ -47,7 +47,6 @@ import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_circle_check
 import dailybox.composeapp.generated.resources.ic_contado
 import dailybox.composeapp.generated.resources.ic_credit_card
-import dailybox.composeapp.generated.resources.ic_pendiente
 import dailybox.composeapp.generated.resources.ic_sales
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -98,12 +97,6 @@ fun SalesBody(
             textTab = "Crédito",
             iconTab = painterResource(resource = Res.drawable.ic_credit_card),
             onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.CREDIT) }
-        ),
-        SalesTabItem(
-            isSelected = salesUIState.selectedChipSales == SelectedChipSales.PENDING,
-            textTab = "Pendiente",
-            iconTab = painterResource(resource = Res.drawable.ic_pendiente),
-            onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.PENDING) }
         ),
         SalesTabItem(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.PAID,

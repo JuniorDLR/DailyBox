@@ -78,26 +78,34 @@ fun InventoryMovementBody(
     val movementUIState by inventoryViewModel.movementUIState.collectAsState()
 
     HandledCustomScreen(
-        title = "Movimientos de Inventario", onBackClick = onBackClick, content = {
-            item {
-                RecordMovement(
-                    movementUIState = movementUIState, inventoryViewModel = inventoryViewModel
-                )
-            }
-            items(10) {
-                ResultMovement()
-            }
-            item {
-                EmptyFilter()
-            }
-
+        title = "Movimientos de Inventario",
+        onBackClick = onBackClick,
+        content = {
+            ContentMovement(movementUIState, inventoryViewModel)
         })
+}
+
+@Composable
+fun ContentMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(all = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        RecordMovement(
+            movementUIState = movementUIState,
+            inventoryViewModel = inventoryViewModel
+        )
+        ResultMovement()
+        EmptyFilter()
+    }
 }
 
 @Composable
 fun ResultMovement() {
 
 }
+
 
 @Composable
 fun RecordMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
@@ -317,7 +325,7 @@ fun ChipDesign(
                     painter = leadingIcon,
                     contentDescription = "Filter",
                     colorFilter = ColorFilter.tint(color = if (selected) Color.White else Color.Black),
-                    modifier = Modifier.size(size = 20.dp )
+                    modifier = Modifier.size(size = 20.dp)
                 )
             }
         } else null

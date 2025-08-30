@@ -135,8 +135,10 @@ fun DetailSalesScreen(onBackClick: () -> Unit) {
             ContentDesign()
         },
         content = {
-            ProductsSold(list)
-            TotalPriceCard()
+            item {
+                ProductsSold(list)
+            }
+            item { TotalPriceCard() }
         },
     )
 }

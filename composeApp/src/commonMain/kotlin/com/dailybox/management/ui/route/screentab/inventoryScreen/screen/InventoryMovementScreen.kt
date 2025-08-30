@@ -81,7 +81,9 @@ fun InventoryMovementBody(
         title = "Movimientos de Inventario",
         onBackClick = onBackClick,
         content = {
-            ContentMovement(movementUIState, inventoryViewModel)
+           item {
+               ContentMovement(movementUIState, inventoryViewModel)
+           }
         })
 }
 

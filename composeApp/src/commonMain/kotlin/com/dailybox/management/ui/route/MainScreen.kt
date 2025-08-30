@@ -84,13 +84,16 @@ fun MainScreen(
                     when (mainUIState.selectedTab) {
                         MainTab.INVENTORY -> {
                             if (productUIState.tab == TabField.PRODUCT) {
-                                mainViewModel.navigateTo(AppScreen.AddProduct.route)
+                                mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
                             } else {
-                                mainViewModel.navigateTo(AppScreen.AddStockScreen.route)
+                                mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)
                             }
                         }
 
-                        MainTab.SALES -> {}
+                        MainTab.SALES -> {
+                            mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
+                        }
+
                         MainTab.DEBT -> {
                             debtViewModel.showDialog(showDialog = true)
                         }

@@ -57,23 +57,25 @@ fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
             DebtHistorySection()
         },
         content = {
-            SharedCardDesign(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 16.dp)
-            ) {
-                TableHeader()
-                HorizontalDivider(
-                    modifier = Modifier.fillMaxWidth().height(1.dp),
-                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                )
-                sampleDebtItems.forEachIndexed { index, item ->
-                    TableRow(item = item, onPayClicked = { })
-                    if (index < sampleDebtItems.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth().height(1.dp),
-                            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                        )
+            item {
+                SharedCardDesign(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(all = 16.dp)
+                ) {
+                    TableHeader()
+                    HorizontalDivider(
+                        modifier = Modifier.fillMaxWidth().height(1.dp),
+                        thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                    )
+                    sampleDebtItems.forEachIndexed { index, item ->
+                        TableRow(item = item, onPayClicked = { })
+                        if (index < sampleDebtItems.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth().height(1.dp),
+                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                            )
+                        }
                     }
                 }
             }

@@ -68,13 +68,13 @@ fun AddStockBody(
     onBackClick: () -> Unit,
     inventoryViewModel: InventoryViewModel
 ) {
-
-
     HandledCustomScreen(
         title = "Agregar Stock",
         onBackClick = onBackClick,
         content = {
-            CardStockDesign()
+            item {
+                CardStockDesign()
+            }
         }
     )
 }
@@ -107,7 +107,9 @@ fun CardStockDesign() {
             verticalArrangement = Arrangement.spacedBy(space = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SearchCustomShared()
+            SearchCustomShared(
+                title = "Producto"
+            )
             SectionStockAndMovements()
             MovementType()
             SectionAmountCase()
@@ -240,7 +242,7 @@ fun SectionSM(
     iconTint: Color,
     backgroundIcon: Color,
     backgroundContainer: Color,
-    borderContainer: Color
+    borderContainer: Color,
 ) {
     Box(
         modifier = Modifier

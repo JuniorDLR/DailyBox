@@ -105,15 +105,17 @@ fun SharedSearchBar(
 
 @Composable
 fun SearchCustomShared(
-    title: String = "Producto",
-    placeholder: String ="Buscar producto..."
+    title: String? = null,
+    placeholder: String = "Buscar producto..."
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = 8.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(text = title)
+        if (title != null) {
+            Text(text = title)
+        }
         SharedSearchBar(
             query = "",
             placeholder = placeholder,

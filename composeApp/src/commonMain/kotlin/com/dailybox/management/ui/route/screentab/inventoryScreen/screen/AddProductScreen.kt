@@ -67,11 +67,13 @@ fun AddProductBody(inventoryViewModel: InventoryViewModel, onBackClick: () -> Un
         title = "Agregar producto",
         onBackClick = onBackClick,
         content = {
-            CardProductDesign(
-                inventoryViewModel = inventoryViewModel,
-                productUIState = productUIState,
-                isLoading = isLoading
-            )
+          item {
+              CardProductDesign(
+                  inventoryViewModel = inventoryViewModel,
+                  productUIState = productUIState,
+                  isLoading = isLoading
+              )
+          }
         }
     )
 

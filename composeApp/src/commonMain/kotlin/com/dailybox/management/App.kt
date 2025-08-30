@@ -21,6 +21,7 @@ import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddProductScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStockScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryMovementScreen
+import com.dailybox.management.ui.route.screentab.salesScreen.AddSalesScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.DetailSalesScreen
 import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -91,6 +92,11 @@ fun App() {
             }
             composable(route = AppScreen.AddStockScreen.route) {
                 AddStockScreen(onBackClick = {
+                    navController.popBackStack()
+                })
+            }
+            composable(route = AppScreen.AddSalesScreen.route) {
+                AddSalesScreen(onBackClick = {
                     navController.popBackStack()
                 })
             }

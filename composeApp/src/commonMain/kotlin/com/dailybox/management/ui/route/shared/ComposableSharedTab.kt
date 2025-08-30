@@ -60,12 +60,16 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
-import com.dailybox.management.ui.route.model.AppScreen
+import com.dailybox.management.ui.route.mainScreen.DashBoardOption
+import com.dailybox.management.ui.route.mainScreen.InventoryOption
 import com.dailybox.management.ui.route.model.BottomNavItem
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.model.MainTab.*
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
+import com.dailybox.management.ui.route.mainScreen.MainViewModel
+import com.dailybox.management.ui.route.mainScreen.ScreenAction
+import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.bottomNavBackground
@@ -76,21 +80,13 @@ import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res
-import dailybox.composeapp.generated.resources.ic_config
 import dailybox.composeapp.generated.resources.ic_dashboard
 import dailybox.composeapp.generated.resources.ic_debt
-import dailybox.composeapp.generated.resources.ic_dollar
 import dailybox.composeapp.generated.resources.ic_download
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
 import dailybox.composeapp.generated.resources.ic_reports
 import dailybox.composeapp.generated.resources.ic_sales
-import dailybox.composeapp.generated.resources.ic_sort_19
-import dailybox.composeapp.generated.resources.ic_sort_91
-import dailybox.composeapp.generated.resources.ic_sort_az
-import dailybox.composeapp.generated.resources.ic_sort_za
-import dailybox.composeapp.generated.resources.ic_stock_log
-import dailybox.composeapp.generated.resources.ic_top_seller
 import dailybox.composeapp.generated.resources.tab_dashboard
 import dailybox.composeapp.generated.resources.tab_debt
 import dailybox.composeapp.generated.resources.tab_inventory
@@ -167,7 +163,8 @@ fun TopAppBarShared(
     onNavigationClick: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior,
     selectedTab: MainTab,
-    navigationTo: (String) -> Unit
+    navigationTo: (String) -> Unit,
+    mainViewModel: MainViewModel
 ) {
 
     var expanded by remember { mutableStateOf(value = false) }
@@ -220,7 +217,8 @@ fun TopAppBarShared(
             ) {
                 GetOptionByScreen(
                     selectedTab = selectedTab,
-                    onDismissRequest = {
+                    onItemClick = { option ->
+                        mainViewModel.showDialogShared(option = option)
                         expanded = false
                     },
                     navigationTo = navigationTo
@@ -319,12 +317,12 @@ fun InfoDefaulter(
 @Composable
 fun GetOptionByScreen(
     selectedTab: MainTab,
-    onDismissRequest: () -> Unit,
+    onItemClick: (ScreenAction) -> Unit,
     navigationTo: (String) -> Unit
 ) {
     return when (selectedTab) {
-        DASHBOARD -> DashboardOption(onDismissRequest)
-        INVENTORY -> InventoryOption(onDismissRequest, navigationTo)
+        DASHBOARD -> DashboardOptionDesign(onItemClick = onItemClick)
+        INVENTORY -> InventoryOptionDesign(onItemClick = onItemClick, navigationTo = navigationTo)
         SALES -> {}
         REPORTS -> {}
         DEBT -> {}
@@ -333,7 +331,7 @@ fun GetOptionByScreen(
 }
 
 @Composable
-fun InventoryOption(onDismissRequest: () -> Unit, navigationTo: (String) -> Unit) {
+fun InventoryOptionDesign(onItemClick: (ScreenAction) -> Unit, navigationTo: (String) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = 5.dp),
         horizontalAlignment = Alignment.Start
@@ -345,74 +343,55 @@ fun InventoryOption(onDismissRequest: () -> Unit, navigationTo: (String) -> Unit
             modifier = Modifier.padding(start = 10.dp)
         )
         DropItemShared(
-            text = "Nombre (A-Z)",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_sort_az)
+            action = InventoryOption.NameAZ,
+            onItemClick = onItemClick
         )
         DropItemShared(
-            text = "Nombre (Z-A)",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_sort_za)
+            action = InventoryOption.NameZA,
+            onItemClick = onItemClick
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
-            text = "Precio (Menor a Mayor",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_dollar)
+            action = InventoryOption.PriceLowToHigh,
+            onItemClick = onItemClick
         )
         DropItemShared(
-            text = "Precio (Mayor a menor",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_dollar)
+            action = InventoryOption.PriceHighToLow,
+            onItemClick = onItemClick
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
-            text = "Cantidad (Menor a Mayor",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_sort_19)
+            action = InventoryOption.AmountLowToHigh,
+            onItemClick = onItemClick
         )
         DropItemShared(
-            text = "Cantidad (Mayor a Menor)",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_sort_91)
+            action = InventoryOption.AmountHighToLow,
+            onItemClick = onItemClick
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
-            text = "Movimientos de inventario",
-            onItemClick = {
+            action = InventoryOption.InventoryMovement,
+            onItemClick = { action ->
+                onItemClick(action)
                 navigationTo(AppScreen.InventoryMovementScreen.route)
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_stock_log)
+            }
         )
     }
 }
 
 @Composable
 fun DropItemShared(
-    text: String,
-    onItemClick: () -> Unit,
-    leadingIcon: Painter
-) {
+    action: ScreenAction,
+    onItemClick: (ScreenAction) -> Unit,
+
+    ) {
     DropdownMenuItem(
-        text = { Text(text = text, fontSize = 16.sp) },
-        onClick = onItemClick,
+        text = { Text(text = action.text, fontSize = 16.sp) },
+        onClick = { onItemClick(action) },
         leadingIcon = {
             Image(
-                painter = leadingIcon,
-                contentDescription = text,
+                painter = action.icon,
+                contentDescription = action.text,
                 modifier = Modifier.size(size = 26.dp)
             )
         }
@@ -420,35 +399,24 @@ fun DropItemShared(
 }
 
 @Composable
-fun DashboardOption(
-    onDismissRequest: () -> Unit,
+fun DashboardOptionDesign(
+    onItemClick: (ScreenAction) -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = 8.dp)
     ) {
         DropItemShared(
-            text = "Productos más vendidos",
-            onItemClick = {
-
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_top_seller)
+            action = DashBoardOption.TopSellingProducts,
+            onItemClick = onItemClick
         )
         DropItemShared(
-            text = "Descargar Reporte",
-            onItemClick = {
-
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_download)
+            action = DashBoardOption.DownloadReports,
+            onItemClick = onItemClick
         )
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         DropItemShared(
-            text = "Personalizar",
-            onItemClick = {
-                onDismissRequest()
-            },
-            leadingIcon = painterResource(Res.drawable.ic_config)
+            action = DashBoardOption.CustomLayout,
+            onItemClick = onItemClick
         )
     }
 }
@@ -563,7 +531,8 @@ fun MainTopBar(
     showNavigationIcon: Boolean = false,
     onNavigationClick: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior,
-    navigationTo: (String) -> Unit
+    navigationTo: (String) -> Unit,
+    mainViewModel: MainViewModel
 ) {
     when (selectedTab) {
         DASHBOARD -> TopAppBarShared(
@@ -572,52 +541,58 @@ fun MainTopBar(
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
 
         INVENTORY -> TopAppBarShared(
             nameTopBar = "Inventario",
-            selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            selectedTab = selectedTab,
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
 
         SALES -> TopAppBarShared(
             nameTopBar = "Ventas",
-            selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            selectedTab = selectedTab,
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
 
         REPORTS -> TopAppBarShared(
             nameTopBar = "Reportes",
-            selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            selectedTab = selectedTab,
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
 
         DEBT -> TopAppBarShared(
             nameTopBar = "Morosos",
-            selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            selectedTab = selectedTab,
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
 
         PROFILE -> TopAppBarShared(
             nameTopBar = "Perfil",
-            selectedTab = selectedTab,
             showNavigationIcon = showNavigationIcon,
             onNavigationClick = onNavigationClick,
             scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo
+            selectedTab = selectedTab,
+            navigationTo = navigationTo,
+            mainViewModel = mainViewModel
         )
     }
 }

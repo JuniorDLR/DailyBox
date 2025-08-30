@@ -10,11 +10,11 @@ import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.dailybox.management.ui.authentication.login.LoginScreen
 import com.dailybox.management.ui.authentication.signup.SignUpScreen
-import com.dailybox.management.ui.route.MainScreen
+import com.dailybox.management.ui.route.mainScreen.MainScreen
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
-import com.dailybox.management.ui.route.screentab.ProfileScreen
+import com.dailybox.management.ui.route.screentab.profileScreen.ProfileScreen
 import com.dailybox.management.ui.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.DetailDebtScreen
@@ -23,7 +23,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.AddStoc
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryMovementScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.AddSalesScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.DetailSalesScreen
-import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 

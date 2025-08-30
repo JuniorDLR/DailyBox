@@ -37,7 +37,7 @@ import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
-import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_all

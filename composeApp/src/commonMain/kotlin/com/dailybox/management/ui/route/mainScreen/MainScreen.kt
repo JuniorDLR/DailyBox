@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route
+package com.dailybox.management.ui.route.mainScreen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,18 +16,20 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.MainTab
 import com.dailybox.management.ui.route.screentab.dashboardScreen.DashboardScreen
+import com.dailybox.management.ui.route.screentab.dashboardScreen.SoldProduct
+import com.dailybox.management.ui.route.screentab.dashboardScreen.TopSellingProductsDialogContent
 import com.dailybox.management.ui.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.InventoryScreen
-import com.dailybox.management.ui.route.screentab.ProfileScreen
+import com.dailybox.management.ui.route.screentab.profileScreen.ProfileScreen
 import com.dailybox.management.ui.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
+import com.dailybox.management.ui.route.shared.DialogActionShared
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
 import com.dailybox.management.ui.route.shared.MainFabForTab
 import com.dailybox.management.ui.route.shared.MainTopBar
-import com.dailybox.management.ui.route.viewmodel.MainViewModel
 import com.dailybox.management.ui.theme.appBackgroundColor
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -42,8 +44,22 @@ fun MainScreen(
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
+    val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val productUIState by inventoryViewModel.productUIState.collectAsState()
 
+
+    val sampleTopSellingProducts = listOf(
+        SoldProduct("Café Espresso", 1250),
+        SoldProduct("Croissant de Almendra", 980),
+        SoldProduct("Jugo de Naranja Natural", 850),
+        SoldProduct("Sándwich de Pollo", 720),
+        SoldProduct("Muffin de Chocolate", 605),
+        SoldProduct("Té Verde", 500),
+        SoldProduct("Pastel de Zanahoria", 450),
+        SoldProduct("Ensalada César", 400),
+        SoldProduct("Burrito de Frijoles", 380),
+        SoldProduct("Tarta de Manzana", 320),
+    )
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         MainTab.DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -62,6 +78,7 @@ fun MainScreen(
         containerColor = appBackgroundColor,
         topBar = {
             MainTopBar(
+                mainViewModel = mainViewModel,
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
                 navigationTo = { route ->
@@ -113,6 +130,34 @@ fun MainScreen(
         )
     }
 
+    when (visibleDialog) {
+        DashBoardOption.CustomLayout -> {}
+        DashBoardOption.DownloadReports -> {}
+        DashBoardOption.TopSellingProducts -> {
+            DialogActionShared(
+                onDismissRequest = { mainViewModel.dismissDialog() },
+                content = {
+                    TopSellingProductsDialogContent(
+                        products = sampleTopSellingProducts,
+                        onClose = {
+                            mainViewModel.dismissDialog()
+                        }
+                    )
+                }
+            )
+        }
+
+
+        InventoryOption.AmountHighToLow -> {}
+        InventoryOption.AmountLowToHigh -> {}
+        InventoryOption.InventoryMovement -> {}
+        InventoryOption.NameAZ -> {}
+        InventoryOption.NameZA -> {}
+        InventoryOption.PriceHighToLow -> {}
+        InventoryOption.PriceLowToHigh -> {}
+        null -> {}
+    }
+
 }
 
 
@@ -126,7 +171,12 @@ fun MainContent(
     when (selectedTab) {
         MainTab.DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.SALES -> SalesScreen(modifier = modifier, widthSizeClass = widthSizeClass, mainViewModel = mainViewModel)
+        MainTab.SALES -> SalesScreen(
+            modifier = modifier,
+            widthSizeClass = widthSizeClass,
+            mainViewModel = mainViewModel
+        )
+
         MainTab.REPORTS -> ReportsScreen(modifier = modifier)
         MainTab.DEBT -> DebtScreen(modifier = modifier, mainViewModel = mainViewModel)
         MainTab.PROFILE -> ProfileScreen(modifier = modifier)

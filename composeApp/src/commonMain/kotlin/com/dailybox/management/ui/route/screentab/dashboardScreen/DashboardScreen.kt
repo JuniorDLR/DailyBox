@@ -1,5 +1,7 @@
 package com.dailybox.management.ui.route.screentab.dashboardScreen
 
+
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,19 +10,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.theme.dashboardCardBrush
 import com.dailybox.management.ui.theme.inputIconErrorColor
+import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dashboard
@@ -197,5 +206,71 @@ fun DebtorsRightColumn(modifier: Modifier) {
         TopDebt(name = "Juan Pérez", amount = "$250")
         TopDebt(name = "María López", amount = "$180")
         TopDebt(name = "Carlos Ruíz", amount = "$120")
+    }
+}
+
+
+data class SoldProduct(val name: String, val sales: Int)
+
+@Composable
+fun TopSellingProductsDialogContent(
+    products: List<SoldProduct>,
+    onClose: () -> Unit
+) {
+
+
+    val lightGreyBackground = Color(0xFFF8F8F8)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape = RoundedCornerShape(16.dp))
+            .background(color = MaterialTheme.colorScheme.surface)
+            .padding(all = 24.dp)
+    ) {
+
+        Text(
+            text = "Productos más vendidos",
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 250.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(space = 8.dp)
+        ) {
+            items(items = products) { product ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape = RoundedCornerShape(8.dp))
+                        .background(lightGreyBackground)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = product.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "${product.sales} ventas",
+                        color = loginButtonBackground,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                    )
+                }
+            }
+        }
+
+        ButtonSharedLS(
+            modifier = Modifier.fillMaxWidth(),
+            buttonText = "Cerrar",
+            isLoading = false,
+            onClicked = onClose,
+
+        )
     }
 }

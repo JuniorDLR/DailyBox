@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.screentab
+package com.dailybox.management.ui.route.screentab.profileScreen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

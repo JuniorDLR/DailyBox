@@ -38,7 +38,7 @@ import com.dailybox.management.ui.route.shared.InfoCard
 import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
-import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res

@@ -90,7 +90,9 @@ fun InventoryMovementBody(
 @Composable
 fun ContentMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(all = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

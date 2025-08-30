@@ -1,4 +1,4 @@
-package com.dailybox.management.ui.route.viewmodel
+package com.dailybox.management.ui.route.mainScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +22,19 @@ class MainViewModel() : ViewModel() {
     private val _navigationEvents = MutableSharedFlow<String>()
     val navigationEvents: SharedFlow<String> = _navigationEvents.asSharedFlow()
 
+    private val _visibleDialog = MutableStateFlow<ScreenAction?>(null)
+    val visibleDialog: StateFlow<ScreenAction?> = _visibleDialog.asStateFlow()
+
+
+
+    fun showDialogShared(option: ScreenAction) {
+        _visibleDialog.value = option
+    }
+
+    fun dismissDialog() {
+        _visibleDialog.value = null
+    }
+
     fun onTabSelected(tab: MainTab) {
         _mainViewModel.update { it.copy(selectedTab = tab) }
     }
@@ -31,5 +44,8 @@ class MainViewModel() : ViewModel() {
             _navigationEvents.emit(route)
         }
     }
+
+
+
 
 }

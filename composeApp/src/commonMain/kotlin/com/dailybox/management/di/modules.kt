@@ -6,7 +6,7 @@ import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewM
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.ui.route.screentab.salesScreen.viewmodel.SalesViewModel
-import com.dailybox.management.ui.route.viewmodel.MainViewModel
+import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

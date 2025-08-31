@@ -55,8 +55,8 @@ fun DashboardBody(designTokens: DesignTokens) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = designTokens.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.cardSpacing),
+            .padding(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item { DailySalesCard(designTokens) }
@@ -99,8 +99,8 @@ fun WeeklySalesAndProductsRow(designTokens: DesignTokens) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(height = designTokens.cardHeight),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.cardSpacing)
+            .height(height = designTokens.components.cardHeight),
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing)
     ) {
         Box(modifier = Modifier.weight(weight = 1f)) {
             WeeklySalesCard(designTokens)
@@ -116,7 +116,7 @@ fun WeeklySalesAndProductsRow(designTokens: DesignTokens) {
 fun WeeklySalesCard(designTokens: DesignTokens) {
     CardDesign(
         containerColor = Color.White,
-        height = designTokens.cardHeight,
+        height = designTokens.components.cardHeight,
         header = {
             HeaderLeadingIcon(
                 title = "Ventas Semanales",
@@ -142,7 +142,7 @@ fun WeeklySalesCard(designTokens: DesignTokens) {
 fun ProductsSoldCard(designTokens: DesignTokens) {
     CardDesign(
         containerColor = Color.White,
-        height = designTokens.cardHeight,
+        height = designTokens.components.cardHeight,
         header = {
             HeaderLeadingIcon(
                 title = "Productos vendidos",
@@ -182,7 +182,7 @@ fun DebtorsCard(designTokens: DesignTokens) {
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = designTokens.cardSpacing),
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DebtorsLeftColumn(
@@ -209,13 +209,13 @@ fun DebtorsLeftColumn(modifier: Modifier, designTokens: DesignTokens) {
         Text(
             text = "5",
             color = Color(0xFF111827),
-            fontSize = designTokens.titleFontSize,
+            fontSize = designTokens.typography.titleFontSize,
             fontWeight = FontWeight.Bold
         )
         Text(
             text = "Pagos pendientes",
             color = Color(0xFF6B7280),
-            fontSize = designTokens.bodyFontSize
+            fontSize = designTokens.typography.bodyFontSize
         )
     }
 }
@@ -260,33 +260,33 @@ fun TopSellingProductsDialogContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape = RoundedCornerShape(designTokens.roundedCornerShape))
+            .clip(shape = RoundedCornerShape(designTokens.components.roundedCornerShape))
             .background(color = Color.White)
-            .padding(all = designTokens.dialogPadding)
+            .padding(all = designTokens.spacing.dialogPadding)
     ) {
 
         Text(
             text = "Productos más vendidos",
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(bottom = designTokens.dialogSpacing)
+            modifier = Modifier.padding(bottom = designTokens.spacing.dialogSpacing)
         )
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = designTokens.dialogMaxHeight)
-                .padding(bottom = designTokens.dialogSpacing),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.dialogItemSpacing)
+                .heightIn(max = designTokens.components.dialogMaxHeight)
+                .padding(bottom = designTokens.spacing.dialogSpacing),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.dialogItemSpacing)
         ) {
             items(items = products) { product ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(shape = RoundedCornerShape(designTokens.roundedCornerShape))
+                        .clip(shape = RoundedCornerShape(designTokens.components.roundedCornerShape))
                         .background(color = appBackgroundColor)
                         .padding(
-                            horizontal = designTokens.dialogItemPaddingHorizontal,
-                            vertical = designTokens.dialogItemPaddingVertical
+                            horizontal = designTokens.spacing.dialogItemPaddingHorizontal,
+                            vertical = designTokens.spacing.dialogItemPaddingVertical
                         ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -44,7 +44,7 @@ fun CardDesign(
     Box(
         modifier = modifier.fillMaxWidth().background(
             color = containerColor,
-            shape = RoundedCornerShape(size = designTokens.roundedCornerShape)
+            shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
         ).then(
             other = if (height != null) {
                 Modifier.height(height = height)
@@ -55,7 +55,7 @@ fun CardDesign(
             if (backgroundBrush != null) {
                 Modifier.background(
                     brush = backgroundBrush,
-                    shape = RoundedCornerShape(size = designTokens.roundedCornerShape)
+                    shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
                 )
             } else {
                 Modifier
@@ -63,8 +63,8 @@ fun CardDesign(
         ),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(all = designTokens.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.cardContentSpacing),
+            modifier = Modifier.fillMaxWidth().padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardContentSpacing),
             horizontalAlignment = Alignment.Start
         ) {
             Row(
@@ -87,12 +87,12 @@ fun HeaderTrailingIcon(
     iconTint: Color = loginButtonTextColor.copy(alpha = 0.85f)
 ) {
 
-    val size = if (isDailyCard) 42.dp else designTokens.headerIconSize
+    val size = if (isDailyCard) 42.dp else designTokens.components.headerIconSize
 
     Row {
         Text(
             text = title,
-            fontSize = designTokens.headerTitleFontSize,
+            fontSize = designTokens.typography.headerTitleFontSize,
             color = titleColor,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.alignByBaseline()
@@ -121,13 +121,13 @@ fun HeaderLeadingIcon(
             painter = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(designTokens.headerIconSize)
+            modifier = Modifier.size(designTokens.components.headerIconSize)
         )
-        Spacer(Modifier.width(designTokens.horizontalSpacing))
+        Spacer(Modifier.width(designTokens.spacing.horizontalSpacing))
         Text(
             text = title,
             color = tint,
-            fontSize = designTokens.headerTitleFontSize,
+            fontSize = designTokens.typography.headerTitleFontSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -149,19 +149,19 @@ fun ContentPrimaryAndSupporting(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = if (!isDashboard) 10.dp else 0.dp),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.contentSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
         horizontalAlignment = if (isDashboard) Alignment.Start else Alignment.CenterHorizontally
     ) {
         Text(
             text = primary,
-            fontSize = designTokens.primaryContentFontSize,
+            fontSize = designTokens.typography.primaryContentFontSize,
             fontWeight = FontWeight.Bold,
             color = primaryColor,
             textAlign = TextAlign.Center
         )
         Text(
             text = supporting,
-            fontSize = designTokens.supportingContentFontSize,
+            fontSize = designTokens.typography.supportingContentFontSize,
             fontWeight = FontWeight.Normal,
             color = secondaryColor,
             textAlign = TextAlign.Center
@@ -170,10 +170,10 @@ fun ContentPrimaryAndSupporting(
 }
 
 @Composable
-fun VerticalSeparator(color: Color, designTokens: DesignTokens) { // Nuevo parámetro
+fun VerticalSeparator(color: Color, designTokens: DesignTokens) {
     Box(
-        modifier = Modifier.width(width = designTokens.separatorWidth)
-            .height(height = designTokens.separatorHeight).background(color)
+        modifier = Modifier.width(width = designTokens.components.separatorWidth)
+            .height(height = designTokens.components.separatorHeight).background(color)
     )
 }
 
@@ -184,17 +184,17 @@ fun TopDebt(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.horizontalSpacing)
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
     ) {
         Text(
-            text = name, color = Color.Gray, fontSize = designTokens.bodyFontSize
+            text = name, color = Color.Gray, fontSize = designTokens.typography.bodyFontSize
         )
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = amount,
             color = inputIconErrorColor,
             fontWeight = FontWeight.SemiBold,
-            fontSize = designTokens.bodyFontSize
+            fontSize = designTokens.typography.bodyFontSize
         )
     }
 }

@@ -31,6 +31,7 @@ import com.dailybox.management.ui.route.shared.MainBottomNavigation
 import com.dailybox.management.ui.route.shared.MainFabForTab
 import com.dailybox.management.ui.route.shared.MainTopBar
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -42,6 +43,7 @@ fun MainScreen(
     debtViewModel: DebtViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass,
 ) {
+    val designTokens = getAppDesignTokens(widthSizeClass)
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
@@ -141,7 +143,8 @@ fun MainScreen(
                         products = sampleTopSellingProducts,
                         onClose = {
                             mainViewModel.dismissDialog()
-                        }
+                        },
+                        designTokens = designTokens
                     )
                 }
             )

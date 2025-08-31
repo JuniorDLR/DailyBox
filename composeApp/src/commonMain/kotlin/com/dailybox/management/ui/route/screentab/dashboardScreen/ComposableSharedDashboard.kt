@@ -15,8 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +24,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import com.dailybox.management.ui.theme.loginButtonTextColor
 
@@ -34,39 +36,35 @@ fun CardDesign(
     modifier: Modifier = Modifier,
     containerColor: Color = Color.White,
     backgroundBrush: Brush? = null,
-    cornerRadius: Dp = 16.dp,
+    designTokens: DesignTokens,
     height: Dp? = null,
     header: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(color = containerColor, shape = RoundedCornerShape(size = cornerRadius))
-            .then(
-                if (height != null) {
-                    Modifier.height(height = height)
-                } else {
-                    Modifier
-                }
-            )
-            .then(
-                if (backgroundBrush != null) {
-                    Modifier.background(
-                        brush = backgroundBrush,
-                        shape = RoundedCornerShape(size = cornerRadius)
-                    )
-                } else {
-                    Modifier
-                }
-            ),
+        modifier = modifier.fillMaxWidth().background(
+            color = containerColor,
+            shape = RoundedCornerShape(size = designTokens.roundedCornerShape)
+        ).then(
+            other = if (height != null) {
+                Modifier.height(height = height)
+            } else {
+                Modifier
+            }
+        ).then(
+            if (backgroundBrush != null) {
+                Modifier.background(
+                    brush = backgroundBrush,
+                    shape = RoundedCornerShape(size = designTokens.roundedCornerShape)
+                )
+            } else {
+                Modifier
+            }
+        ),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(all = designTokens.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.cardContentSpacing),
             horizontalAlignment = Alignment.Start
         ) {
             Row(
@@ -77,21 +75,24 @@ fun CardDesign(
             content()
         }
     }
-
 }
-
 
 @Composable
 fun HeaderTrailingIcon(
     title: String,
     icon: Painter,
+    designTokens: DesignTokens,
+    isDailyCard: Boolean = false,
     titleColor: Color = loginButtonTextColor,
     iconTint: Color = loginButtonTextColor.copy(alpha = 0.85f)
 ) {
+
+    val size = if (isDailyCard) 42.dp else designTokens.headerIconSize
+
     Row {
         Text(
             text = title,
-            fontSize = 18.sp,
+            fontSize = designTokens.headerTitleFontSize,
             color = titleColor,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.alignByBaseline()
@@ -101,7 +102,7 @@ fun HeaderTrailingIcon(
             painter = icon,
             contentDescription = title,
             tint = iconTint,
-            modifier = Modifier.size(48.dp).alignByBaseline()
+            modifier = Modifier.size(size = size).alignByBaseline()
         )
     }
 }
@@ -110,77 +111,90 @@ fun HeaderTrailingIcon(
 fun HeaderLeadingIcon(
     title: String,
     icon: Painter,
+    designTokens: DesignTokens,
     tint: Color,
 ) {
-    Icon(
-        painter = icon,
-        contentDescription = title,
-        tint = tint,
-        modifier = Modifier.size(size = 30.dp)
-    )
-    Spacer(Modifier.padding(horizontal = 8.dp))
-    Text(
-        text = title,
-        fontSize = 18.sp,
-        color = tint,
-        fontWeight = FontWeight.Medium
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(designTokens.headerIconSize)
+        )
+        Spacer(Modifier.width(designTokens.horizontalSpacing))
+        Text(
+            text = title,
+            color = tint,
+            fontSize = designTokens.headerTitleFontSize,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
+
 
 @Composable
 fun ContentPrimaryAndSupporting(
     primary: String,
     supporting: String,
+    designTokens: DesignTokens,
     primaryColor: Color,
     secondaryColor: Color,
     isDashboard: Boolean = false
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = if (!isDashboard) 10.dp else 0.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.contentSpacing),
         horizontalAlignment = if (isDashboard) Alignment.Start else Alignment.CenterHorizontally
     ) {
-        Text(text = primary, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = primaryColor)
+        Text(
+            text = primary,
+            fontSize = designTokens.primaryContentFontSize,
+            fontWeight = FontWeight.Bold,
+            color = primaryColor,
+            textAlign = TextAlign.Center
+        )
         Text(
             text = supporting,
-            fontSize = 14.sp,
+            fontSize = designTokens.supportingContentFontSize,
             fontWeight = FontWeight.Normal,
-            color = secondaryColor
+            color = secondaryColor,
+            textAlign = TextAlign.Center
         )
     }
 }
 
 @Composable
-fun VerticalSeparator(color: Color) {
+fun VerticalSeparator(color: Color, designTokens: DesignTokens) { // Nuevo parámetro
     Box(
-        modifier = Modifier
-            .width(width = 2.dp)
-            .height(height = 100.dp)
-            .background(color)
+        modifier = Modifier.width(width = designTokens.separatorWidth)
+            .height(height = designTokens.separatorHeight).background(color)
     )
 }
 
 @Composable
 fun TopDebt(
-    name: String,
-    amount: String
+    name: String, amount: String, designTokens: DesignTokens
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.horizontalSpacing)
     ) {
         Text(
-            text = name,
-            color = Color.Gray
+            text = name, color = Color.Gray, fontSize = designTokens.bodyFontSize
         )
+        Spacer(modifier = Modifier.weight(1f))
         Text(
             text = amount,
             color = inputIconErrorColor,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            fontSize = designTokens.bodyFontSize
         )
-
     }
-
-
 }

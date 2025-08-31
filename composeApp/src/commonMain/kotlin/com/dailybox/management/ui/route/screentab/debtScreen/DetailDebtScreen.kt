@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +25,9 @@ import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.borderCard
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.modalDangerButtonBackground
 import com.dailybox.management.utils.NumberFormatter
@@ -33,15 +36,25 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun DetailDebtScreen(
     debtViewModel: DebtViewModel = koinViewModel(),
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass
 ) {
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     Box(modifier = Modifier.fillMaxSize()) {
-        DetailDebtBody(onBackClick = onBackClick, debtViewModel = debtViewModel)
+        DetailDebtBody(
+            onBackClick = onBackClick,
+            debtViewModel = debtViewModel,
+            designTokens=designTokens
+        )
     }
 }
 
 @Composable
-fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
+fun DetailDebtBody(
+    debtViewModel: DebtViewModel,
+    onBackClick: () -> Unit,
+    designTokens: DesignTokens
+) {
 
     val sampleDebtItems = listOf(
         DebtItem("Pepsi 600ml", 3, "19/10/2023", 66.00, "Pagar"),
@@ -53,7 +66,7 @@ fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
         title = "Detalles del Moroso",
         onBackClick = onBackClick,
         contentBody = {
-            DetailDebtHeader()
+            DetailDebtHeader(designTokens)
             DebtHistorySection()
         },
         content = {
@@ -61,7 +74,8 @@ fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
                 SharedCardDesign(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(all = 16.dp)
+                        .padding(all = 16.dp),
+                    designTokens = designTokens,
                 ) {
                     TableHeader()
                     HorizontalDivider(
@@ -84,14 +98,14 @@ fun DetailDebtBody(debtViewModel: DebtViewModel, onBackClick: () -> Unit) {
 
 
 @Composable
-fun DetailDebtHeader() {
+fun DetailDebtHeader(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        HeaderCardDetail()
+        HeaderCardDetail(designTokens)
         MarkAllAsPaidButton()
     }
 }
@@ -280,7 +294,7 @@ fun PayButton(
 }
 
 @Composable
-fun HeaderCardDetail() {
+fun HeaderCardDetail(designTokens: DesignTokens) {
     val debtorName = "María López"
     val isClient = true
     val activeDebtCount = 1
@@ -288,7 +302,8 @@ fun HeaderCardDetail() {
 
     SharedCardDesign(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
+        designTokens = designTokens
     ) {
         Column(
             modifier = Modifier

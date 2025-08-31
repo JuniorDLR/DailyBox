@@ -21,7 +21,7 @@ object AppDesign {
     val Compact = DesignTokens(
         spacing = SpacingTokens(
             screenPadding = 16.dp,
-            cardSpacing = 12.dp,
+            cardSpacing = 15.dp,
             dialogPadding = 24.dp,
             dialogSpacing = 16.dp,
             dialogItemSpacing = 8.dp,
@@ -37,17 +37,23 @@ object AppDesign {
             bodyFontSize = 16.sp,
             headerTitleFontSize = 18.sp,
             primaryContentFontSize = 28.sp,
-            supportingContentFontSize = 14.sp
+            supportingContentFontSize = 14.sp,
+            bottomBarLabelSize = 12.sp,
+            textButtonFabFontSize = 16.sp
         ),
         components = ComponentTokens(
             cardHeight = 180.dp,
             roundedCornerShape = 16.dp,
             dialogMaxHeight = 250.dp,
-            headerIconSize = 28.dp,
+            headerIconSize = 24.dp,
             warningIconSize = 48.dp,
             mainIconSize = 64.dp,
             separatorWidth = 2.dp,
-            separatorHeight = 100.dp
+            separatorHeight = 100.dp,
+            topAppBarTitleSize = 25.sp,
+            bottomBarIconSize = 24.dp,
+            fabIconSize = 14.dp,
+            iconCardSize = 30.dp
         )
     )
 
@@ -70,7 +76,9 @@ object AppDesign {
             bodyFontSize = 18.sp,
             headerTitleFontSize = 20.sp,
             primaryContentFontSize = 32.sp,
-            supportingContentFontSize = 16.sp
+            supportingContentFontSize = 16.sp,
+            bottomBarLabelSize = 14.sp,
+            textButtonFabFontSize = 20.sp
         ),
         components = ComponentTokens(
             cardHeight = 220.dp,
@@ -80,7 +88,11 @@ object AppDesign {
             warningIconSize = 60.dp,
             mainIconSize = 80.dp,
             separatorWidth = 3.dp,
-            separatorHeight = 120.dp
+            separatorHeight = 120.dp,
+            topAppBarTitleSize = 25.sp,
+            bottomBarIconSize = 28.dp,
+            fabIconSize = 25.dp,
+            iconCardSize = 30.dp
         )
     )
 
@@ -103,7 +115,9 @@ object AppDesign {
             bodyFontSize = 20.sp,
             headerTitleFontSize = 22.sp,
             primaryContentFontSize = 36.sp,
-            supportingContentFontSize = 18.sp
+            supportingContentFontSize = 18.sp,
+            bottomBarLabelSize = 16.sp,
+            textButtonFabFontSize = 22.sp
         ),
         components = ComponentTokens(
             cardHeight = 250.dp,
@@ -113,11 +127,14 @@ object AppDesign {
             warningIconSize = 72.dp,
             mainIconSize = 96.dp,
             separatorWidth = 4.dp,
-            separatorHeight = 150.dp
+            separatorHeight = 150.dp,
+            topAppBarTitleSize = 24.sp,
+            bottomBarIconSize = 32.dp,
+            fabIconSize = 30.dp,
+            iconCardSize = 33.dp
         )
     )
 }
-
 
 data class SpacingTokens(
     val screenPadding: Dp,
@@ -139,6 +156,8 @@ data class TypographyTokens(
     val headerTitleFontSize: TextUnit,
     val primaryContentFontSize: TextUnit,
     val supportingContentFontSize: TextUnit,
+    val bottomBarLabelSize: TextUnit,
+    val textButtonFabFontSize: TextUnit,
 )
 
 data class ComponentTokens(
@@ -149,9 +168,12 @@ data class ComponentTokens(
     val warningIconSize: Dp,
     val mainIconSize: Dp,
     val separatorWidth: Dp,
-    val separatorHeight: Dp
+    val separatorHeight: Dp,
+    val topAppBarTitleSize: TextUnit,
+    val bottomBarIconSize: Dp,
+    val fabIconSize: Dp,
+    val iconCardSize: Dp,
 )
-
 
 data class DesignTokens(
     val spacing: SpacingTokens,

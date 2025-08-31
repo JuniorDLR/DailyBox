@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +39,8 @@ import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_all
@@ -52,18 +55,26 @@ fun DebtScreen(
     mainViewModel: MainViewModel,
     debtViewModel: DebtViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
-
-    ) {
-
+    widthSizeClass: WindowWidthSizeClass,
+) {
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     Box(modifier = modifier) {
-        DebtBody(debtViewModel = debtViewModel, mainViewModel = mainViewModel)
+        DebtBody(
+            debtViewModel = debtViewModel,
+            mainViewModel = mainViewModel,
+            designTokens = designTokens
+        )
     }
 
 }
 
 
 @Composable
-fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
+fun DebtBody(
+    debtViewModel: DebtViewModel,
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens
+) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
     Column(
@@ -74,12 +85,12 @@ fun DebtBody(debtViewModel: DebtViewModel, mainViewModel: MainViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         SharedCardDesign(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            FilterDebt(debtUIState,debtViewModel)
+            modifier = Modifier.fillMaxWidth(),
+            designTokens = designTokens) {
+            FilterDebt(debtUIState, debtViewModel)
         }
         Spacer(modifier = Modifier.height(height = 28.dp))
-        ItemDebt(mainViewModel)
+        ItemDebt(mainViewModel = mainViewModel,designTokens=designTokens)
     }
 
     if (debtUIState.showDialog) {
@@ -212,7 +223,7 @@ fun AddDebtorDialog(
 
 
 @Composable
-fun ItemDebt(mainViewModel: MainViewModel) {
+fun ItemDebt(mainViewModel: MainViewModel, designTokens: DesignTokens) {
 
     //Usar SharedList en el futuro
     LazyColumn(
@@ -222,13 +233,13 @@ fun ItemDebt(mainViewModel: MainViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(count = 100) {
-            CardDebtDesign(mainViewModel)
+            CardDebtDesign(mainViewModel = mainViewModel,designTokens=designTokens)
         }
     }
 }
 
 @Composable
-fun CardDebtDesign(mainViewModel: MainViewModel) {
+fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens) {
     InfoCard(
         data = InfoCardData(
             title = "Mara Lopez",
@@ -242,7 +253,7 @@ fun CardDebtDesign(mainViewModel: MainViewModel) {
         ),
         onDoubleTap = {
             mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
-        }
+        }, designTokens = designTokens
     )
 }
 

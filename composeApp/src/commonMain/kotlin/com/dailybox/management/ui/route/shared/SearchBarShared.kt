@@ -1,5 +1,6 @@
 package com.dailybox.management.ui.route.shared
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -25,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,7 +49,7 @@ fun SharedSearchBar(
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(height = 56.dp)
             .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp)),
         placeholder = {
             Text(
@@ -64,20 +68,24 @@ fun SharedSearchBar(
             }
         } else null,
         trailingIcon = {
-            if (!isSearchStock) {
-                if (query.isNotEmpty()) {
-                    IconButton(
-                        onClick = { onQueryChange("") }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "Limpiar búsqueda",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(size = 20.dp)
-                        )
-                    }
+
+            AnimatedVisibility(
+                visible = !isSearchStock && query.isNotBlank()
+            ) {
+                IconButton(
+                    onClick = { onQueryChange("") }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = "Limpiar búsqueda",
+                        tint = Color.Gray,
+                        modifier = Modifier.size(size = 20.dp)
+                    )
                 }
-            } else {
+            }
+
+
+            AnimatedVisibility(visible = isSearchStock) {
                 Icon(
                     imageVector = if (isFocused) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                     contentDescription = if (isFocused) "Contraer" else "Expandir",
@@ -85,6 +93,7 @@ fun SharedSearchBar(
                     modifier = Modifier.size(24.dp)
                 )
             }
+
         },
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White,
@@ -99,7 +108,11 @@ fun SharedSearchBar(
         ),
         shape = RoundedCornerShape(size = 12.dp),
         singleLine = true,
-        interactionSource = interactionSource
+        interactionSource = interactionSource,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Search
+        )
     )
 }
 

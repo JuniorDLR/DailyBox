@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.model.DetailModel
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
@@ -39,8 +42,10 @@ import dailybox.composeapp.generated.resources.ic_profile
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun DetailSalesScreen(onBackClick: () -> Unit) {
+fun DetailSalesScreen(onBackClick: () -> Unit, widthSizeClass: WindowWidthSizeClass) {
 
+
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     val list = listOf(
         DetailModel(
             title = "Coca Cola 1L",
@@ -132,19 +137,19 @@ fun DetailSalesScreen(onBackClick: () -> Unit) {
         title = "Detalles de Venta",
         onBackClick = onBackClick,
         contentBody = {
-            ContentDesign()
+            ContentDesign(designTokens=designTokens)
         },
         content = {
             item {
-                ProductsSold(list)
+                ProductsSold(list = list,designTokens=designTokens)
             }
-            item { TotalPriceCard() }
+            item { TotalPriceCard(designTokens = designTokens) }
         },
     )
 }
 
 @Composable
-fun TotalPriceCard() {
+fun TotalPriceCard(designTokens: DesignTokens) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         containerColor = Color(color = 0XFFf1fcf4),
@@ -175,11 +180,13 @@ fun TotalPriceCard() {
 
             }
 
-        })
+        },
+        designTokens =designTokens
+    )
 }
 
 @Composable
-fun ProductsSold(list: List<DetailModel>) {
+fun ProductsSold(list: List<DetailModel>, designTokens: DesignTokens) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), content = {
             HeaderDetail()
@@ -203,7 +210,9 @@ fun ProductsSold(list: List<DetailModel>) {
                     }
 
                 })
-        })
+        },
+        designTokens = designTokens
+    )
 }
 
 
@@ -291,7 +300,7 @@ fun SummaryRow(
 }
 
 @Composable
-fun ContentDesign() {
+fun ContentDesign(designTokens: DesignTokens) {
 
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth()
@@ -347,7 +356,9 @@ fun ContentDesign() {
 
 
             }
-        })
+        },
+        designTokens = designTokens
+    )
 
 }
 

@@ -26,8 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedImage
@@ -39,6 +37,8 @@ import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res
@@ -59,10 +59,11 @@ fun SalesScreen(
     widthSizeClass: WindowWidthSizeClass,
     mainViewModel: MainViewModel
 ) {
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
     Box(modifier = modifier) {
         SalesBody(
-            widthSizeClass = widthSizeClass,
+            designTokens = designTokens,
             salesViewModel = salesViewModel,
             mainViewModel = mainViewModel
         )
@@ -71,13 +72,12 @@ fun SalesScreen(
 
 @Composable
 fun SalesBody(
-    widthSizeClass: WindowWidthSizeClass,
+    designTokens: DesignTokens,
     salesViewModel: SalesViewModel,
     mainViewModel: MainViewModel
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
-
 
     val listChip = listOf(
         SalesTabItem(
@@ -109,29 +109,28 @@ fun SalesBody(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+            .padding(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         SharedCardDesign(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            designTokens = designTokens
         ) {
-            FilterDate()
+            FilterDate(designTokens = designTokens)
         }
-        ItemSalesTab(listChip)
-        Spacer(modifier = Modifier.height(height = 20.dp))
-        ItemSales(mainViewModel)
+        ItemSalesTab(listChip, designTokens)
+        Spacer(modifier = Modifier.height(height = designTokens.spacing.cardSpacing))
+        ItemSales(mainViewModel, designTokens)
     }
-
-
 }
 
 @Composable
-fun ItemSales(mainViewModel: MainViewModel) {
+fun ItemSales(mainViewModel: MainViewModel, designTokens: DesignTokens) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 15.dp),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(100) {
@@ -149,26 +148,23 @@ fun ItemSales(mainViewModel: MainViewModel) {
                 onDoubleTap = {
                     mainViewModel.navigateTo(AppScreen.DetailSalesScreen.route)
                 },
-                size = 35.dp
+                designTokens =designTokens
             )
         }
-
     }
-
 }
 
 @Composable
-fun FilterDate() {
+fun FilterDate(designTokens: DesignTokens) {
     var fechaDesde by remember { mutableStateOf(value = "123") }
     var fechaHasta by remember { mutableStateOf(value = "123") }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = designTokens.spacing.cardPadding),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.Start
     ) {
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -176,13 +172,17 @@ fun FilterDate() {
         ) {
             SharedImage(
                 isOnlyImage = true,
-                imageSize = 20.dp,
+                imageSize = designTokens.components.headerIconSize,
                 background = Color.Transparent,
                 painter = painterResource(resource = Res.drawable.ic_calendar),
                 tint = loginButtonBackground
             )
-            Spacer(modifier = Modifier.width(width = 5.dp))
-            Text(text = "Filtrar por fecha", modifier = Modifier.weight(weight = 1f))
+            Spacer(modifier = Modifier.width(width = designTokens.spacing.horizontalSpacing))
+            Text(
+                text = "Filtrar por fecha",
+                modifier = Modifier.weight(weight = 1f),
+                fontSize = designTokens.typography.bodyFontSize
+            )
             TextButton(
                 enabled = fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty(),
                 onClick = {
@@ -191,30 +191,27 @@ fun FilterDate() {
                 },
                 colors = ButtonDefaults.textButtonColors(
                     containerColor = if (fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty())
-                        Color(0xFFECFDF5) // emerald-50
+                        Color(0xFFECFDF5)
                     else
-                        Color(0xFFF3F4F6), // gray-100
+                        Color(0xFFF3F4F6),
                     contentColor = if (fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty())
-                        Color(0xFF047857) // emerald-700
+                        Color(0xFF047857)
                     else
-                        Color(0xFF9CA3AF) // gray-400
+                        Color(0xFF9CA3AF)
                 ),
-                modifier = Modifier
-                    .padding(all = 12.dp)
+                modifier = Modifier.padding(all = designTokens.spacing.cardPadding)
             ) {
                 Text(
                     text = "Limpiar filtros",
-                    fontSize = 13.sp,
+                    fontSize = designTokens.typography.supportingContentFontSize,
                     fontWeight = FontWeight.Medium
                 )
             }
         }
-
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing)
         ) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
@@ -242,14 +239,13 @@ fun FilterDate() {
             )
         }
     }
-
 }
 
 @Composable
-fun ItemSalesTab(listChip: List<SalesTabItem>) {
+fun ItemSalesTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(items = listChip, key = { it.textTab }) {

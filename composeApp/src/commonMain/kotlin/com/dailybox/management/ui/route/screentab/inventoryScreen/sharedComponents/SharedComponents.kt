@@ -48,6 +48,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.splashBackground
@@ -171,10 +172,12 @@ fun SharedCard(
     isExpanded: Boolean? = false,
     content: @Composable ColumnScope.() -> Unit,
     onDelete: () -> Unit = {},
-    onEdit: () -> Unit = {}
+    onEdit: () -> Unit = {},
+    designTokens: DesignTokens
 ) {
     SharedCardDesign(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        designTokens =designTokens,
     ) {
         Column {
             content()

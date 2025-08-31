@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,12 +71,14 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import com.dailybox.management.ui.route.mainScreen.ScreenAction
 import com.dailybox.management.ui.route.model.AppScreen
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.containerColorCard
 import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.fabTextColor
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
@@ -96,11 +99,13 @@ import dailybox.composeapp.generated.resources.tab_sales
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+
 @Composable
 fun SharedExtendedFab(
     text: String,
     onAdd: () -> Unit,
     icon: ImageVector = Icons.Default.Add,
+    designTokens: DesignTokens
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -112,30 +117,34 @@ fun SharedExtendedFab(
             Icon(
                 imageVector = icon,
                 contentDescription = text,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(designTokens.components.headerIconSize)
             )
         },
         text = {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                fontSize = designTokens.typography.textButtonFabFontSize
             )
         },
         containerColor = fabBackground,
         contentColor = fabTextColor,
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(designTokens.components.roundedCornerShape),
         elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = 14.dp,
-            pressedElevation = 20.dp,
-            focusedElevation = 16.dp,
-            hoveredElevation = 16.dp
+            defaultElevation = designTokens.spacing.cardSpacing,
+            pressedElevation = designTokens.spacing.cardPadding,
+            focusedElevation = designTokens.spacing.cardSpacing,
+            hoveredElevation = designTokens.spacing.cardSpacing
         ),
         modifier = Modifier
             .scale(scale)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(
+                horizontal = designTokens.spacing.cardSpacing,
+                vertical = designTokens.spacing.cardSpacing
+            )
             .graphicsLayer {
-                shadowElevation = 24f
-                shape = RoundedCornerShape(50)
+                shadowElevation = designTokens.spacing.dialogPadding.toPx()
+                shape = RoundedCornerShape(designTokens.components.roundedCornerShape)
                 clip = true
             },
         interactionSource = interactionSource
@@ -143,13 +152,33 @@ fun SharedExtendedFab(
 }
 
 @Composable
-fun MainFabForTab(selectedTab: MainTab, onAdd: () -> Unit, productUIState: ProductUIState) {
+fun MainFabForTab(
+    selectedTab: MainTab,
+    onAdd: () -> Unit,
+    productUIState: ProductUIState,
+    designTokens: DesignTokens
+) {
     val productNameTab =
         if (productUIState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
     when (selectedTab) {
-        INVENTORY -> SharedExtendedFab(text = productNameTab, onAdd = onAdd)
-        SALES -> SharedExtendedFab(text = "Agregar ventas", onAdd = onAdd)
-        DEBT -> SharedExtendedFab(text = "Agregar moroso", onAdd = onAdd)
+        INVENTORY -> SharedExtendedFab(
+            text = productNameTab,
+            onAdd = onAdd,
+            designTokens = designTokens
+        )
+
+        SALES -> SharedExtendedFab(
+            text = "Agregar ventas",
+            onAdd = onAdd,
+            designTokens = designTokens
+        )
+
+        DEBT -> SharedExtendedFab(
+            text = "Agregar moroso",
+            onAdd = onAdd,
+            designTokens = designTokens
+        )
+
         else -> {}
     }
 
@@ -164,15 +193,15 @@ fun TopAppBarShared(
     scrollBehavior: TopAppBarScrollBehavior,
     selectedTab: MainTab,
     navigationTo: (String) -> Unit,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens
 ) {
 
     var expanded by remember { mutableStateOf(value = false) }
-    val scrolledElevation = 16.dp
+    val scrolledElevation = designTokens.spacing.cardPadding
     TopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
-
             when (selectedTab) {
                 DASHBOARD, INVENTORY -> {
                     IconButton(onClick = { expanded = !expanded }) {
@@ -194,6 +223,7 @@ fun TopAppBarShared(
                     InfoDefaulter(
                         title = "Activos: ",
                         value = "4",
+                        designTokens = designTokens
                     )
                 }
 
@@ -203,17 +233,15 @@ fun TopAppBarShared(
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-
-                offset = DpOffset(x = (-8).dp, y = 0.dp), // Pequeño ajuste a la izquierda
-                shape = RoundedCornerShape(12.dp), // Esquinas más redondeadas
-                containerColor = appBackgroundColor, // Color de fondo elevado
-                tonalElevation = 6.dp, // Una sutil elevación tonal
-                shadowElevation = 12.dp, // Una sombra más notoria para un efecto flotante
+                offset = DpOffset(x = (-8).dp, y = 0.dp),
+                shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
+                containerColor = appBackgroundColor,
+                tonalElevation = 6.dp,
+                shadowElevation = designTokens.spacing.cardSpacing,
                 border = BorderStroke(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
-
             ) {
                 GetOptionByScreen(
                     selectedTab = selectedTab,
@@ -221,17 +249,17 @@ fun TopAppBarShared(
                         mainViewModel.showDialogShared(option = option)
                         expanded = false
                     },
-                    navigationTo = navigationTo
+                    navigationTo = navigationTo,
+                    designTokens = designTokens
                 )
             }
-
-
         },
         title = {
             Text(
                 text = nameTopBar,
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    fontSize = designTokens.components.topAppBarTitleSize
                 ),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -255,126 +283,144 @@ fun TopAppBarShared(
         ),
         modifier = Modifier
             .graphicsLayer {
-                // Elevación dinámica y moderna basada en el scroll
+                val overlapFraction = scrollBehavior.state.overlappedFraction
                 shadowElevation =
-                    (scrolledElevation + (scrollBehavior.state.overlappedFraction * 12.dp)).toPx()
-
-                // Transparencia dinámica para efecto glassmorphism premium
-                alpha = 0.98f + (scrollBehavior.state.overlappedFraction * 0.02f)
-
-                // Rotación sutil y elegante
-                rotationZ = scrollBehavior.state.overlappedFraction * 0.3f
-
-                // Escala sutil para feedback visual premium
-                scaleX = 1f + (scrollBehavior.state.overlappedFraction * 0.015f)
-                scaleY = 1f + (scrollBehavior.state.overlappedFraction * 0.015f)
-
-                // Transformación de perspectiva para efecto 3D sutil
-                translationX = scrollBehavior.state.overlappedFraction * 2f
-                translationY = scrollBehavior.state.overlappedFraction * 1f
+                    (scrolledElevation + (overlapFraction * designTokens.spacing.cardSpacing)).toPx()
+                alpha = 0.98f + (overlapFraction * 0.02f)
+                rotationZ = overlapFraction * 0.3f
+                scaleX = 1f + (overlapFraction * 0.015f)
+                scaleY = 1f + (overlapFraction * 0.015f)
+                translationX = overlapFraction * 2f
+                translationY = overlapFraction * 1f
             }
-
     )
-
 }
 
 @Composable
 fun InfoDefaulter(
     title: String,
     value: String,
+    designTokens: DesignTokens
 ) {
-    Box(modifier = Modifier.padding(end = 10.dp)) {
+    Box(modifier = Modifier.padding(end = designTokens.spacing.cardSpacing)) {
         Row(
             modifier = Modifier
                 .background(
                     color = Color(color = 0XFFe0f1ed),
-                    shape = RoundedCornerShape(size = 10.dp)
-
-                ).padding(all = 10.dp),
+                    shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
+                )
+                .padding(all = designTokens.spacing.cardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = 6.dp)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
         ) {
             Image(
                 painter = painterResource(resource = Res.drawable.ic_debt),
                 contentDescription = "Warning",
                 colorFilter = ColorFilter.tint(color = loginButtonBackground),
-                modifier = Modifier.size(size = 22.dp)
+                modifier = Modifier.size(size = designTokens.components.headerIconSize)
             )
-            Text(text = title, fontSize = 16.sp, color = loginButtonBackground)
+            Text(
+                text = title,
+                fontSize = designTokens.typography.bodyFontSize,
+                color = loginButtonBackground
+            )
             Text(
                 text = value,
-                fontSize = 16.sp,
+                fontSize = designTokens.typography.bodyFontSize,
                 color = loginButtonBackground,
                 fontWeight = FontWeight.Bold
             )
-
         }
     }
-
 }
-
 
 @Composable
 fun GetOptionByScreen(
     selectedTab: MainTab,
     onItemClick: (ScreenAction) -> Unit,
-    navigationTo: (String) -> Unit
+    navigationTo: (String) -> Unit,
+    designTokens: DesignTokens
 ) {
     return when (selectedTab) {
-        DASHBOARD -> DashboardOptionDesign(onItemClick = onItemClick)
-        INVENTORY -> InventoryOptionDesign(onItemClick = onItemClick, navigationTo = navigationTo)
-        SALES -> {}
-        REPORTS -> {}
-        DEBT -> {}
-        PROFILE -> {}
+        DASHBOARD -> DashboardOptionDesign(onItemClick = onItemClick, designTokens = designTokens)
+        INVENTORY -> InventoryOptionDesign(
+            onItemClick = onItemClick,
+            navigationTo = navigationTo,
+            designTokens = designTokens
+        )
+
+        else -> {}
     }
 }
 
 @Composable
-fun InventoryOptionDesign(onItemClick: (ScreenAction) -> Unit, navigationTo: (String) -> Unit) {
+fun InventoryOptionDesign(
+    onItemClick: (ScreenAction) -> Unit,
+    navigationTo: (String) -> Unit,
+    designTokens: DesignTokens
+) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(space = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
         horizontalAlignment = Alignment.Start
     ) {
         Text(
             text = "Ordenar por:",
-            fontSize = 15.sp,
+            fontSize = designTokens.typography.bodyFontSize,
             color = Color.Gray,
-            modifier = Modifier.padding(start = 10.dp)
+            modifier = Modifier.padding(start = designTokens.spacing.cardContentSpacing)
         )
         DropItemShared(
             action = InventoryOption.NameAZ,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
         DropItemShared(
             action = InventoryOption.NameZA,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        HorizontalDivider(
+            modifier = Modifier,
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
+        )
         DropItemShared(
             action = InventoryOption.PriceLowToHigh,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
         DropItemShared(
             action = InventoryOption.PriceHighToLow,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        HorizontalDivider(
+            modifier = Modifier,
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
+        )
         DropItemShared(
             action = InventoryOption.AmountLowToHigh,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
         DropItemShared(
             action = InventoryOption.AmountHighToLow,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        HorizontalDivider(
+            modifier = Modifier,
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
+        )
         DropItemShared(
             action = InventoryOption.InventoryMovement,
             onItemClick = { action ->
                 onItemClick(action)
                 navigationTo(AppScreen.InventoryMovementScreen.route)
-            }
+            },
+            designTokens = designTokens
         )
     }
 }
@@ -383,16 +429,16 @@ fun InventoryOptionDesign(onItemClick: (ScreenAction) -> Unit, navigationTo: (St
 fun DropItemShared(
     action: ScreenAction,
     onItemClick: (ScreenAction) -> Unit,
-
-    ) {
+    designTokens: DesignTokens
+) {
     DropdownMenuItem(
-        text = { Text(text = action.text, fontSize = 16.sp) },
+        text = { Text(text = action.text, fontSize = designTokens.typography.bodyFontSize) },
         onClick = { onItemClick(action) },
         leadingIcon = {
             Image(
                 painter = action.icon,
                 contentDescription = action.text,
-                modifier = Modifier.size(size = 26.dp)
+                modifier = Modifier.size(size = designTokens.components.headerIconSize)
             )
         }
     )
@@ -401,33 +447,40 @@ fun DropItemShared(
 @Composable
 fun DashboardOptionDesign(
     onItemClick: (ScreenAction) -> Unit,
+    designTokens: DesignTokens
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(space = 8.dp)
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
     ) {
         DropItemShared(
             action = DashBoardOption.TopSellingProducts,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
         DropItemShared(
             action = DashBoardOption.DownloadReports,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        HorizontalDivider(
+            modifier = Modifier,
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
+        )
         DropItemShared(
             action = DashBoardOption.CustomLayout,
-            onItemClick = onItemClick
+            onItemClick = onItemClick,
+            designTokens = designTokens
         )
     }
 }
-
 
 @Composable
 fun IconTabNavigation(
     painter: Painter,
     contentDescription: String,
     tint: Color = Color.Unspecified,
-    size: Dp = 24.dp
+    size: Dp,
 ) {
     Image(
         painter = painter,
@@ -440,7 +493,8 @@ fun IconTabNavigation(
 @Composable
 fun MainBottomNavigation(
     selectedTab: MainTab,
-    onTabSelected: (MainTab) -> Unit
+    onTabSelected: (MainTab) -> Unit,
+    designTokens: DesignTokens
 ) {
     val navItems = listOf(
         BottomNavItem(
@@ -492,7 +546,7 @@ fun MainBottomNavigation(
     BottomAppBar(
         containerColor = bottomNavBackground,
         contentColor = Color.Black,
-        tonalElevation = 12.dp
+        tonalElevation = designTokens.spacing.cardSpacing
     ) {
         navItems.forEach { item ->
             val isSelected = selectedTab == item.tab
@@ -504,23 +558,20 @@ fun MainBottomNavigation(
                         painter = item.icon,
                         contentDescription = item.contentDescription ?: item.label,
                         tint = if (isSelected) navItemActiveColor else navItemInactiveColor,
-                        size = 24.dp
+                        size = designTokens.components.bottomBarIconSize
                     )
                 },
-
                 label = {
                     Text(
                         text = item.label,
-                        fontSize = 12.sp,
+                        fontSize = designTokens.typography.bottomBarLabelSize,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )
                 },
                 alwaysShowLabel = isSelected,
                 colors = navBarItemColors
-
             )
         }
-
     }
 }
 
@@ -532,74 +583,35 @@ fun MainTopBar(
     onNavigationClick: (() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior,
     navigationTo: (String) -> Unit,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
+    widthSizeClass: WindowWidthSizeClass
 ) {
-    when (selectedTab) {
-        DASHBOARD -> TopAppBarShared(
-            nameTopBar = "Dashboard",
-            selectedTab = selectedTab,
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
-
-        INVENTORY -> TopAppBarShared(
-            nameTopBar = "Inventario",
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            selectedTab = selectedTab,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
-
-        SALES -> TopAppBarShared(
-            nameTopBar = "Ventas",
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            selectedTab = selectedTab,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
-
-        REPORTS -> TopAppBarShared(
-            nameTopBar = "Reportes",
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            selectedTab = selectedTab,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
-
-        DEBT -> TopAppBarShared(
-            nameTopBar = "Morosos",
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            selectedTab = selectedTab,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
-
-        PROFILE -> TopAppBarShared(
-            nameTopBar = "Perfil",
-            showNavigationIcon = showNavigationIcon,
-            onNavigationClick = onNavigationClick,
-            scrollBehavior = scrollBehavior,
-            selectedTab = selectedTab,
-            navigationTo = navigationTo,
-            mainViewModel = mainViewModel
-        )
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val title = when (selectedTab) {
+        DASHBOARD -> "Dashboard"
+        INVENTORY -> "Inventario"
+        SALES -> "Ventas"
+        REPORTS -> "Reportes"
+        DEBT -> "Morosos"
+        PROFILE -> "Perfil"
     }
+
+    TopAppBarShared(
+        nameTopBar = title,
+        showNavigationIcon = showNavigationIcon,
+        onNavigationClick = onNavigationClick,
+        scrollBehavior = scrollBehavior,
+        selectedTab = selectedTab,
+        navigationTo = navigationTo,
+        mainViewModel = mainViewModel,
+        designTokens = designTokens
+    )
 }
 
 @Composable
 fun SharedCardDesign(
     modifier: Modifier,
+    designTokens: DesignTokens,
     borderStroke: Color = borderCard,
     containerColor: Color = containerColorCard,
     content: @Composable (ColumnScope) -> Unit
@@ -612,21 +624,19 @@ fun SharedCardDesign(
         ),
         colors = CardDefaults.cardColors(
             containerColor = containerColor
-
         ),
         elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 2.dp
+            defaultElevation = designTokens.spacing.cardContentSpacing
         ),
+        shape = RoundedCornerShape(designTokens.components.roundedCornerShape),
         content = content
     )
-
 }
-
 
 @Composable
 fun InfoCard(
     data: InfoCardData,
-    size: Dp = 25.dp,
+    designTokens: DesignTokens,
     onDoubleTap: (Offset) -> Unit
 ) {
     SharedCardDesign(
@@ -634,89 +644,92 @@ fun InfoCard(
             .fillMaxWidth()
             .pointerInput(key1 = Unit) {
                 detectTapGestures(onDoubleTap = onDoubleTap)
-            }
+            },
+        designTokens = designTokens
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 16.dp),
+                .padding(all = designTokens.spacing.cardPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(designTokens.spacing.cardContentSpacing)
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = data.title,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        fontSize = designTokens.typography.bodyFontSize,
                         color = Color(0xFF333333)
                     )
                     Box(
                         modifier = Modifier
                             .background(
                                 color = data.backgroundBox,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(designTokens.spacing.horizontalSpacing)
                             )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .padding(
+                                horizontal = designTokens.spacing.horizontalSpacing,
+                                vertical = 4.dp
+                            )
                     ) {
                         Text(
                             text = data.badgeText,
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 12.sp, // Valor fijo por ahora, podría ser un token de tipografía
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
-
-                Row {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing)
+                ) {
                     Text(
                         text = data.label,
                         color = Color(0xFF666666),
-                        fontSize = 14.sp,
+                        fontSize = designTokens.typography.supportingContentFontSize,
                         fontWeight = FontWeight.Normal
                     )
                     Text(
                         text = data.value,
                         color = data.iconTint,
-                        fontSize = 14.sp,
+                        fontSize = designTokens.typography.supportingContentFontSize,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
 
                 data.extraValue?.let {
-                    Row {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing)
+                    ) {
                         Text(
                             text = "Cliente: ",
                             color = Color(0xFF666666),
-                            fontSize = 14.sp,
+                            fontSize = designTokens.typography.supportingContentFontSize,
                             fontWeight = FontWeight.Normal
                         )
                         Text(
                             text = it,
                             color = Color.Black,
-                            fontSize = 14.sp,
+                            fontSize = designTokens.typography.supportingContentFontSize,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-
                 }
             }
 
             Image(
                 painter = painterResource(resource = data.iconRes),
                 contentDescription = "Card Icon",
-                modifier = Modifier.size(size = size),
+                modifier = Modifier.size(size = designTokens.components.iconCardSize),
                 colorFilter = ColorFilter.tint(color = data.iconTint)
             )
         }
     }
 }
-
-
-

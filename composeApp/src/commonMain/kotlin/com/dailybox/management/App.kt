@@ -76,14 +76,16 @@ fun App() {
                 MainScreen(widthSizeClass = widthSizeClass, mainViewModel = mainViewModel)
             }
             composable(route = AppScreen.DebtScreen.route) {
-                DebtScreen(mainViewModel = mainViewModel)
+                DebtScreen(mainViewModel = mainViewModel, widthSizeClass = widthSizeClass)
             }
             composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(widthSizeClass = widthSizeClass) }
-            composable(route = AppScreen.SalesScreen.route) { SalesScreen(
-                widthSizeClass = widthSizeClass,
-                mainViewModel = mainViewModel
-            ) }
-            composable(route = AppScreen.ReportsScreen.route) { ReportsScreen() }
+            composable(route = AppScreen.SalesScreen.route) {
+                SalesScreen(
+                    widthSizeClass = widthSizeClass,
+                    mainViewModel = mainViewModel
+                )
+            }
+            composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(widthSizeClass = widthSizeClass) }
             composable(route = AppScreen.ProfileScreen.route) { ProfileScreen() }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen {
@@ -108,6 +110,7 @@ fun App() {
 
             composable(route = AppScreen.DetailDebtScreen.route) {
                 DetailDebtScreen(
+                    widthSizeClass = widthSizeClass,
                     onBackClick = {
                         navController.popBackStack()
                     }
@@ -116,6 +119,7 @@ fun App() {
 
             composable(route = AppScreen.DetailSalesScreen.route) {
                 DetailSalesScreen(
+                    widthSizeClass = widthSizeClass,
                     onBackClick = {
                         navController.popBackStack()
                     }

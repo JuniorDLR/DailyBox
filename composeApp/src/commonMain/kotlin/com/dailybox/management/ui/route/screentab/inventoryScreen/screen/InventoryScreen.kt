@@ -62,6 +62,8 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedTabRow
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.TabShared
 import com.dailybox.management.ui.route.shared.SharedSearchBar
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.ic_warehouse
 
@@ -72,6 +74,7 @@ fun InventoryScreen(
     modifier: Modifier = Modifier,
     widthSizeClass: WindowWidthSizeClass
 ) {
+
     Box(modifier = modifier) {
         ProductsBody(
             inventoryViewModel = inventoryViewModel,
@@ -86,7 +89,7 @@ fun ProductsBody(
     inventoryViewModel: InventoryViewModel
 ) {
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     val selectedTab = productUIState.tab
 
 
@@ -130,8 +133,8 @@ fun ProductsBody(
     }
 
     val filteredProducts = remember(
-        query,
-        allProducts
+        key1 = query,
+        key2 = allProducts
     ) {
         if (query.isEmpty()) {
             allProducts
@@ -177,6 +180,7 @@ fun ProductsBody(
                     key = { it.productName },
                     itemContent = { product ->
                         ProductCard(
+                            designTokens=designTokens,
                             item = product,
                             inventoryViewModel = inventoryViewModel,
                             isExpanded = product.productName == expandedProductName,
@@ -203,6 +207,7 @@ fun ProductsBody(
                     key = { it.nameProduct },
                     itemContent = { stock ->
                         StockCard(
+                            designTokens=designTokens,
                             onAdjustStock = {
 
                             }
@@ -219,9 +224,11 @@ fun ProductsBody(
 
 @Composable
 fun StockCard(
-    onAdjustStock: () -> Unit
+    onAdjustStock: () -> Unit,
+    designTokens: DesignTokens
 ) {
     SharedCard(
+        designTokens=designTokens,
         content = {
             SharedCardHeader {
                 SharedImage(
@@ -283,12 +290,11 @@ fun ProductCard(
     isExpanded: Boolean,
     onToggleExpanded: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    designTokens: DesignTokens
 ) {
     SharedCard(
         isExpanded = isExpanded,
-        onEdit = onEdit,
-        onDelete = onDelete,
         content = {
             SharedCardHeader(
                 content = {
@@ -311,7 +317,11 @@ fun ProductCard(
                     )
                 }
             )
-        })
+        },
+        onDelete = onDelete,
+        onEdit = onEdit,
+        designTokens = designTokens,
+    )
 
 }
 

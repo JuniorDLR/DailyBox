@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +28,8 @@ import com.dailybox.management.ui.route.screentab.salesScreen.FilterDate
 import com.dailybox.management.ui.route.screentab.salesScreen.ItemSalesTab
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesTabItem
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -34,17 +37,19 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ReportsScreen(
     reportViewModel: ReportViewModel = koinViewModel(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    widthSizeClass: WindowWidthSizeClass
 ) {
 
     Box(modifier = modifier) {
-        ReportBody(reportViewModel = reportViewModel)
+        ReportBody(reportViewModel = reportViewModel,widthSizeClass=widthSizeClass)
     }
 
 }
 
 @Composable
-fun ReportBody(reportViewModel: ReportViewModel) {
+fun ReportBody(reportViewModel: ReportViewModel, widthSizeClass: WindowWidthSizeClass) {
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
     val reportUIState by reportViewModel.reportUIState.collectAsState()
 
@@ -80,10 +85,13 @@ fun ReportBody(reportViewModel: ReportViewModel) {
     ) {
         SharedCardDesign(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
+            designTokens = designTokens
         ) {
-            FilterTab(listChip)
-            FilterDate()
+            FilterTab(listChip = listChip,designTokens=designTokens)
+            FilterDate(
+                designTokens = designTokens
+            )
             ButtonSharedLS(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -158,7 +166,7 @@ fun SharedSummary(
 }
 
 @Composable
-fun FilterTab(listChip: List<SalesTabItem>) {
+fun FilterTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -174,7 +182,9 @@ fun FilterTab(listChip: List<SalesTabItem>) {
             textAlign = TextAlign.Start
         )
         ItemSalesTab(
-            listChip = listChip
+            listChip = listChip,
+            designTokens = designTokens
+
         )
     }
 }

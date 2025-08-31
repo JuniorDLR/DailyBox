@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.dashboardCardBrush
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
@@ -256,14 +257,11 @@ fun TopSellingProductsDialogContent(
     designTokens: DesignTokens
 ) {
 
-
-    val lightGreyBackground = Color(0xFFF8F8F8)
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape = RoundedCornerShape(designTokens.roundedCornerShape))
-            .background(color = MaterialTheme.colorScheme.surface)
+            .background(color = Color.White)
             .padding(all = designTokens.dialogPadding)
     ) {
 
@@ -285,7 +283,7 @@ fun TopSellingProductsDialogContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(shape = RoundedCornerShape(designTokens.roundedCornerShape))
-                        .background(lightGreyBackground)
+                        .background(color = appBackgroundColor)
                         .padding(
                             horizontal = designTokens.dialogItemPaddingHorizontal,
                             vertical = designTokens.dialogItemPaddingVertical

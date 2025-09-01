@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,17 +33,23 @@ import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.getAppDesignTokens
 
 @Composable
-fun ProfileScreen(modifier: Modifier = Modifier) {
+fun ProfileScreen(modifier: Modifier = Modifier, widthSizeClass: WindowWidthSizeClass) {
     Box(modifier = modifier.fillMaxSize()) {
-        ProfileBody()
+        ProfileBody(
+            widthSizeClass = widthSizeClass,
+        )
     }
 }
 
 @Composable
-fun ProfileBody() {
+fun ProfileBody(widthSizeClass: WindowWidthSizeClass) {
+
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -52,7 +59,7 @@ fun ProfileBody() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            ChangePasswordCard()
+            ChangePasswordCard(designTokens = designTokens)
         }
         item {
             Logout()
@@ -103,7 +110,7 @@ fun Logout() {
 }
 
 @Composable
-fun ChangePasswordCard() {
+fun ChangePasswordCard(designTokens: DesignTokens) {
     Card(
         modifier = Modifier
             .fillMaxWidth(),
@@ -169,6 +176,7 @@ fun ChangePasswordCard() {
                 buttonText = "Cambiar Contraseña",
                 onClicked = {},
                 isLoading = false,
+                designTokens = designTokens
             )
         }
     }

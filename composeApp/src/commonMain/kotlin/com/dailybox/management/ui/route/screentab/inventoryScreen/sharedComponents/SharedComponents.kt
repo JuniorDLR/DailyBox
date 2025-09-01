@@ -177,7 +177,7 @@ fun SharedCard(
 ) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
-        designTokens =designTokens,
+        designTokens = designTokens,
     ) {
         Column {
             content()
@@ -266,11 +266,12 @@ fun HandledCustomScreen(
     content: LazyListScope.() -> Unit,
     onBackClick: () -> Unit,
     contentBody: (@Composable () -> Unit)? = null,
+    designTokens: DesignTokens,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = title) },
+                title = { Text(text = title, fontSize = designTokens.components.topAppBarTitleSize) },
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -293,7 +294,7 @@ fun HandledCustomScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(space = 16.dp)
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing)
         ) {
             contentBody?.let {
                 item {
@@ -312,13 +313,14 @@ fun SectionButton(
     onCancel: () -> Unit = {},
     onConfirm: () -> Unit = {},
     isLoading: Boolean = false,
-    isTwoButton: Boolean = true
+    isTwoButton: Boolean = true,
+    designTokens: DesignTokens
 ) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 12.dp)
+        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.cardContentSpacing)
     ) {
         if (isTwoButton) {
             ButtonSharedLS(
@@ -326,14 +328,16 @@ fun SectionButton(
                 buttonText = "Cancelar",
                 onClicked = onCancel,
                 isLoading = isLoading,
-                isCancel = true
+                isCancel = true,
+                designTokens = designTokens
             )
         }
         ButtonSharedLS(
             modifier = Modifier.weight(weight = 1f),
             buttonText = "Guardar",
             onClicked = onConfirm,
-            isLoading = isLoading
+            isLoading = isLoading,
+            designTokens = designTokens
         )
     }
 }

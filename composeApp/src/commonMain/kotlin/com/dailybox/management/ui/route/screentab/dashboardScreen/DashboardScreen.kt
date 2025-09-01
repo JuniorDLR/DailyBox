@@ -307,8 +307,9 @@ fun TopSellingProductsDialogContent(
         ButtonSharedLS(
             modifier = Modifier.fillMaxWidth(),
             buttonText = "Cerrar",
+            onClicked = onClose,
             isLoading = false,
-            onClicked = onClose
+            designTokens=designTokens
         )
     }
 }

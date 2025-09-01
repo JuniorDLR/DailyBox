@@ -112,7 +112,8 @@ fun DebtBody(
             },
             isLoading = false,
             nameError = null,
-            lastNameError = null
+            lastNameError = null,
+            designTokens=designTokens
         )
     }
 
@@ -148,7 +149,8 @@ fun AddDebtorDialog(
     onCancel: () -> Unit,
     isLoading: Boolean = false,
     nameError: String? = null,
-    lastNameError: String? = null
+    lastNameError: String? = null,
+    designTokens: DesignTokens
 ) {
     Dialog(
         onDismissRequest = onDismissRequest, properties = DialogProperties(
@@ -214,7 +216,8 @@ fun AddDebtorDialog(
             SectionButton(
                 onCancel = onCancel,
                 onConfirm = onConfirm,
-                isLoading = isLoading
+                isLoading = isLoading,
+                designTokens = designTokens
             )
         }
     }

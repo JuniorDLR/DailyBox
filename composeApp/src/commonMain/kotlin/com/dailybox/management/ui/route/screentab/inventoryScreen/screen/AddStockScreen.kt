@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.Inve
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.SearchCustomShared
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.backgroundDateContainer
 import com.dailybox.management.ui.theme.backgroundIconDate
 import com.dailybox.management.ui.theme.backgroundIconStock
@@ -36,6 +38,7 @@ import com.dailybox.management.ui.theme.backgroundTypeContainer
 import com.dailybox.management.ui.theme.borderDateContainer
 import com.dailybox.management.ui.theme.borderStockContainer
 import com.dailybox.management.ui.theme.borderTypeContainer
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.iconDate
 import com.dailybox.management.ui.theme.iconStock
 import com.dailybox.management.ui.theme.iconType
@@ -53,10 +56,12 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AddStockScreen(
     inventoryViewModel: InventoryViewModel = koinViewModel(),
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         AddStockBody(
+            widthSizeClass = widthSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick
         )
@@ -66,21 +71,24 @@ fun AddStockScreen(
 @Composable
 fun AddStockBody(
     onBackClick: () -> Unit,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    widthSizeClass: WindowWidthSizeClass
 ) {
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     HandledCustomScreen(
         title = "Agregar Stock",
-        onBackClick = onBackClick,
         content = {
             item {
-                CardStockDesign()
+                CardStockDesign(designTokens = designTokens)
             }
-        }
+        },
+        onBackClick = onBackClick,
+        designTokens = designTokens
     )
 }
 
 @Composable
-fun CardStockDesign() {
+fun CardStockDesign(designTokens: DesignTokens) {
 
     val roundedCornerShape = RoundedCornerShape(size = 16.dp)
     Box(
@@ -110,13 +118,13 @@ fun CardStockDesign() {
             SearchCustomShared(
                 title = "Producto"
             )
-            SectionStockAndMovements()
-            MovementType()
+            SectionStockAndMovements(designTokens)
+            MovementType(designTokens)
             SectionAmountCase()
             TotalPrice()
             SectionButton(
                 isTwoButton = false,
-                onConfirm = {}
+                designTokens = designTokens
             )
         }
     }
@@ -176,7 +184,7 @@ fun SectionAmountCase() {
 }
 
 @Composable
-fun SectionStockAndMovements() {
+fun SectionStockAndMovements(designTokens: DesignTokens) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -190,26 +198,28 @@ fun SectionStockAndMovements() {
             horizontalAlignment = Alignment.Start
         ) {
             SectionSM(
+                title = "Stock Disponible",
+                description = "0",
+                lastItem = "Unidades",
                 painter = painterResource(resource = Res.drawable.stacked),
                 textColor = textStockAccent,
                 iconTint = iconStock,
                 backgroundIcon = backgroundIconStock,
-                title = "Stock Disponible",
-                description = "0",
-                lastItem = "Unidades",
                 backgroundContainer = backgroundStockContainer,
                 borderContainer = borderStockContainer,
+                designTokens = designTokens
             )
             SectionSM(
+                title = "Fecha de movimiento",
+                description = "16/08/2025",
+                lastItem = "Hoy",
                 painter = painterResource(resource = Res.drawable.calendar),
                 textColor = textDateAccent,
                 iconTint = iconDate,
                 backgroundIcon = backgroundIconDate,
-                title = "Fecha de movimiento",
-                description = "16/08/2025",
-                lastItem = "Hoy",
                 backgroundContainer = backgroundDateContainer,
                 borderContainer = borderDateContainer,
+                designTokens = designTokens
             )
 
 
@@ -218,17 +228,18 @@ fun SectionStockAndMovements() {
 }
 
 @Composable
-fun MovementType() {
+fun MovementType(designTokens: DesignTokens) {
     SectionSM(
         title = "Tipo",
         description = "Compra a Proveedor",
+        lastItem = null,
         painter = painterResource(resource = Res.drawable.ic_cart),
         textColor = Color.Transparent,
         iconTint = iconType,
         backgroundIcon = backgroundIconType,
         backgroundContainer = backgroundTypeContainer,
         borderContainer = borderTypeContainer,
-        lastItem = null
+        designTokens = designTokens
     )
 }
 
@@ -243,39 +254,53 @@ fun SectionSM(
     backgroundIcon: Color,
     backgroundContainer: Color,
     borderContainer: Color,
+    designTokens: DesignTokens,
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = backgroundContainer, shape = RoundedCornerShape(size = 16.dp))
+            .background(
+                color = backgroundContainer,
+                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+            )
             .border(
                 width = 1.dp,
                 color = borderContainer,
-                shape = RoundedCornerShape(size = 16.dp)
+                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
             )
 
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 10.dp),
+                .padding(all = designTokens.spacing.cardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = 10.dp)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
         ) {
             IconDesign(
                 backgroundIcon = backgroundIcon,
                 painter = painter,
-                iconTint = iconTint
+                iconTint = iconTint,
+                designTokens = designTokens
             )
 
             Column(
                 modifier = Modifier.weight(weight = 1f),
-                verticalArrangement = Arrangement.spacedBy(space = 5.dp),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
                 horizontalAlignment = Alignment.Start
             ) {
-                Text(text = title, color = Color.Gray, fontWeight = FontWeight.W300)
-                Text(text = description, color = Color.Black, fontWeight = FontWeight.SemiBold)
-
+                Text(
+                    text = title,
+                    color = Color.Gray,
+                    fontWeight = FontWeight.W300,
+                    fontSize = designTokens.typography.supportingContentFontSize
+                )
+                Text(
+                    text = description,
+                    color = Color.Black,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = designTokens.typography.bodyFontSize
+                )
             }
 
             if (lastItem != null) {
@@ -283,40 +308,41 @@ fun SectionSM(
                     modifier = Modifier
                         .background(
                             color = backgroundIcon,
-                            shape = RoundedCornerShape(size = 10.dp)
+                            shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)
                         )
-                        .padding(all = 8.dp),
+                        .padding(all = designTokens.spacing.horizontalSpacing),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    Text(text = lastItem, color = textColor, fontWeight = FontWeight.SemiBold)
-
+                    Text(
+                        text = lastItem,
+                        color = textColor,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = designTokens.typography.supportingContentFontSize
+                    )
                 }
             }
-
-
         }
-
     }
-
 }
 
 @Composable
 fun IconDesign(
     backgroundIcon: Color,
     painter: Painter,
-    iconTint: Color
+    iconTint: Color,
+    designTokens: DesignTokens
 ) {
     Box(
         modifier = Modifier
-            .size(size = 40.dp)
-            .background(color = backgroundIcon, shape = RoundedCornerShape(size = 12.dp)),
+            .size(size = designTokens.components.headerIconSize)
+            .background(color = backgroundIcon, shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             painter = painter,
             contentDescription = "Stock",
             tint = iconTint,
-            modifier = Modifier.size(size = 20.dp)
+            modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
         )
     }
 }

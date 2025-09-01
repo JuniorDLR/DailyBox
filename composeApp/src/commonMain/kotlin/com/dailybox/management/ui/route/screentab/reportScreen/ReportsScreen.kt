@@ -99,6 +99,7 @@ fun ReportBody(reportViewModel: ReportViewModel, widthSizeClass: WindowWidthSize
                 buttonText = "Aplicar filtros",
                 onClicked = {},
                 isLoading = false,
+                designTokens=designTokens
             )
             Spacer(modifier = Modifier.padding(bottom = 10.dp))
         }

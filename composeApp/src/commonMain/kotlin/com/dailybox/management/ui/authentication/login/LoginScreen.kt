@@ -42,7 +42,9 @@ import com.dailybox.management.ui.authentication.shared.HeaderLS
 import com.dailybox.management.ui.authentication.shared.InputDataShared
 import com.dailybox.management.ui.authentication.shared.InputShared
 import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -79,6 +81,7 @@ fun LoginBody(
     onNavigateToHome: () -> Unit
 ) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
+     val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
     when (widthSizeClass) {
         WindowWidthSizeClass.Compact -> {
@@ -87,7 +90,8 @@ fun LoginBody(
                 loginViewModel = loginViewModel,
                 isCompact = true,
                 onRegisterClicked = onRegisterClicked,
-                onNavigateToHome = onNavigateToHome
+                onNavigateToHome = onNavigateToHome,
+                designTokens=designTokens
             )
         }
 
@@ -108,7 +112,8 @@ fun LoginBody(
                         loginUIState = loginUIState,
                         loginViewModel = loginViewModel,
                         onRegisterClicked = onRegisterClicked,
-                        onNavigateToHome = onNavigateToHome
+                        onNavigateToHome = onNavigateToHome,
+                        designTokens = designTokens
                     )
                 }
             }
@@ -124,7 +129,8 @@ fun AuthFormContent(
     loginUIState: LoginUIState,
     loginViewModel: LoginViewModel,
     onRegisterClicked: () -> Unit,
-    onNavigateToHome: () -> Unit
+    onNavigateToHome: () -> Unit,
+    designTokens: DesignTokens
 ) {
     val userNameError = loginUIState.usernameError
     val passwordError = loginUIState.passwordError
@@ -170,10 +176,11 @@ fun AuthFormContent(
                 ButtonSharedLS(
                     modifier = Modifier.fillMaxWidth(),
                     buttonText = "Iniciar sesión",
-                    isLoading = isLoading,
                     onClicked = {
                         loginViewModel.onLoginClicked(onNavigateToHome = onNavigateToHome)
-                    }
+                    },
+                    isLoading = isLoading,
+                    designTokens =designTokens
                 )
             }
             item {

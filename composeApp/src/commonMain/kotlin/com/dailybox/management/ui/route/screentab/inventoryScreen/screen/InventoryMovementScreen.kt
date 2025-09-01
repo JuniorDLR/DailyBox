@@ -24,6 +24,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +50,8 @@ import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.SearchCustomShared
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
@@ -59,36 +62,53 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun InventoryMovementScreen(
-    onBackClick: () -> Unit, inventoryViewModel: InventoryViewModel = koinViewModel()
+    onBackClick: () -> Unit,
+    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    widthSizeClass: WindowWidthSizeClass
 ) {
     Box(
         modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
     ) {
         InventoryMovementBody(
-            onBackClick = onBackClick, inventoryViewModel = inventoryViewModel
+            widthSizeClass = widthSizeClass,
+            onBackClick = onBackClick,
+            inventoryViewModel = inventoryViewModel
         )
     }
 }
 
 @Composable
 fun InventoryMovementBody(
-    onBackClick: () -> Unit, inventoryViewModel: InventoryViewModel
+    onBackClick: () -> Unit,
+    inventoryViewModel: InventoryViewModel,
+    widthSizeClass: WindowWidthSizeClass
 ) {
 
     val movementUIState by inventoryViewModel.movementUIState.collectAsState()
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
     HandledCustomScreen(
         title = "Movimientos de Inventario",
-        onBackClick = onBackClick,
         content = {
-           item {
-               ContentMovement(movementUIState, inventoryViewModel)
-           }
-        })
+            item {
+                ContentMovement(
+                    movementUIState = movementUIState,
+                    inventoryViewModel = inventoryViewModel,
+                    designTokens=designTokens
+                )
+            }
+        },
+        onBackClick = onBackClick,
+        designTokens = designTokens
+    )
 }
 
 @Composable
-fun ContentMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+fun ContentMovement(
+    movementUIState: MovementUIState,
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -97,6 +117,7 @@ fun ContentMovement(movementUIState: MovementUIState, inventoryViewModel: Invent
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         RecordMovement(
+            designTokens=designTokens,
             movementUIState = movementUIState,
             inventoryViewModel = inventoryViewModel
         )
@@ -112,7 +133,11 @@ fun ResultMovement() {
 
 
 @Composable
-fun RecordMovement(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+fun RecordMovement(
+    movementUIState: MovementUIState,
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
+) {
 
     var showDialog by remember { mutableStateOf(value = false) }
     Card(
@@ -170,6 +195,7 @@ fun RecordMovement(movementUIState: MovementUIState, inventoryViewModel: Invento
 
     if (showDialog) {
         DialogMovement(
+            designTokens=designTokens,
             onDismissRequest = {
                 showDialog = false
             })
@@ -177,7 +203,7 @@ fun RecordMovement(movementUIState: MovementUIState, inventoryViewModel: Invento
 }
 
 @Composable
-fun DialogMovement(onDismissRequest: () -> Unit) {
+fun DialogMovement(onDismissRequest: () -> Unit, designTokens: DesignTokens) {
     Dialog(
         onDismissRequest = onDismissRequest, properties = DialogProperties(
             dismissOnBackPress = false,
@@ -205,7 +231,7 @@ fun DialogMovement(onDismissRequest: () -> Unit) {
                 )
                 SectionButton(
                     onCancel = onDismissRequest,
-                    onConfirm = {}
+                    designTokens = designTokens
                 )
 
             }

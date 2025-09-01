@@ -135,16 +135,16 @@ fun DetailSalesScreen(onBackClick: () -> Unit, widthSizeClass: WindowWidthSizeCl
 
     HandledCustomScreen(
         title = "Detalles de Venta",
-        onBackClick = onBackClick,
-        contentBody = {
-            ContentDesign(designTokens=designTokens)
-        },
         content = {
             item {
                 ProductsSold(list = list,designTokens=designTokens)
             }
             item { TotalPriceCard(designTokens = designTokens) }
         },
+        onBackClick = onBackClick,
+        contentBody = {
+            ContentDesign(designTokens=designTokens)
+        }, designTokens = designTokens
     )
 }
 

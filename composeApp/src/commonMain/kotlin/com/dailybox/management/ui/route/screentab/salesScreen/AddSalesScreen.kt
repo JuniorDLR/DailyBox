@@ -36,6 +36,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,12 +56,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.SectionSM
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.shared.SearchCustomShared
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputBorderColor
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.modalBackground
@@ -72,77 +74,81 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun AddSalesScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
+        val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
         AddSalesBody(
+            designTokens = designTokens,
             onBackClick = onBackClick
         )
     }
 }
 
 @Composable
-fun AddSalesBody(onBackClick: () -> Unit) {
-
+fun AddSalesBody(designTokens: DesignTokens, onBackClick: () -> Unit) {
     var isCredit by remember { mutableStateOf(value = false) }
-
 
     HandledCustomScreen(
         title = "Agregar Venta",
         onBackClick = onBackClick,
         contentBody = {
-            FirstSectionSales()
+            FirstSectionSales(designTokens)
         },
         content = {
             item {
-                SecondSectionSales()
+                SecondSectionSales(designTokens)
             }
             if (!isCredit) {
                 item {
-                    CreditSection()
+                    CreditSection(designTokens)
                 }
             }
             item {
-                ActionButtonSales()
+                ActionButtonSales(designTokens)
             }
-        }
+        },
+        designTokens = designTokens
     )
-
-
 }
 
 @Composable
-fun ActionButtonSales() {
+fun ActionButtonSales(designTokens: DesignTokens) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = designTokens.spacing.screenPadding)
     ) {
         SectionButton(
             onCancel = {},
             onConfirm = {},
             isLoading = false,
-            isTwoButton = true
+            isTwoButton = true,
+            designTokens = designTokens
         )
     }
 }
 
 @Composable
-fun CreditSection() {
+fun CreditSection(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(
+                horizontal = designTokens.spacing.screenPadding,
+                vertical = designTokens.spacing.cardContentSpacing
+            ),
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ClientSection()
-        StatePaid()
+        ClientSection(designTokens)
+        StatePaid(designTokens)
     }
 }
 
 @Composable
-fun StatePaid() {
+fun StatePaid(designTokens: DesignTokens) {
     SectionSM(
         title = "Estado de pago ",
         description = "Deuda activa",
@@ -153,67 +159,69 @@ fun StatePaid() {
         backgroundIcon = Color.Transparent,
         backgroundContainer = Color.White,
         borderContainer = Color.LightGray,
+        designTokens = designTokens
     )
 }
 
 @Composable
-fun ClientSection() {
+fun ClientSection(designTokens: DesignTokens) {
     SearchCustomShared(
         title = "Cliente",
         placeholder = "Seleccionar producto..."
     )
-
 }
 
 @Composable
-fun SecondSectionSales() {
+fun SecondSectionSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(
+                horizontal = designTokens.spacing.screenPadding,
+                vertical = designTokens.spacing.cardContentSpacing
+            ),
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DateSales()
-        TypeSales()
-
+        DateSales(designTokens)
+        TypeSales(designTokens)
     }
 }
 
 @Composable
-fun TypeSales() {
+fun TypeSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Tipo de venta",
             color = Color.Black,
-            fontSize = 14.sp,
+            fontSize = designTokens.typography.supportingContentFontSize,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Start
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = spacedBy(space = 10.dp)
+            horizontalArrangement = spacedBy(space = designTokens.spacing.contentSpacing)
         ) {
             TypeSection(
                 modifier = Modifier.weight(weight = 1f),
                 title = "Contado",
                 description = "Pago inmediato",
-                onClick = {}
+                onClick = {},
+                designTokens = designTokens
             )
             TypeSection(
                 modifier = Modifier.weight(weight = 1f),
                 title = "Crédito",
                 description = "Pago posterior",
-                onClick = {}
+                onClick = {},
+                designTokens = designTokens
             )
-
         }
-
     }
 }
 
@@ -222,24 +230,28 @@ fun TypeSection(
     modifier: Modifier,
     title: String,
     description: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    designTokens: DesignTokens
 ) {
     Box(
         modifier = modifier
             .background(
-                color = Color.White, shape = RoundedCornerShape(size = 16.dp)
-            ).border(
+                color = Color.White,
+                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+            )
+            .border(
                 width = 1.dp,
                 color = Color.LightGray,
-                shape = RoundedCornerShape(size = 16.dp)
-            ).clickable { onClick() },
+                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+            )
+            .clickable { onClick() },
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 10.dp),
+                .padding(all = designTokens.spacing.cardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = 10.dp)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
         ) {
             RadioButton(selected = false, onClick = {})
 
@@ -257,23 +269,22 @@ fun TypeSection(
                     text = description,
                     color = Color.LightGray
                 )
-
             }
         }
     }
 }
 
 @Composable
-fun DateSales() {
+fun DateSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Fecha de la venta",
             color = Color.Black,
-            fontSize = 14.sp,
+            fontSize = designTokens.typography.supportingContentFontSize,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Start
         )
@@ -287,27 +298,28 @@ fun DateSales() {
             backgroundIcon = Color.Transparent,
             backgroundContainer = Color.White,
             borderContainer = Color.LightGray,
+            designTokens = designTokens
         )
     }
 }
 
 @Composable
-fun FirstSectionSales() {
+fun FirstSectionSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SectionTitle(title = "Productos de la venta")
-        ProductSelector()
-        AddListSection()
+        SectionTitle(title = "Productos de la venta", designTokens)
+        ProductSelector(designTokens)
+        AddListSection(designTokens)
     }
 }
 
 @Composable
-fun AddListSection() {
+fun AddListSection(designTokens: DesignTokens) {
     val stroke = Stroke(
         width = 2f,
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 15f), 0f)
@@ -317,19 +329,19 @@ fun AddListSection() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
+            .padding(top = designTokens.spacing.cardSpacing)
             .drawBehind {
                 drawRoundRect(
                     color = Color.White,
-                    cornerRadius = CornerRadius(12.dp.toPx())
+                    cornerRadius = CornerRadius(designTokens.spacing.cardSpacing.toPx())
                 )
                 drawRoundRect(
                     color = borderColor,
                     style = stroke,
-                    cornerRadius = CornerRadius(12.dp.toPx())
+                    cornerRadius = CornerRadius(designTokens.spacing.cardSpacing.toPx())
                 )
             }
-            .padding(vertical = 16.dp),
+            .padding(vertical = designTokens.spacing.cardPadding),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -338,13 +350,14 @@ fun AddListSection() {
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = "Add",
-                tint = borderColor
+                tint = borderColor,
+                modifier = Modifier.height(designTokens.components.headerIconSize)
             )
-            Spacer(modifier = Modifier.width(width = 8.dp))
+            Spacer(modifier = Modifier.width(width = designTokens.spacing.horizontalSpacing))
             Text(
                 text = "Agregar a la lista",
                 color = borderColor,
-                fontSize = 14.sp,
+                fontSize = designTokens.typography.supportingContentFontSize,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -352,16 +365,14 @@ fun AddListSection() {
 }
 
 @Composable
-fun TypeAndAmount() {
+fun TypeAndAmount(designTokens: DesignTokens) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = spacedBy(space = 10.dp)
+        horizontalArrangement = spacedBy(space = designTokens.spacing.contentSpacing)
     ) {
-        SelectedType(modifier = Modifier.weight(weight = 1f))
-        AmountSection(modifier = Modifier.weight(weight = 1f))
-
-
+        SelectedType(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
+        AmountSection(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
     }
 }
 
@@ -369,25 +380,31 @@ fun TypeAndAmount() {
 fun TypeAndAmountBody(
     title: String,
     modifier: Modifier,
+    designTokens: DesignTokens,
     content: @Composable () -> Unit
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(text = title, color = Color.Black, fontSize = 14.sp)
+        Text(
+            text = title,
+            color = Color.Black,
+            fontSize = designTokens.typography.supportingContentFontSize
+        )
         content()
     }
 }
 
 @Composable
-fun AmountSection(modifier: Modifier) {
+fun AmountSection(modifier: Modifier, designTokens: DesignTokens) {
     var number by remember { mutableStateOf(0) }
 
     TypeAndAmountBody(
         modifier = modifier,
         title = "Cantidad",
+        designTokens = designTokens,
         content = {
             Row(
                 modifier = Modifier
@@ -396,17 +413,13 @@ fun AmountSection(modifier: Modifier) {
                     .border(
                         width = 1.dp,
                         color = inputBorderColor,
-                        shape = RoundedCornerShape(size = 12.dp)
+                        shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButtonSales(
                     imageVector = Icons.Default.Remove,
-                    onClick = {
-                        if (number > 0) {
-                            number--
-                        }
-                    }
+                    onClick = { if (number > 0) number-- }
                 )
 
                 Text(
@@ -414,15 +427,13 @@ fun AmountSection(modifier: Modifier) {
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     color = Color.Black,
-                    fontSize = 18.sp,
+                    fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold
                 )
 
                 IconButtonSales(
                     imageVector = Icons.Default.Add,
-                    onClick = {
-                        number++
-                    }
+                    onClick = { number++ }
                 )
             }
         }
@@ -446,12 +457,11 @@ fun IconButtonSales(
             tint = Color.Black
         )
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectedType(modifier: Modifier = Modifier) {
+fun SelectedType(modifier: Modifier = Modifier, designTokens: DesignTokens) {
     val listType = listOf("Unidad", "Cajilla")
     var expanded by remember { mutableStateOf(false) }
     var selectedType by remember { mutableStateOf("") }
@@ -461,6 +471,7 @@ fun SelectedType(modifier: Modifier = Modifier) {
     TypeAndAmountBody(
         modifier = modifier,
         title = "Tipo de unidad",
+        designTokens = designTokens,
         content = {
             ExposedDropdownMenuBox(
                 expanded = expanded,
@@ -471,9 +482,7 @@ fun SelectedType(modifier: Modifier = Modifier) {
                         .menuAnchor(MenuAnchorType.PrimaryEditable, enabled = true)
                         .fillMaxWidth()
                         .height(TextFieldDefaults.MinHeight)
-                        .onSizeChanged {
-                            textFieldWidth = it.width
-                        },
+                        .onSizeChanged { textFieldWidth = it.width },
                     readOnly = true,
                     value = selectedType,
                     onValueChange = {},
@@ -485,7 +494,7 @@ fun SelectedType(modifier: Modifier = Modifier) {
                         unfocusedTextColor = Color.Black,
                         focusedTextColor = Color.Black,
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
                     singleLine = true,
                 )
                 DropdownMenu(
@@ -494,13 +503,13 @@ fun SelectedType(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .width(with(density) { textFieldWidth.toDp() })
                         .exposedDropdownSize(true),
-                    offset = DpOffset(x = 0.dp, y = 8.dp),
+                    offset = DpOffset(x = 0.dp, y = designTokens.spacing.horizontalSpacing),
                     properties = PopupProperties(
                         focusable = false,
                         dismissOnBackPress = true,
                         dismissOnClickOutside = true
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
                     containerColor = modalBackground,
                     border = BorderStroke(1.dp, inputBorderColor)
                 ) {
@@ -537,10 +546,10 @@ fun SelectedType(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SectionTitle(title: String) {
+fun SectionTitle(title: String, designTokens: DesignTokens) {
     Text(
         text = title,
-        fontSize = 16.sp,
+        fontSize = designTokens.typography.headerTitleFontSize,
         color = Color.Black,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.fillMaxWidth(),
@@ -549,17 +558,24 @@ fun SectionTitle(title: String) {
 }
 
 @Composable
-fun ProductSelector() {
+fun ProductSelector(designTokens: DesignTokens) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, shape = RoundedCornerShape(12.dp))
-            .border(1.dp, Color.LightGray, shape = RoundedCornerShape(12.dp))
-            .padding(16.dp)
+            .background(
+                color = Color.White,
+                shape = RoundedCornerShape(designTokens.spacing.cardSpacing)
+            )
+            .border(
+                1.dp,
+                Color.LightGray,
+                shape = RoundedCornerShape(designTokens.spacing.cardSpacing)
+            )
+            .padding(designTokens.spacing.cardPadding)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(designTokens.spacing.cardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -570,33 +586,34 @@ fun ProductSelector() {
                 Text(
                     text = "Producto",
                     color = Color.Black,
-                    fontSize = 16.sp,
+                    fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.W600
                 )
                 Text(
                     text = "Selecciona y agrega a la lista",
-                    fontSize = 14.sp,
+                    fontSize = designTokens.typography.supportingContentFontSize,
                     color = Color.Gray
                 )
             }
             SearchCustomShared(placeholder = "Seleccionar producto...")
             PriceCard(
                 unitPrice = "$100.00",
-                packPrice = "$250.00"
+                packPrice = "$250.00",
+                designTokens = designTokens
             )
-            TypeAndAmount()
+            TypeAndAmount(designTokens)
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth().height(1.dp),
                 thickness = DividerDefaults.Thickness,
                 color = Color(0xFFE5E7EB)
             )
-            SubTotalSection()
+            SubTotalSection(designTokens)
         }
     }
 }
 
 @Composable
-fun SubTotalSection() {
+fun SubTotalSection(designTokens: DesignTokens) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -605,12 +622,12 @@ fun SubTotalSection() {
         Text(
             text = "Subtotal:",
             color = Color.Black,
-            fontSize = 15.sp
+            fontSize = designTokens.typography.bodyFontSize
         )
         Text(
             text = "$100",
             color = loginButtonBackground,
-            fontSize = 17.sp,
+            fontSize = designTokens.typography.headerTitleFontSize,
             fontWeight = FontWeight.Bold
         )
     }
@@ -619,21 +636,26 @@ fun SubTotalSection() {
 @Composable
 fun PriceCard(
     unitPrice: String,
-    packPrice: String
+    packPrice: String,
+    designTokens: DesignTokens
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, RoundedCornerShape(12.dp))
-            .border(1.dp, Color.LightGray, RoundedCornerShape(12.dp))
-            .padding(all = 12.dp)
+            .background(color = Color.White, RoundedCornerShape(designTokens.spacing.cardSpacing))
+            .border(1.dp, Color.LightGray, RoundedCornerShape(designTokens.spacing.cardSpacing))
+            .padding(all = designTokens.spacing.cardContentSpacing)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PriceDesign(title = "Precio por unidad:", price = unitPrice)
+            PriceDesign(
+                title = "Precio por unidad:",
+                price = unitPrice,
+                designTokens = designTokens
+            )
 
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth().height(1.dp),
@@ -641,7 +663,11 @@ fun PriceCard(
                 color = Color.LightGray
             )
 
-            PriceDesign(title = "Precio por cajilla:", price = packPrice)
+            PriceDesign(
+                title = "Precio por cajilla:",
+                price = packPrice,
+                designTokens = designTokens
+            )
         }
     }
 }
@@ -650,6 +676,7 @@ fun PriceCard(
 fun PriceDesign(
     title: String,
     price: String,
+    designTokens: DesignTokens
 ) {
     Row(
         modifier = Modifier
@@ -660,14 +687,13 @@ fun PriceDesign(
         Text(
             text = title,
             color = Color.Black,
-            fontSize = 15.sp
+            fontSize = designTokens.typography.bodyFontSize
         )
         Text(
             text = price,
             color = loginButtonBackground,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp
+            fontSize = designTokens.typography.bodyFontSize
         )
-
     }
 }

@@ -67,9 +67,12 @@ fun App() {
 
             }
             composable(route = AppScreen.SignUp.route) {
-                SignUpScreen(onLoginClicked = {
-                    navController.navigate(route = AppScreen.Login.route)
-                })
+                SignUpScreen(
+                    widthSizeClass = widthSizeClass,
+                    onLoginClicked = {
+                        navController.navigate(route = AppScreen.Login.route)
+                    },
+                )
             }
 
             composable(route = AppScreen.HomeScreen.route) {
@@ -86,26 +89,41 @@ fun App() {
                 )
             }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(widthSizeClass = widthSizeClass) }
-            composable(route = AppScreen.ProfileScreen.route) { ProfileScreen() }
+            composable(route = AppScreen.ProfileScreen.route) {
+                ProfileScreen(
+                    widthSizeClass = widthSizeClass
+                )
+            }
             composable(route = AppScreen.AddProduct.route) {
-                AddProductScreen {
-                    navController.popBackStack()
-                }
+                AddProductScreen(
+                    widthSizeClass = widthSizeClass,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
             }
             composable(route = AppScreen.AddStockScreen.route) {
-                AddStockScreen(onBackClick = {
-                    navController.popBackStack()
-                })
+                AddStockScreen(
+                    widthSizeClass = widthSizeClass,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
             }
             composable(route = AppScreen.AddSalesScreen.route) {
-                AddSalesScreen(onBackClick = {
-                    navController.popBackStack()
-                })
+                AddSalesScreen(
+                    widthSizeClass = widthSizeClass,
+                    onBackClick = {
+                        navController.popBackStack()
+                    })
             }
             composable(route = AppScreen.InventoryMovementScreen.route) {
-                InventoryMovementScreen(onBackClick = {
-                    navController.popBackStack()
-                })
+                InventoryMovementScreen(
+                    widthSizeClass = widthSizeClass,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
             }
 
             composable(route = AppScreen.DetailDebtScreen.route) {

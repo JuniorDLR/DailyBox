@@ -185,7 +185,7 @@ fun MainContent(
 
         MainTab.REPORTS -> ReportsScreen(modifier = modifier, widthSizeClass = widthSizeClass)
         MainTab.DEBT -> DebtScreen(mainViewModel = mainViewModel, modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.PROFILE -> ProfileScreen(modifier = modifier)
+        MainTab.PROFILE -> ProfileScreen(modifier = modifier, widthSizeClass = widthSizeClass)
     }
 
 }

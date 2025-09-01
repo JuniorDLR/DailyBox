@@ -44,7 +44,7 @@ fun DetailDebtScreen(
         DetailDebtBody(
             onBackClick = onBackClick,
             debtViewModel = debtViewModel,
-            designTokens=designTokens
+            designTokens = designTokens
         )
     }
 }
@@ -64,11 +64,6 @@ fun DetailDebtBody(
 
     HandledCustomScreen(
         title = "Detalles del Moroso",
-        onBackClick = onBackClick,
-        contentBody = {
-            DetailDebtHeader(designTokens)
-            DebtHistorySection()
-        },
         content = {
             item {
                 SharedCardDesign(
@@ -93,7 +88,14 @@ fun DetailDebtBody(
                     }
                 }
             }
-        })
+        },
+        onBackClick = onBackClick,
+        contentBody = {
+            DetailDebtHeader(designTokens)
+            DebtHistorySection()
+        },
+        designTokens = designTokens
+    )
 }
 
 

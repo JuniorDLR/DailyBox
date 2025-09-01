@@ -18,6 +18,7 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,6 +37,8 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.TextFieldData
+import com.dailybox.management.ui.theme.DesignTokens
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
@@ -46,10 +49,12 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AddProductScreen(
     inventoryViewModel: InventoryViewModel = koinViewModel(),
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         AddProductBody(
+            widthSizeClass = widthSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick,
         )
@@ -57,24 +62,31 @@ fun AddProductScreen(
 }
 
 @Composable
-fun AddProductBody(inventoryViewModel: InventoryViewModel, onBackClick: () -> Unit) {
+fun AddProductBody(
+    inventoryViewModel: InventoryViewModel,
+    onBackClick: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass
+) {
 
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val isLoading = productUIState.productError == ProductError.Loading
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
 
     HandledCustomScreen(
         title = "Agregar producto",
-        onBackClick = onBackClick,
         content = {
-          item {
-              CardProductDesign(
-                  inventoryViewModel = inventoryViewModel,
-                  productUIState = productUIState,
-                  isLoading = isLoading
-              )
-          }
-        }
+            item {
+                CardProductDesign(
+                    inventoryViewModel = inventoryViewModel,
+                    productUIState = productUIState,
+                    isLoading = isLoading,
+                    designTokens=designTokens
+                )
+            }
+        },
+        onBackClick = onBackClick,
+        designTokens = designTokens
     )
 
 }
@@ -83,7 +95,8 @@ fun AddProductBody(inventoryViewModel: InventoryViewModel, onBackClick: () -> Un
 fun CardProductDesign(
     productUIState: ProductUIState,
     isLoading: Boolean,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
 ) {
 
     val roundedCornerShape = RoundedCornerShape(size = 16.dp)
@@ -114,7 +127,8 @@ fun CardProductDesign(
             CardBody(
                 inventoryViewModel = inventoryViewModel,
                 productUIState = productUIState,
-                isLoading = isLoading
+                isLoading = isLoading,
+                designTokens = designTokens
             )
 
         }
@@ -127,7 +141,8 @@ fun CardProductDesign(
 fun CardBody(
     productUIState: ProductUIState,
     isLoading: Boolean,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -283,7 +298,8 @@ fun CardBody(
             onClicked = {
                 inventoryViewModel.savedProduct {}
             },
-            isLoading = productUIState.productError == ProductError.Loading
+            isLoading = productUIState.productError == ProductError.Loading,
+            designTokens = designTokens
         )
     }
 }

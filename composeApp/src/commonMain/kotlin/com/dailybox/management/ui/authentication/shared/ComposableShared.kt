@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.authIconBackground
 import com.dailybox.management.ui.theme.authTitleColor
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -122,7 +123,8 @@ fun ButtonSharedLS(
     buttonText: String,
     onClicked: () -> Unit,
     isLoading: Boolean,
-    isCancel: Boolean = false
+    isCancel: Boolean = false,
+    designTokens: DesignTokens
 ) {
     val background  = if (isCancel) Color.White else loginButtonBackground
     val border = if (isCancel) loginButtonBackground else Color.Transparent
@@ -139,15 +141,19 @@ fun ButtonSharedLS(
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(designTokens.components.bottomBarIconSize),
                 color = loginButtonTextColor,
-                strokeWidth = 3.dp
+                strokeWidth = designTokens.components.separatorWidth
             )
         } else {
-            Text(text = buttonText, color = textColor, fontSize = 18.sp)
+            Text(
+                text = buttonText,
+                color = textColor,
+                fontSize = designTokens.typography.textButtonFabFontSize
+
+            )
         }
     }
-
 
 }
 

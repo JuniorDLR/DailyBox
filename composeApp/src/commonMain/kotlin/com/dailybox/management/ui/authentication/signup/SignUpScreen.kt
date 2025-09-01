@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,12 +22,14 @@ import com.dailybox.management.ui.authentication.shared.InputDataShared
 import com.dailybox.management.ui.authentication.shared.InputShared
 import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
 import com.dailybox.management.ui.theme.appBackgroundColor
+import com.dailybox.management.ui.theme.getAppDesignTokens
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SignUpScreen(
     sigUpViewModel: SigUpViewModel = koinViewModel(),
     onLoginClicked: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass,
 ) {
     Box(
         modifier = Modifier
@@ -35,6 +38,7 @@ fun SignUpScreen(
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
         SignUpBody(
+            widthSizeClass = widthSizeClass,
             sigUpViewModel = sigUpViewModel,
             onLoginClicked = onLoginClicked,
         )
@@ -45,6 +49,7 @@ fun SignUpScreen(
 fun SignUpBody(
     sigUpViewModel: SigUpViewModel,
     onLoginClicked: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass,
 ) {
     val signUpUIState by sigUpViewModel.signUpUIState.collectAsState()
 
@@ -58,6 +63,7 @@ fun SignUpBody(
     val confirmPasswordError = signUpUIState.confirmPasswordError
 
     val isLoading = signUpUIState.signUpProcessState == ProcessState.Loading
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
 
     AuthFormShared(
@@ -113,7 +119,8 @@ fun SignUpBody(
                     onClicked = {
                         sigUpViewModel.onSignUpClicked(onLoginClicked)
                     },
-                    isLoading = isLoading
+                    isLoading = isLoading,
+                    designTokens = designTokens
                 )
             }
             item {

@@ -29,7 +29,7 @@ object AppDesign {
             dialogItemPaddingHorizontal = 16.dp,
             dialogItemPaddingVertical = 12.dp,
             cardPadding = 16.dp,
-            cardContentSpacing = 8.dp,
+            verticalCardContentSpacing = 8.dp,
             horizontalSpacing = 8.dp,
             contentSpacing = 10.dp
         ),
@@ -44,7 +44,8 @@ object AppDesign {
         ),
         components = ComponentTokens(
             dashboardCardHeight = 180.dp,
-            roundedCornerShape = 16.dp,
+            generalRoundedCornerShape = 16.dp,
+            shapeRoundedBox = 8.dp,
             dialogMaxHeight = 250.dp,
             dashboardIconSize = 24.dp,
             warningIconSize = 48.dp,
@@ -69,7 +70,7 @@ object AppDesign {
             dialogItemPaddingHorizontal = 20.dp,
             dialogItemPaddingVertical = 16.dp,
             cardPadding = 20.dp,
-            cardContentSpacing = 12.dp,
+            verticalCardContentSpacing = 12.dp,
             horizontalSpacing = 12.dp,
             contentSpacing = 12.dp
         ),
@@ -84,7 +85,8 @@ object AppDesign {
         ),
         components = ComponentTokens(
             dashboardCardHeight = 220.dp,
-            roundedCornerShape = 20.dp,
+            generalRoundedCornerShape = 20.dp,
+            shapeRoundedBox = 11.dp,
             dialogMaxHeight = 350.dp,
             dashboardIconSize = 32.dp,
             warningIconSize = 60.dp,
@@ -109,7 +111,7 @@ object AppDesign {
             dialogItemPaddingHorizontal = 24.dp,
             dialogItemPaddingVertical = 20.dp,
             cardPadding = 24.dp,
-            cardContentSpacing = 16.dp,
+            verticalCardContentSpacing = 16.dp,
             horizontalSpacing = 16.dp,
             contentSpacing = 16.dp
         ),
@@ -124,7 +126,8 @@ object AppDesign {
         ),
         components = ComponentTokens(
             dashboardCardHeight = 250.dp,
-            roundedCornerShape = 24.dp,
+            generalRoundedCornerShape = 24.dp,
+            shapeRoundedBox = 14.dp,
             dialogMaxHeight = 450.dp,
             dashboardIconSize = 36.dp,
             warningIconSize = 72.dp,
@@ -144,7 +147,7 @@ data class SpacingTokens(
     val verticalItemSpacing: Dp,
     val horizontalItemSpacing: Dp,
     val cardPadding: Dp,
-    val cardContentSpacing: Dp,
+    val verticalCardContentSpacing: Dp,
     val horizontalSpacing: Dp,
     val contentSpacing: Dp,
     val dialogPadding: Dp,
@@ -166,7 +169,8 @@ data class TypographyTokens(
 
 data class ComponentTokens(
     val dashboardCardHeight: Dp,
-    val roundedCornerShape: Dp,
+    val generalRoundedCornerShape: Dp,
+    val shapeRoundedBox: Dp,
     val dialogMaxHeight: Dp,
     val dashboardIconSize: Dp,
     val warningIconSize: Dp,

@@ -260,19 +260,19 @@ fun SectionSM(
             .fillMaxWidth()
             .background(
                 color = backgroundContainer,
-                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+                shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
             )
             .border(
                 width = 1.dp,
                 color = borderContainer,
-                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+                shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
             )
 
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardContentSpacing),
+                .padding(all = designTokens.spacing.verticalCardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
         ) {

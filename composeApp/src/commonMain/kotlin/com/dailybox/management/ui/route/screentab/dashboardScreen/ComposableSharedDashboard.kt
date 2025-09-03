@@ -51,7 +51,7 @@ fun CardDesign(
     val otherBackground = if (backgroundBrush != null) {
         Modifier.background(
             brush = backgroundBrush,
-            shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+            shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
         )
     } else {
         Modifier
@@ -59,7 +59,7 @@ fun CardDesign(
     Box(
         modifier = modifier.fillMaxWidth().background(
             color = containerColor,
-            shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+            shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
         )
             .then(other = otherHeight)
             .then(other = otherBackground),
@@ -136,6 +136,7 @@ fun HeaderLeadingIcon(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             fontFamily = FontFamily.SansSerif,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

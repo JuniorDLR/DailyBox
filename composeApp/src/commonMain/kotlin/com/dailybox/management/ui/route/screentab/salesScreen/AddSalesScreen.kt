@@ -137,7 +137,7 @@ fun CreditSection(designTokens: DesignTokens) {
             .fillMaxWidth()
             .padding(
                 horizontal = designTokens.spacing.screenPadding,
-                vertical = designTokens.spacing.cardContentSpacing
+                vertical = designTokens.spacing.verticalCardContentSpacing
             ),
         verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -178,7 +178,7 @@ fun SecondSectionSales(designTokens: DesignTokens) {
             .fillMaxWidth()
             .padding(
                 horizontal = designTokens.spacing.screenPadding,
-                vertical = designTokens.spacing.cardContentSpacing
+                vertical = designTokens.spacing.verticalCardContentSpacing
             ),
         verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -237,19 +237,19 @@ fun TypeSection(
         modifier = modifier
             .background(
                 color = Color.White,
-                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+                shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
             )
             .border(
                 width = 1.dp,
                 color = Color.LightGray,
-                shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+                shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
             )
             .clickable { onClick() },
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardContentSpacing),
+                .padding(all = designTokens.spacing.verticalCardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
         ) {
@@ -645,7 +645,7 @@ fun PriceCard(
             .fillMaxWidth()
             .background(color = Color.White, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
             .border(1.dp, Color.LightGray, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
-            .padding(all = designTokens.spacing.cardContentSpacing)
+            .padding(all = designTokens.spacing.verticalCardContentSpacing)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),

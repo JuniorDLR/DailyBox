@@ -48,6 +48,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.SearchCustomShared
+import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.theme.DesignTokens
@@ -94,7 +95,7 @@ fun InventoryMovementBody(
                 ContentMovement(
                     movementUIState = movementUIState,
                     inventoryViewModel = inventoryViewModel,
-                    designTokens=designTokens
+                    designTokens = designTokens
                 )
             }
         },
@@ -110,14 +111,12 @@ fun ContentMovement(
     designTokens: DesignTokens
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         RecordMovement(
-            designTokens=designTokens,
+            designTokens = designTokens,
             movementUIState = movementUIState,
             inventoryViewModel = inventoryViewModel
         )
@@ -140,17 +139,15 @@ fun RecordMovement(
 ) {
 
     var showDialog by remember { mutableStateOf(value = false) }
-    Card(
-        modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ), border = BorderStroke(
-            width = 1.dp, color = Color.White
-        ), elevation = CardDefaults.cardElevation(
-            defaultElevation = 18.dp
-        )
+    SharedCardDesign(
+        modifier = Modifier
+            .fillMaxWidth(),
+        designTokens = designTokens,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(all = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(space = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -195,7 +192,7 @@ fun RecordMovement(
 
     if (showDialog) {
         DialogMovement(
-            designTokens=designTokens,
+            designTokens = designTokens,
             onDismissRequest = {
                 showDialog = false
             })

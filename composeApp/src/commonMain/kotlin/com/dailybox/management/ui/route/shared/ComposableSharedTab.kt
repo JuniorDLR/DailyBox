@@ -55,11 +55,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
 import com.dailybox.management.ui.route.mainScreen.DashBoardOption
 import com.dailybox.management.ui.route.mainScreen.InventoryOption
@@ -129,7 +129,7 @@ fun SharedExtendedFab(
         },
         containerColor = fabBackground,
         contentColor = fabTextColor,
-        shape = RoundedCornerShape(designTokens.components.roundedCornerShape),
+        shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape),
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = designTokens.spacing.verticalItemSpacing,
             pressedElevation = designTokens.spacing.cardPadding,
@@ -144,7 +144,7 @@ fun SharedExtendedFab(
             )
             .graphicsLayer {
                 shadowElevation = designTokens.spacing.dialogPadding.toPx()
-                shape = RoundedCornerShape(designTokens.components.roundedCornerShape)
+                shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape)
                 clip = true
             },
         interactionSource = interactionSource
@@ -309,7 +309,7 @@ fun InfoDefaulter(
                     color = Color(color = 0XFFe0f1ed),
                     shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
                 )
-                .padding(all = designTokens.spacing.cardContentSpacing),
+                .padding(all = designTokens.spacing.verticalCardContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
         ) {
@@ -367,7 +367,7 @@ fun InventoryOptionDesign(
             text = "Ordenar por:",
             fontSize = designTokens.typography.bodyFontSize,
             color = Color.Gray,
-            modifier = Modifier.padding(start = designTokens.spacing.cardContentSpacing)
+            modifier = Modifier.padding(start = designTokens.spacing.verticalCardContentSpacing)
         )
         DropItemShared(
             action = InventoryOption.NameAZ,
@@ -626,9 +626,9 @@ fun SharedCardDesign(
             containerColor = containerColor
         ),
         elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = designTokens.spacing.cardContentSpacing
+            defaultElevation = 4.dp
         ),
-        shape = RoundedCornerShape(designTokens.components.roundedCornerShape),
+        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
         content = content
     )
 }
@@ -655,24 +655,25 @@ fun InfoCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(designTokens.spacing.cardContentSpacing)
+                modifier = Modifier.weight(weight = 1f),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing)
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing),
+                    horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = data.title,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = designTokens.typography.bodyFontSize,
+                        fontFamily = FontFamily.SansSerif,
                         color = Color(0xFF333333)
                     )
                     Box(
                         modifier = Modifier
                             .background(
                                 color = data.backgroundBox,
-                                shape = RoundedCornerShape(designTokens.spacing.horizontalSpacing)
+                                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                             )
                             .padding(
                                 horizontal = designTokens.spacing.horizontalSpacing,
@@ -682,43 +683,48 @@ fun InfoCard(
                         Text(
                             text = data.badgeText,
                             color = Color.White,
-                            fontSize = 12.sp, // Valor fijo por ahora, podría ser un token de tipografía
-                            fontWeight = FontWeight.Bold
+                            fontSize = designTokens.typography.bottomBarLabelSize,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.SansSerif
                         )
                     }
                 }
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing)
+                    horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
                 ) {
                     Text(
                         text = data.label,
-                        color = Color(0xFF666666),
+                        color = Color.Black,
                         fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.Normal
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.SansSerif
                     )
                     Text(
                         text = data.value,
-                        color = data.iconTint,
+                        color = Color.Gray,
                         fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Normal,
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
 
                 data.extraValue?.let {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing)
+                        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
                     ) {
                         Text(
                             text = "Cliente: ",
-                            color = Color(0xFF666666),
+                            color = Color.Black,
                             fontSize = designTokens.typography.supportingContentFontSize,
-                            fontWeight = FontWeight.Normal
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.SansSerif
                         )
                         Text(
                             text = it,
-                            color = Color.Black,
+                            color = Color.Gray,
                             fontSize = designTokens.typography.supportingContentFontSize,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Normal,
+                            fontFamily = FontFamily.SansSerif
                         )
                     }
                 }

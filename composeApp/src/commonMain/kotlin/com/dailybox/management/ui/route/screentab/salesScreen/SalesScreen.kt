@@ -106,7 +106,7 @@ fun SalesBody(
         ),
     )
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = designTokens.spacing.screenPadding),
@@ -114,26 +114,21 @@ fun SalesBody(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        SharedCardDesign(
-            modifier = Modifier.fillMaxWidth(),
-            designTokens = designTokens
-        ) {
-            FilterDate(designTokens = designTokens)
+        item {
+            SharedCardDesign(
+                modifier = Modifier.fillMaxWidth(),
+                designTokens = designTokens
+            ) {
+                FilterDate(designTokens = designTokens)
+            }
         }
-        ItemSalesTab(listChip, designTokens)
-        Spacer(modifier = Modifier.height(height = designTokens.spacing.verticalItemSpacing))
-        ItemSales(mainViewModel, designTokens)
-    }
-}
-
-@Composable
-fun ItemSales(mainViewModel: MainViewModel, designTokens: DesignTokens) {
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        items(100) {
+        item {
+            ItemSalesTab(listChip, designTokens)
+        }
+        item {
+            Spacer(modifier = Modifier.height(height = designTokens.spacing.verticalItemSpacing))
+        }
+        items(count = 100) {
             InfoCard(
                 data = InfoCardData(
                     title = "$15.80",
@@ -146,13 +141,15 @@ fun ItemSales(mainViewModel: MainViewModel, designTokens: DesignTokens) {
                     backgroundBox = loginButtonBackground
                 ),
                 onDoubleTap = {
-                    mainViewModel.navigateTo(AppScreen.DetailSalesScreen.route)
+                    mainViewModel.navigateTo(route = AppScreen.DetailSalesScreen.route)
                 },
-                designTokens =designTokens
+                designTokens = designTokens
             )
         }
     }
 }
+
+
 
 @Composable
 fun FilterDate(designTokens: DesignTokens) {

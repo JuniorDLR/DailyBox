@@ -266,7 +266,7 @@ fun TopSellingProductsDialogContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape = RoundedCornerShape(designTokens.components.roundedCornerShape))
+            .clip(shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape))
             .background(color = Color.White)
             .padding(all = designTokens.spacing.dialogPadding)
     ) {
@@ -288,7 +288,7 @@ fun TopSellingProductsDialogContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(shape = RoundedCornerShape(designTokens.components.roundedCornerShape))
+                        .clip(shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape))
                         .background(color = appBackgroundColor)
                         .padding(
                             horizontal = designTokens.spacing.dialogItemPaddingHorizontal,

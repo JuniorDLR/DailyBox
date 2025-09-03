@@ -87,14 +87,14 @@ fun MainScreen(
                     mainViewModel.navigateTo(route = route)
 
                 },
-                widthSizeClass =widthSizeClass
+                widthSizeClass = widthSizeClass
             )
         },
         bottomBar = {
             MainBottomNavigation(
                 selectedTab = mainUIState.selectedTab,
                 onTabSelected = mainViewModel::onTabSelected,
-                designTokens =designTokens
+                designTokens = designTokens
             )
         },
         floatingActionButton = {
@@ -184,7 +184,12 @@ fun MainContent(
         )
 
         MainTab.REPORTS -> ReportsScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        MainTab.DEBT -> DebtScreen(mainViewModel = mainViewModel, modifier = modifier, widthSizeClass = widthSizeClass)
+        MainTab.DEBT -> DebtScreen(
+            mainViewModel = mainViewModel,
+            modifier = modifier,
+            widthSizeClass = widthSizeClass
+        )
+
         MainTab.PROFILE -> ProfileScreen(modifier = modifier, widthSizeClass = widthSizeClass)
     }
 

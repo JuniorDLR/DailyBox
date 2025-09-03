@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,7 +56,7 @@ fun DashboardBody(designTokens: DesignTokens) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = designTokens.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item { DailySalesCard(designTokens) }
@@ -99,24 +99,24 @@ fun WeeklySalesAndProductsRow(designTokens: DesignTokens) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(height = designTokens.components.cardHeight),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing)
+            .height(height = designTokens.components.dashboardCardHeight),
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalItemSpacing)
     ) {
-        Box(modifier = Modifier.weight(weight = 1f)) {
-            WeeklySalesCard(designTokens)
-        }
-        Box(modifier = Modifier.weight(weight = 1f)) {
-            ProductsSoldCard(designTokens)
-        }
+        WeeklySalesCard(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
+        ProductsSoldCard(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
     }
 }
 
 
 @Composable
-fun WeeklySalesCard(designTokens: DesignTokens) {
+fun WeeklySalesCard(
+    modifier: Modifier,
+    designTokens: DesignTokens
+) {
     CardDesign(
+        modifier = modifier,
         containerColor = Color.White,
-        height = designTokens.components.cardHeight,
+        height = designTokens.components.dashboardCardHeight,
         header = {
             HeaderLeadingIcon(
                 title = "Ventas Semanales",
@@ -139,10 +139,14 @@ fun WeeklySalesCard(designTokens: DesignTokens) {
 }
 
 @Composable
-fun ProductsSoldCard(designTokens: DesignTokens) {
+fun ProductsSoldCard(
+    modifier: Modifier,
+    designTokens: DesignTokens
+) {
     CardDesign(
+        modifier = modifier,
         containerColor = Color.White,
-        height = designTokens.components.cardHeight,
+        height = designTokens.components.dashboardCardHeight,
         header = {
             HeaderLeadingIcon(
                 title = "Productos vendidos",
@@ -176,13 +180,11 @@ fun DebtorsCard(designTokens: DesignTokens) {
                 tint = inputIconErrorColor,
                 designTokens = designTokens,
             )
-            Spacer(Modifier.weight(weight = 1f))
-            Text(text = "Total: 5")
         },
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DebtorsLeftColumn(
@@ -209,13 +211,16 @@ fun DebtorsLeftColumn(modifier: Modifier, designTokens: DesignTokens) {
         Text(
             text = "5",
             color = Color(0xFF111827),
-            fontSize = designTokens.typography.titleFontSize,
-            fontWeight = FontWeight.Bold
+            fontSize = designTokens.typography.dashboardValueFontSize,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.SansSerif
         )
         Text(
             text = "Pagos pendientes",
             color = Color(0xFF6B7280),
-            fontSize = designTokens.typography.bodyFontSize
+            fontSize = designTokens.typography.bodyFontSize,
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Normal
         )
     }
 }
@@ -227,6 +232,7 @@ fun DebtorsRightColumn(modifier: Modifier, designTokens: DesignTokens) {
             text = "Top 3 Deudores",
             color = Color.Black,
             fontWeight = FontWeight.SemiBold,
+            fontFamily = FontFamily.SansSerif,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 5.dp),
@@ -309,7 +315,7 @@ fun TopSellingProductsDialogContent(
             buttonText = "Cerrar",
             onClicked = onClose,
             isLoading = false,
-            designTokens=designTokens
+            designTokens = designTokens
         )
     }
 }

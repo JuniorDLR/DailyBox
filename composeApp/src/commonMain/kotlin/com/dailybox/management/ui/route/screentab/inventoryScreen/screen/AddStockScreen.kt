@@ -95,8 +95,7 @@ fun CardStockDesign(designTokens: DesignTokens) {
         modifier = Modifier
             .fillMaxSize()
             .background(color = Color.White, shape = roundedCornerShape)
-            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape)
-            .padding(all = 16.dp),
+            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape),
         contentAlignment = Alignment.TopCenter
     ) {
         Box(
@@ -308,7 +307,7 @@ fun SectionSM(
                     modifier = Modifier
                         .background(
                             color = backgroundIcon,
-                            shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)
+                            shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
                         )
                         .padding(all = designTokens.spacing.horizontalSpacing),
                     contentAlignment = Alignment.TopCenter
@@ -334,8 +333,11 @@ fun IconDesign(
 ) {
     Box(
         modifier = Modifier
-            .size(size = designTokens.components.headerIconSize)
-            .background(color = backgroundIcon, shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)),
+            .size(size = designTokens.components.dashboardIconSize)
+            .background(
+                color = backgroundIcon,
+                shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(

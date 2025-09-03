@@ -110,7 +110,7 @@ fun SalesBody(
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = designTokens.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -121,7 +121,7 @@ fun SalesBody(
             FilterDate(designTokens = designTokens)
         }
         ItemSalesTab(listChip, designTokens)
-        Spacer(modifier = Modifier.height(height = designTokens.spacing.cardSpacing))
+        Spacer(modifier = Modifier.height(height = designTokens.spacing.verticalItemSpacing))
         ItemSales(mainViewModel, designTokens)
     }
 }
@@ -130,7 +130,7 @@ fun SalesBody(
 fun ItemSales(mainViewModel: MainViewModel, designTokens: DesignTokens) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(100) {
@@ -172,7 +172,7 @@ fun FilterDate(designTokens: DesignTokens) {
         ) {
             SharedImage(
                 isOnlyImage = true,
-                imageSize = designTokens.components.headerIconSize,
+                imageSize = designTokens.components.dashboardIconSize,
                 background = Color.Transparent,
                 painter = painterResource(resource = Res.drawable.ic_calendar),
                 tint = loginButtonBackground
@@ -211,7 +211,7 @@ fun FilterDate(designTokens: DesignTokens) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
         ) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
@@ -245,7 +245,7 @@ fun FilterDate(designTokens: DesignTokens) {
 fun ItemSalesTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardSpacing),
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(items = listChip, key = { it.textTab }) {

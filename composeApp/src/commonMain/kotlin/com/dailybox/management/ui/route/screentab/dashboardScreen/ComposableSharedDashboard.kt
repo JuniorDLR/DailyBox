@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,30 +42,33 @@ fun CardDesign(
     header: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val otherHeight = if (height != null) {
+        Modifier.height(height = height)
+    } else {
+        Modifier
+    }
+
+    val otherBackground = if (backgroundBrush != null) {
+        Modifier.background(
+            brush = backgroundBrush,
+            shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
+        )
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier.fillMaxWidth().background(
             color = containerColor,
             shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
-        ).then(
-            other = if (height != null) {
-                Modifier.height(height = height)
-            } else {
-                Modifier
-            }
-        ).then(
-            if (backgroundBrush != null) {
-                Modifier.background(
-                    brush = backgroundBrush,
-                    shape = RoundedCornerShape(size = designTokens.components.roundedCornerShape)
-                )
-            } else {
-                Modifier
-            }
-        ),
+        )
+            .then(other = otherHeight)
+            .then(other = otherBackground),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(all = designTokens.spacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.cardContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.Start
         ) {
             Row(
@@ -87,7 +91,7 @@ fun HeaderTrailingIcon(
     iconTint: Color = loginButtonTextColor.copy(alpha = 0.85f)
 ) {
 
-    val size = if (isDailyCard) 42.dp else designTokens.components.headerIconSize
+    val size = if (isDailyCard) 42.dp else designTokens.components.dashboardIconSize
 
     Row {
         Text(
@@ -119,18 +123,19 @@ fun HeaderLeadingIcon(
     ) {
         Icon(
             painter = icon,
-            contentDescription = null,
+            contentDescription = title,
             tint = tint,
-            modifier = Modifier.size(designTokens.components.headerIconSize)
+            modifier = Modifier.size(designTokens.components.dashboardIconSize)
         )
-        Spacer(Modifier.width(designTokens.spacing.horizontalSpacing))
+        Spacer(Modifier.width(width = designTokens.spacing.horizontalSpacing))
         Text(
             text = title,
             color = tint,
             fontSize = designTokens.typography.headerTitleFontSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            fontFamily = FontFamily.SansSerif,
         )
     }
 }
@@ -149,22 +154,24 @@ fun ContentPrimaryAndSupporting(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = if (!isDashboard) 10.dp else 0.dp),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = if (isDashboard) Alignment.Start else Alignment.CenterHorizontally
     ) {
         Text(
             text = primary,
             fontSize = designTokens.typography.primaryContentFontSize,
             fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.SansSerif,
             color = primaryColor,
             textAlign = TextAlign.Center
         )
         Text(
             text = supporting,
             fontSize = designTokens.typography.supportingContentFontSize,
-            fontWeight = FontWeight.Normal,
             color = secondaryColor,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Normal
         )
     }
 }
@@ -172,8 +179,10 @@ fun ContentPrimaryAndSupporting(
 @Composable
 fun VerticalSeparator(color: Color, designTokens: DesignTokens) {
     Box(
-        modifier = Modifier.width(width = designTokens.components.separatorWidth)
-            .height(height = designTokens.components.separatorHeight).background(color)
+        modifier = Modifier
+            .width(width = designTokens.components.separatorWidth)
+            .height(height = designTokens.components.separatorHeight)
+            .background(color = color)
     )
 }
 
@@ -184,17 +193,22 @@ fun TopDebt(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+        horizontalArrangement = Arrangement.Center
     ) {
         Text(
-            text = name, color = Color.Gray, fontSize = designTokens.typography.bodyFontSize
+            text = name,
+            color = Color.Gray,
+            fontSize = designTokens.typography.bodyFontSize,
+            fontWeight = FontWeight.Normal,
+            fontFamily = FontFamily.SansSerif,
         )
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(weight = 1f))
         Text(
             text = amount,
             color = inputIconErrorColor,
             fontWeight = FontWeight.SemiBold,
-            fontSize = designTokens.typography.bodyFontSize
+            fontSize = designTokens.typography.bodyFontSize,
+            fontFamily = FontFamily.SansSerif,
         )
     }
 }

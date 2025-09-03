@@ -21,7 +21,8 @@ object AppDesign {
     val Compact = DesignTokens(
         spacing = SpacingTokens(
             screenPadding = 16.dp,
-            cardSpacing = 15.dp,
+            verticalItemSpacing = 15.dp,
+            horizontalItemSpacing = 15.dp,
             dialogPadding = 24.dp,
             dialogSpacing = 16.dp,
             dialogItemSpacing = 8.dp,
@@ -33,7 +34,7 @@ object AppDesign {
             contentSpacing = 10.dp
         ),
         typography = TypographyTokens(
-            titleFontSize = 28.sp,
+            dashboardValueFontSize = 28.sp,
             bodyFontSize = 16.sp,
             headerTitleFontSize = 18.sp,
             primaryContentFontSize = 28.sp,
@@ -42,10 +43,10 @@ object AppDesign {
             textButtonFabFontSize = 16.sp
         ),
         components = ComponentTokens(
-            cardHeight = 180.dp,
+            dashboardCardHeight = 180.dp,
             roundedCornerShape = 16.dp,
             dialogMaxHeight = 250.dp,
-            headerIconSize = 24.dp,
+            dashboardIconSize = 24.dp,
             warningIconSize = 48.dp,
             mainIconSize = 64.dp,
             separatorWidth = 2.dp,
@@ -60,7 +61,8 @@ object AppDesign {
     val Medium = DesignTokens(
         spacing = SpacingTokens(
             screenPadding = 24.dp,
-            cardSpacing = 16.dp,
+            verticalItemSpacing = 16.dp,
+            horizontalItemSpacing = 19.dp,
             dialogPadding = 32.dp,
             dialogSpacing = 24.dp,
             dialogItemSpacing = 12.dp,
@@ -72,7 +74,7 @@ object AppDesign {
             contentSpacing = 12.dp
         ),
         typography = TypographyTokens(
-            titleFontSize = 32.sp,
+            dashboardValueFontSize = 32.sp,
             bodyFontSize = 18.sp,
             headerTitleFontSize = 20.sp,
             primaryContentFontSize = 32.sp,
@@ -81,10 +83,10 @@ object AppDesign {
             textButtonFabFontSize = 20.sp
         ),
         components = ComponentTokens(
-            cardHeight = 220.dp,
+            dashboardCardHeight = 220.dp,
             roundedCornerShape = 20.dp,
             dialogMaxHeight = 350.dp,
-            headerIconSize = 32.dp,
+            dashboardIconSize = 32.dp,
             warningIconSize = 60.dp,
             mainIconSize = 80.dp,
             separatorWidth = 3.dp,
@@ -99,7 +101,8 @@ object AppDesign {
     val Expanded = DesignTokens(
         spacing = SpacingTokens(
             screenPadding = 32.dp,
-            cardSpacing = 20.dp,
+            verticalItemSpacing = 20.dp,
+            horizontalItemSpacing = 23.dp,
             dialogPadding = 40.dp,
             dialogSpacing = 32.dp,
             dialogItemSpacing = 16.dp,
@@ -111,7 +114,7 @@ object AppDesign {
             contentSpacing = 16.dp
         ),
         typography = TypographyTokens(
-            titleFontSize = 36.sp,
+            dashboardValueFontSize = 36.sp,
             bodyFontSize = 20.sp,
             headerTitleFontSize = 22.sp,
             primaryContentFontSize = 36.sp,
@@ -120,10 +123,10 @@ object AppDesign {
             textButtonFabFontSize = 22.sp
         ),
         components = ComponentTokens(
-            cardHeight = 250.dp,
+            dashboardCardHeight = 250.dp,
             roundedCornerShape = 24.dp,
             dialogMaxHeight = 450.dp,
-            headerIconSize = 36.dp,
+            dashboardIconSize = 36.dp,
             warningIconSize = 72.dp,
             mainIconSize = 96.dp,
             separatorWidth = 4.dp,
@@ -138,7 +141,8 @@ object AppDesign {
 
 data class SpacingTokens(
     val screenPadding: Dp,
-    val cardSpacing: Dp,
+    val verticalItemSpacing: Dp,
+    val horizontalItemSpacing: Dp,
     val cardPadding: Dp,
     val cardContentSpacing: Dp,
     val horizontalSpacing: Dp,
@@ -151,7 +155,7 @@ data class SpacingTokens(
 )
 
 data class TypographyTokens(
-    val titleFontSize: TextUnit,
+    val dashboardValueFontSize: TextUnit,
     val bodyFontSize: TextUnit,
     val headerTitleFontSize: TextUnit,
     val primaryContentFontSize: TextUnit,
@@ -161,10 +165,10 @@ data class TypographyTokens(
 )
 
 data class ComponentTokens(
-    val cardHeight: Dp,
+    val dashboardCardHeight: Dp,
     val roundedCornerShape: Dp,
     val dialogMaxHeight: Dp,
-    val headerIconSize: Dp,
+    val dashboardIconSize: Dp,
     val warningIconSize: Dp,
     val mainIconSize: Dp,
     val separatorWidth: Dp,

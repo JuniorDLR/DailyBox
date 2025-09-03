@@ -117,7 +117,7 @@ fun SharedExtendedFab(
             Icon(
                 imageVector = icon,
                 contentDescription = text,
-                modifier = Modifier.size(designTokens.components.headerIconSize)
+                modifier = Modifier.size(designTokens.components.dashboardIconSize)
             )
         },
         text = {
@@ -131,16 +131,16 @@ fun SharedExtendedFab(
         contentColor = fabTextColor,
         shape = RoundedCornerShape(designTokens.components.roundedCornerShape),
         elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = designTokens.spacing.cardSpacing,
+            defaultElevation = designTokens.spacing.verticalItemSpacing,
             pressedElevation = designTokens.spacing.cardPadding,
-            focusedElevation = designTokens.spacing.cardSpacing,
-            hoveredElevation = designTokens.spacing.cardSpacing
+            focusedElevation = designTokens.spacing.verticalItemSpacing,
+            hoveredElevation = designTokens.spacing.verticalItemSpacing
         ),
         modifier = Modifier
             .scale(scale)
             .padding(
-                horizontal = designTokens.spacing.cardSpacing,
-                vertical = designTokens.spacing.cardSpacing
+                horizontal = designTokens.spacing.verticalItemSpacing,
+                vertical = designTokens.spacing.verticalItemSpacing
             )
             .graphicsLayer {
                 shadowElevation = designTokens.spacing.dialogPadding.toPx()
@@ -234,10 +234,10 @@ fun TopAppBarShared(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 offset = DpOffset(x = (-8).dp, y = 0.dp),
-                shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
+                shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
                 containerColor = appBackgroundColor,
                 tonalElevation = 6.dp,
-                shadowElevation = designTokens.spacing.cardSpacing,
+                shadowElevation = designTokens.spacing.verticalItemSpacing,
                 border = BorderStroke(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant
@@ -285,7 +285,7 @@ fun TopAppBarShared(
             .graphicsLayer {
                 val overlapFraction = scrollBehavior.state.overlappedFraction
                 shadowElevation =
-                    (scrolledElevation + (overlapFraction * designTokens.spacing.cardSpacing)).toPx()
+                    (scrolledElevation + (overlapFraction * designTokens.spacing.verticalItemSpacing)).toPx()
                 alpha = 0.98f + (overlapFraction * 0.02f)
                 rotationZ = overlapFraction * 0.3f
                 scaleX = 1f + (overlapFraction * 0.015f)
@@ -302,7 +302,7 @@ fun InfoDefaulter(
     value: String,
     designTokens: DesignTokens
 ) {
-    Box(modifier = Modifier.padding(end = designTokens.spacing.cardSpacing)) {
+    Box(modifier = Modifier.padding(end = designTokens.spacing.verticalItemSpacing)) {
         Row(
             modifier = Modifier
                 .background(
@@ -317,7 +317,7 @@ fun InfoDefaulter(
                 painter = painterResource(resource = Res.drawable.ic_debt),
                 contentDescription = "Warning",
                 colorFilter = ColorFilter.tint(color = loginButtonBackground),
-                modifier = Modifier.size(size = designTokens.components.headerIconSize)
+                modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
             )
             Text(
                 text = title,
@@ -438,7 +438,7 @@ fun DropItemShared(
             Image(
                 painter = action.icon,
                 contentDescription = action.text,
-                modifier = Modifier.size(size = designTokens.components.headerIconSize)
+                modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
             )
         }
     )
@@ -546,7 +546,7 @@ fun MainBottomNavigation(
     BottomAppBar(
         containerColor = bottomNavBackground,
         contentColor = Color.Black,
-        tonalElevation = designTokens.spacing.cardSpacing
+        tonalElevation = designTokens.spacing.verticalItemSpacing
     ) {
         navItems.forEach { item ->
             val isSelected = selectedTab == item.tab

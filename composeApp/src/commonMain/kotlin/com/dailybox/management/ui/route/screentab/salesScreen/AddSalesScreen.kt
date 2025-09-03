@@ -263,7 +263,8 @@ fun TypeSection(
                 Text(
                     text = title,
                     color = Color.Black,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    fontSize = designTokens.typography.headerTitleFontSize,
                 )
                 Text(
                     text = description,
@@ -329,16 +330,16 @@ fun AddListSection(designTokens: DesignTokens) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = designTokens.spacing.cardSpacing)
+            .padding(top = designTokens.spacing.verticalItemSpacing)
             .drawBehind {
                 drawRoundRect(
                     color = Color.White,
-                    cornerRadius = CornerRadius(designTokens.spacing.cardSpacing.toPx())
+                    cornerRadius = CornerRadius(designTokens.spacing.verticalItemSpacing.toPx())
                 )
                 drawRoundRect(
                     color = borderColor,
                     style = stroke,
-                    cornerRadius = CornerRadius(designTokens.spacing.cardSpacing.toPx())
+                    cornerRadius = CornerRadius(designTokens.spacing.verticalItemSpacing.toPx())
                 )
             }
             .padding(vertical = designTokens.spacing.cardPadding),
@@ -351,7 +352,7 @@ fun AddListSection(designTokens: DesignTokens) {
                 imageVector = Icons.Default.Add,
                 contentDescription = "Add",
                 tint = borderColor,
-                modifier = Modifier.height(designTokens.components.headerIconSize)
+                modifier = Modifier.height(designTokens.components.dashboardIconSize)
             )
             Spacer(modifier = Modifier.width(width = designTokens.spacing.horizontalSpacing))
             Text(
@@ -413,7 +414,7 @@ fun AmountSection(modifier: Modifier, designTokens: DesignTokens) {
                     .border(
                         width = 1.dp,
                         color = inputBorderColor,
-                        shape = RoundedCornerShape(size = designTokens.spacing.cardSpacing)
+                        shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -494,7 +495,7 @@ fun SelectedType(modifier: Modifier = Modifier, designTokens: DesignTokens) {
                         unfocusedTextColor = Color.Black,
                         focusedTextColor = Color.Black,
                     ),
-                    shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
+                    shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
                     singleLine = true,
                 )
                 DropdownMenu(
@@ -509,7 +510,7 @@ fun SelectedType(modifier: Modifier = Modifier, designTokens: DesignTokens) {
                         dismissOnBackPress = true,
                         dismissOnClickOutside = true
                     ),
-                    shape = RoundedCornerShape(designTokens.spacing.cardSpacing),
+                    shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
                     containerColor = modalBackground,
                     border = BorderStroke(1.dp, inputBorderColor)
                 ) {
@@ -564,12 +565,12 @@ fun ProductSelector(designTokens: DesignTokens) {
             .fillMaxWidth()
             .background(
                 color = Color.White,
-                shape = RoundedCornerShape(designTokens.spacing.cardSpacing)
+                shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
             )
             .border(
                 1.dp,
                 Color.LightGray,
-                shape = RoundedCornerShape(designTokens.spacing.cardSpacing)
+                shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
             )
             .padding(designTokens.spacing.cardPadding)
     ) {
@@ -642,8 +643,8 @@ fun PriceCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, RoundedCornerShape(designTokens.spacing.cardSpacing))
-            .border(1.dp, Color.LightGray, RoundedCornerShape(designTokens.spacing.cardSpacing))
+            .background(color = Color.White, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
+            .border(1.dp, Color.LightGray, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
             .padding(all = designTokens.spacing.cardContentSpacing)
     ) {
         Column(

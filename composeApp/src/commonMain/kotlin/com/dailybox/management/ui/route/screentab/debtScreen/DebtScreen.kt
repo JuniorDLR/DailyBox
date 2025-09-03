@@ -77,20 +77,29 @@ fun DebtBody(
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(space = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SharedCardDesign(
-            modifier = Modifier.fillMaxWidth(),
-            designTokens = designTokens) {
-            FilterDebt(debtUIState, debtViewModel)
+        item {
+            SharedCardDesign(
+                modifier = Modifier.fillMaxWidth(),
+                designTokens = designTokens
+            ) {
+                FilterDebt(debtUIState, debtViewModel)
+            }
         }
-        Spacer(modifier = Modifier.height(height = 28.dp))
-        ItemDebt(mainViewModel = mainViewModel,designTokens=designTokens)
+        item {
+            Spacer(modifier = Modifier.height(height = 20.dp))
+        }
+
+        items(count = 100) {
+            CardDebtDesign(mainViewModel = mainViewModel, designTokens = designTokens)
+        }
+
     }
 
     if (debtUIState.showDialog) {
@@ -113,7 +122,7 @@ fun DebtBody(
             isLoading = false,
             nameError = null,
             lastNameError = null,
-            designTokens=designTokens
+            designTokens = designTokens
         )
     }
 
@@ -222,23 +231,6 @@ fun AddDebtorDialog(
         }
     }
 
-}
-
-
-@Composable
-fun ItemDebt(mainViewModel: MainViewModel, designTokens: DesignTokens) {
-
-    //Usar SharedList en el futuro
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 15.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        items(count = 100) {
-            CardDebtDesign(mainViewModel = mainViewModel,designTokens=designTokens)
-        }
-    }
 }
 
 @Composable

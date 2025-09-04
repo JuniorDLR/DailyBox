@@ -17,10 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.theme.backgroundField
 import com.dailybox.management.ui.theme.borderField
 import com.dailybox.management.ui.theme.splashBackground
@@ -40,15 +41,21 @@ fun CustomOutlinedTextField(
         keyboardType,
         isLoading,
         warningError,
-        painter
+        painter,
+        designTokens
     ) = textFieldData
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 5.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(text = text, fontSize = 15.sp)
+        Text(
+            text = text,
+            fontSize = designTokens.typography.bodyFontSize,
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Normal
+        )
         OutlinedTextField(
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth(),
@@ -64,13 +71,16 @@ fun CustomOutlinedTextField(
             onValueChange = { newValue ->
                 onValueChange(newValue)
             },
-            shape = RoundedCornerShape(size = 12.dp),
+            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
             supportingText = {
                 if (warningError != null) {
                     Text(
                         text = warningError,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.fillMaxWidth(),
+                        fontSize = designTokens.typography.supportingContentFontSize,
+                        fontFamily = FontFamily.SansSerif,
+                        fontWeight = FontWeight.Normal,
                         textAlign = TextAlign.Start
                     )
                 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
@@ -59,7 +60,7 @@ fun AddStockScreen(
     onBackClick: () -> Unit,
     widthSizeClass: WindowWidthSizeClass
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier) {
         AddStockBody(
             widthSizeClass = widthSizeClass,
             inventoryViewModel = inventoryViewModel,
@@ -90,7 +91,8 @@ fun AddStockBody(
 @Composable
 fun CardStockDesign(designTokens: DesignTokens) {
 
-    val roundedCornerShape = RoundedCornerShape(size = 16.dp)
+    val roundedCornerShape =
+        RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -110,20 +112,22 @@ fun CardStockDesign(designTokens: DesignTokens) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 16.dp),
+                .padding(all = designTokens.spacing.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             SearchCustomShared(
-                title = "Producto"
+                title = "Producto",
+                designTokens = designTokens,
             )
             SectionStockAndMovements(designTokens)
             MovementType(designTokens)
-            SectionAmountCase()
-            TotalPrice()
+            SectionAmountCase(designTokens)
+            TotalPrice(designTokens)
             SectionButton(
                 isTwoButton = false,
-                designTokens = designTokens
+                designTokens = designTokens,
+                buttonText = "Guardar Stock"
             )
         }
     }
@@ -132,7 +136,7 @@ fun CardStockDesign(designTokens: DesignTokens) {
 
 
 @Composable
-fun TotalPrice() {
+fun TotalPrice(designTokens: DesignTokens) {
     CustomOutlinedTextField(
         textFieldData = TextFieldData(
             modifier = Modifier.fillMaxWidth(),
@@ -142,17 +146,17 @@ fun TotalPrice() {
             onValueChange = {},
             isLoading = false,
             warningError = null,
-
-            )
+            designTokens = designTokens
+        )
     )
 }
 
 @Composable
-fun SectionAmountCase() {
+fun SectionAmountCase(designTokens: DesignTokens) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp)
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
     ) {
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
@@ -163,8 +167,8 @@ fun SectionAmountCase() {
                 onValueChange = {},
                 isLoading = false,
                 warningError = null,
-
-                )
+                designTokens = designTokens
+            )
         )
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
@@ -175,8 +179,8 @@ fun SectionAmountCase() {
                 onValueChange = {},
                 isLoading = true,
                 warningError = null,
-
-                )
+                designTokens = designTokens
+            )
         )
 
     }
@@ -187,13 +191,17 @@ fun SectionStockAndMovements(designTokens: DesignTokens) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, shape = RoundedCornerShape(size = 16.dp))
+            .background(
+                color = Color.White,
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
+            )
 
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
-                .padding(all = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.contentSpacing),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.Start
         ) {
             SectionSM(
@@ -272,9 +280,9 @@ fun SectionSM(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = designTokens.spacing.verticalCardContentSpacing),
+                .padding(all = designTokens.spacing.contentSpacing),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalItemSpacing)
         ) {
             IconDesign(
                 backgroundIcon = backgroundIcon,
@@ -290,15 +298,15 @@ fun SectionSM(
             ) {
                 Text(
                     text = title,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.W300,
-                    fontSize = designTokens.typography.supportingContentFontSize
-                )
-                Text(
-                    text = description,
                     color = Color.Black,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = designTokens.typography.bodyFontSize
+                )
+                Text(
+                    text = description,
+                    color = Color.Gray,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = designTokens.typography.supportingContentFontSize
                 )
             }
 
@@ -307,15 +315,16 @@ fun SectionSM(
                     modifier = Modifier
                         .background(
                             color = backgroundIcon,
-                            shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
+                            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                         )
-                        .padding(all = designTokens.spacing.horizontalSpacing),
+                        .padding(all = designTokens.spacing.contentSpacing),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Text(
                         text = lastItem,
                         color = textColor,
                         fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.Monospace,
                         fontSize = designTokens.typography.supportingContentFontSize
                     )
                 }
@@ -332,19 +341,19 @@ fun IconDesign(
     designTokens: DesignTokens
 ) {
     Box(
-        modifier = Modifier
-            .size(size = designTokens.components.dashboardIconSize)
+        modifier = Modifier.size(size = designTokens.components.sizeBox)
             .background(
                 color = backgroundIcon,
                 shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
-            ),
+            )
+            .padding(all = designTokens.spacing.contentSpacing),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             painter = painter,
             contentDescription = "Stock",
             tint = iconTint,
-            modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
+            modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
         )
     }
 }

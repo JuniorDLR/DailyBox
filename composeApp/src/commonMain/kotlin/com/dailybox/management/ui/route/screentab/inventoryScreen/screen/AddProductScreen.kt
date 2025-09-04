@@ -25,10 +25,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductField
@@ -52,7 +52,7 @@ fun AddProductScreen(
     onBackClick: () -> Unit,
     widthSizeClass: WindowWidthSizeClass
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier) {
         AddProductBody(
             widthSizeClass = widthSizeClass,
             inventoryViewModel = inventoryViewModel,
@@ -99,7 +99,8 @@ fun CardProductDesign(
     designTokens: DesignTokens
 ) {
 
-    val roundedCornerShape = RoundedCornerShape(size = 16.dp)
+    val roundedCornerShape =
+        RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -119,12 +120,12 @@ fun CardProductDesign(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+                .padding(all = designTokens.spacing.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            HeaderCardProduct()
+            HeaderCardProduct(designTokens = designTokens)
             CardBody(
                 inventoryViewModel = inventoryViewModel,
                 productUIState = productUIState,
@@ -147,7 +148,7 @@ fun CardBody(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         CustomOutlinedTextField(
@@ -163,7 +164,8 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.productNameError
+                warningError = productUIState.productNameError,
+                designTokens = designTokens
             )
         )
 
@@ -182,7 +184,8 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.volumeError
+                warningError = productUIState.volumeError,
+                designTokens = designTokens
             )
         )
 
@@ -202,7 +205,8 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.amountOfCaseError
+                warningError = productUIState.amountOfCaseError,
+                designTokens = designTokens
             )
         )
 
@@ -211,19 +215,19 @@ fun CardBody(
                 .fillMaxWidth()
                 .background(
                     color = Color(color = 0XFFf7fffb),
-                    shape = RoundedCornerShape(size = 16.dp)
+                    shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
                 )
                 .border(
                     width = 1.dp,
                     color = Color(color = 0XFFe3fbee),
-                    shape = RoundedCornerShape(size = 16.dp)
+                    shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
                 )
-                .padding(all = 16.dp),
+                .padding(all = designTokens.spacing.screenPadding),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -235,20 +239,29 @@ fun CardBody(
                         painter = painterResource(resource = Res.drawable.ic_dollar),
                         contentDescription = "Precio",
                         tint = Color.White,
-                        modifier = Modifier.size(size = 35.dp).background(
-                            color = splashBackground,
-                            shape = RoundedCornerShape(size = 10.dp)
-                        )
+                        modifier = Modifier
+                            .size(size = designTokens.components.sizeBox)
+                            .background(
+                                color = splashBackground,
+                                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+                            )
                     )
                     Spacer(modifier = Modifier.width(width = 10.dp))
                     Column {
                         Text(
                             text = "Información de Precios",
-                            fontSize = 16.sp,
+                            fontSize = designTokens.typography.bodyFontSize,
                             color = Color.Black,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.SansSerif
                         )
-                        Text(text = "Establece los precios de venta", color = Color.Gray)
+                        Text(
+                            text = "Establece los precios de venta",
+                            color = Color.Gray,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = designTokens.typography.supportingContentFontSize,
+                            fontFamily = FontFamily.SansSerif,
+                        )
                     }
                 }
 
@@ -266,7 +279,8 @@ fun CardBody(
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.unitPriceError
+                        warningError = productUIState.unitPriceError,
+                        designTokens = designTokens
                     )
                 )
 
@@ -284,7 +298,8 @@ fun CardBody(
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.casePriceError
+                        warningError = productUIState.casePriceError,
+                        designTokens = designTokens
                     )
                 )
 
@@ -295,7 +310,7 @@ fun CardBody(
 
         ButtonSharedLS(
             modifier = Modifier.fillMaxWidth(),
-            buttonText = "Agregar Producto",
+            buttonText = "Guardar Producto",
             onClicked = {
                 inventoryViewModel.savedProduct {}
             },
@@ -305,71 +320,28 @@ fun CardBody(
     }
 }
 
-/*@ComposableÇ
-fun LongerSection() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 10.dp)
-    ) {
-        CustomOutlinedTextField(
-            textFieldData = TextFieldData(
-                modifier = Modifier.weight(weight = 1f),
-                value = productUIState.unitPrice,
-                text = "Precio por unidad ($)",
-                isLoading = isLoading,
-                placeholder = "0.00",
-                keyboardType = KeyboardType.Number,
-                onValueChange = { newValue ->
-                    inventoryViewModel.onFieldValueChange(
-                        field = ProductField.UNIT_PRICE,
-                        value = newValue
-                    )
-                },
-                warningError = productUIState.unitPriceError
-            )
-        )
-        CustomOutlinedTextField(
-            textFieldData = TextFieldData(
-                modifier = Modifier.weight(weight = 1f),
-                value = productUIState.casePrice,
-                text = "Precio por cajilla ($)",
-                isLoading = isLoading,
-                placeholder = "0.00",
-                keyboardType = KeyboardType.Number,
-                onValueChange = { newValue ->
-                    inventoryViewModel.onFieldValueChange(
-                        field = ProductField.CASE_PRICE,
-                        value = newValue
-                    )
-                },
-                warningError = productUIState.casePriceError
-            )
-        )
-    }
-
-}*/
-
 @Composable
-fun HeaderCardProduct() {
+fun HeaderCardProduct(designTokens: DesignTokens) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Información del Producto",
-            fontSize = 20.sp,
+            fontSize = designTokens.typography.headerTitleFontSize,
             color = Color.Black,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.SansSerif
         )
         Text(
             text = "Completa todo los campos requeridos",
             color = Color.Gray,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.W300
+            fontSize = designTokens.typography.supportingContentFontSize,
+            fontWeight = FontWeight.Normal,
+            fontFamily = FontFamily.SansSerif
         )
-        HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        HorizontalDivider(Modifier, DividerDefaults.Thickness, color = DividerDefaults.color)
 
     }
 }

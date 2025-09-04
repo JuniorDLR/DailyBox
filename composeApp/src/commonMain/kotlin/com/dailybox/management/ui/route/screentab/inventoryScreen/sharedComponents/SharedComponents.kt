@@ -304,7 +304,10 @@ fun HandledCustomScreen(
                 title = {
                     Text(
                         text = title,
-                        fontSize = designTokens.components.topAppBarTitleSize
+                        fontSize = designTokens.components.topAppBarTitleSize,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif,
+                        color = Color.Black,
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -330,7 +333,7 @@ fun HandledCustomScreen(
                 .fillMaxSize()
                 .padding(paddingValues),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-            contentPadding = PaddingValues(all = designTokens.spacing.contentSpacing)
+            contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)
         ) {
             contentBody?.let {
                 item {
@@ -346,6 +349,7 @@ fun HandledCustomScreen(
 
 @Composable
 fun SectionButton(
+    buttonText: String = "Guardar",
     onCancel: () -> Unit = {},
     onConfirm: () -> Unit = {},
     isLoading: Boolean = false,
@@ -356,7 +360,7 @@ fun SectionButton(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.verticalCardContentSpacing)
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing)
     ) {
         if (isTwoButton) {
             ButtonSharedLS(
@@ -370,7 +374,7 @@ fun SectionButton(
         }
         ButtonSharedLS(
             modifier = Modifier.weight(weight = 1f),
-            buttonText = "Guardar",
+            buttonText = buttonText,
             onClicked = onConfirm,
             isLoading = isLoading,
             designTokens = designTokens

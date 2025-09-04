@@ -27,18 +27,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dailybox.management.ui.theme.DesignTokens
 
 @Composable
 fun SharedSearchBar(
     placeholder: String,
     query: String,
     onQueryChange: (String) -> Unit,
-    isSearchStock: Boolean = false
+    isSearchStock: Boolean = false,
+    designTokens: DesignTokens
 ) {
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -50,12 +54,20 @@ fun SharedSearchBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(height = 56.dp)
-            .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp)),
+            .background(
+                color = Color.White,
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
+            ),
         placeholder = {
             Text(
                 text = placeholder,
                 color = if (isSearchStock) Color.Black else Color.Gray,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         leadingIcon = if (!isSearchStock) {
@@ -63,12 +75,11 @@ fun SharedSearchBar(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Buscar",
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
                 )
             }
         } else null,
         trailingIcon = {
-
             AnimatedVisibility(
                 visible = !isSearchStock && query.isNotBlank()
             ) {
@@ -79,7 +90,7 @@ fun SharedSearchBar(
                         imageVector = Icons.Default.Clear,
                         contentDescription = "Limpiar búsqueda",
                         tint = Color.Gray,
-                        modifier = Modifier.size(size = 20.dp)
+                        modifier = Modifier.size(size = designTokens.components.iconItemSize)
                     )
                 }
             }
@@ -90,7 +101,8 @@ fun SharedSearchBar(
                     imageVector = if (isFocused) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                     contentDescription = if (isFocused) "Contraer" else "Expandir",
                     tint = Color.Gray,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(size = designTokens.components.iconItemSize)
+
                 )
             }
 
@@ -106,7 +118,7 @@ fun SharedSearchBar(
             focusedPlaceholderColor = Color.Gray,
             unfocusedPlaceholderColor = Color.Gray
         ),
-        shape = RoundedCornerShape(size = 12.dp),
+        shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded),
         singleLine = true,
         interactionSource = interactionSource,
         keyboardOptions = KeyboardOptions(
@@ -119,7 +131,8 @@ fun SharedSearchBar(
 @Composable
 fun SearchCustomShared(
     title: String? = null,
-    placeholder: String = "Buscar producto..."
+    placeholder: String = "Buscar producto...",
+    designTokens: DesignTokens
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -127,12 +140,18 @@ fun SearchCustomShared(
         horizontalAlignment = Alignment.Start
     ) {
         if (title != null) {
-            Text(text = title)
+            Text(
+                text = title,
+                fontSize = designTokens.typography.headerTitleFontSize,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif
+            )
         }
         SharedSearchBar(
             query = "",
             placeholder = placeholder,
             isSearchStock = true,
+            designTokens = designTokens,
             onQueryChange = {
 
             }

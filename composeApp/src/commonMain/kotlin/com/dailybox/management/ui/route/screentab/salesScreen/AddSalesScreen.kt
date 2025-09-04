@@ -167,7 +167,8 @@ fun StatePaid(designTokens: DesignTokens) {
 fun ClientSection(designTokens: DesignTokens) {
     SearchCustomShared(
         title = "Cliente",
-        placeholder = "Seleccionar producto..."
+        placeholder = "Seleccionar producto...",
+        designTokens = designTokens
     )
 }
 
@@ -596,7 +597,10 @@ fun ProductSelector(designTokens: DesignTokens) {
                     color = Color.Gray
                 )
             }
-            SearchCustomShared(placeholder = "Seleccionar producto...")
+            SearchCustomShared(
+                placeholder = "Seleccionar producto...",
+                designTokens = designTokens
+            )
             PriceCard(
                 unitPrice = "$100.00",
                 packPrice = "$250.00",
@@ -643,8 +647,15 @@ fun PriceCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
-            .border(1.dp, Color.LightGray, RoundedCornerShape(designTokens.spacing.verticalItemSpacing))
+            .background(
+                color = Color.White,
+                RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
+            )
+            .border(
+                1.dp,
+                Color.LightGray,
+                RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
+            )
             .padding(all = designTokens.spacing.verticalCardContentSpacing)
     ) {
         Column(

@@ -182,7 +182,9 @@ fun RecordMovement(
             SharedSearchBar(
                 placeholder = "Buscar por producto,descripcion o ID...",
                 query = "",
-                onQueryChange = {})
+                onQueryChange = {},
+                designTokens = designTokens
+            )
             FilterOption(movementUIState, inventoryViewModel)
 
 
@@ -217,18 +219,21 @@ fun DialogMovement(onDismissRequest: () -> Unit, designTokens: DesignTokens) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 HeaderMovement(onClick = onDismissRequest)
-                SectionDate()
+                SectionDate(designTokens)
                 SearchCustomShared(
                     title = "Producto",
-                    placeholder = "Todos..."
+                    placeholder = "Todos...",
+                    designTokens = designTokens
                 )
                 SearchCustomShared(
                     title = "Tipo de Movimiento",
-                    placeholder = "Todos..."
+                    placeholder = "Todos...",
+                    designTokens = designTokens
                 )
                 SectionButton(
                     onCancel = onDismissRequest,
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    buttonText = "Aplicar"
                 )
 
             }
@@ -236,7 +241,7 @@ fun DialogMovement(onDismissRequest: () -> Unit, designTokens: DesignTokens) {
 }
 
 @Composable
-fun SectionDate() {
+fun SectionDate(designTokens: DesignTokens) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -251,7 +256,8 @@ fun SectionDate() {
                 onValueChange = {},
                 isLoading = false,
                 warningError = null,
-                trailingIcon = painterResource(resource = Res.drawable.calendar)
+                trailingIcon = painterResource(resource = Res.drawable.calendar),
+                designTokens = designTokens
             )
         )
         CustomOutlinedTextField(
@@ -263,7 +269,8 @@ fun SectionDate() {
                 onValueChange = {},
                 isLoading = false,
                 warningError = null,
-                trailingIcon = painterResource(resource = Res.drawable.calendar)
+                trailingIcon = painterResource(resource = Res.drawable.calendar),
+                designTokens = designTokens
             )
         )
     }

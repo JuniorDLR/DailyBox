@@ -141,7 +141,8 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
                     value = "",
                     text = "Contraseña Actual",
                     placeholder = "Ingrese su contraseña actual",
-                    onValueChange = { }
+                    onValueChange = { },
+                    designTokens = designTokens
                 )
 
             )
@@ -154,6 +155,7 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
                     text = "Nueva Contraseña",
                     placeholder = "Ingrese la nueva Contraseña",
                     onValueChange = { },
+                    designTokens = designTokens
                 )
             )
 
@@ -164,7 +166,8 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
                     value = "",
                     text = "Confirmar Nueva Contraseña",
                     placeholder = "Confirme la nueva Contraseña",
-                    onValueChange = { }
+                    onValueChange = { },
+                    designTokens = designTokens
                 )
 
             )

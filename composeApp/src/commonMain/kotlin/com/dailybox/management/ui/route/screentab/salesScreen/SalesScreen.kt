@@ -214,7 +214,8 @@ fun FilterDate(designTokens: DesignTokens) {
                     onValueChange = {},
                     isLoading = false,
                     warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar)
+                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+                    designTokens = designTokens
                 )
             )
             CustomOutlinedTextField(
@@ -226,7 +227,8 @@ fun FilterDate(designTokens: DesignTokens) {
                     onValueChange = {},
                     isLoading = false,
                     warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar)
+                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+                    designTokens = designTokens
                 )
             )
         }

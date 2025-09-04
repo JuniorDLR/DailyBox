@@ -89,7 +89,11 @@ fun DebtBody(
                 modifier = Modifier.fillMaxWidth(),
                 designTokens = designTokens
             ) {
-                FilterDebt(debtUIState, debtViewModel)
+                FilterDebt(
+                    debtUIState = debtUIState,
+                    debtViewModel = debtViewModel,
+                    designTokens = designTokens
+                )
             }
         }
         item {
@@ -129,7 +133,11 @@ fun DebtBody(
 }
 
 @Composable
-fun FilterDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
+fun FilterDebt(
+    debtUIState: DebtUIState,
+    debtViewModel: DebtViewModel,
+    designTokens: DesignTokens
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -140,7 +148,9 @@ fun FilterDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
             query = "",
-            onQueryChange = {})
+            onQueryChange = {},
+            designTokens = designTokens
+        )
         FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
     }
 
@@ -206,7 +216,8 @@ fun AddDebtorDialog(
                     placeholder = "Ingrese el nombre",
                     onValueChange = onNameChange,
                     isLoading = isLoading,
-                    warningError = nameError
+                    warningError = nameError,
+                    designTokens = designTokens
                 )
             )
 
@@ -218,7 +229,8 @@ fun AddDebtorDialog(
                     placeholder = "Ingrese el apellido",
                     onValueChange = onLastNameChange,
                     isLoading = isLoading,
-                    warningError = lastNameError
+                    warningError = lastNameError,
+                    designTokens = designTokens
                 )
             )
 
@@ -226,7 +238,7 @@ fun AddDebtorDialog(
                 onCancel = onCancel,
                 onConfirm = onConfirm,
                 isLoading = isLoading,
-                designTokens = designTokens
+                designTokens = designTokens,
             )
         }
     }

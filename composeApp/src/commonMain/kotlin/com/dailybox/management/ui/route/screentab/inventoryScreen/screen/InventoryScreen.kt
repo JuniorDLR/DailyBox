@@ -150,14 +150,15 @@ fun ProductsBody(
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
         SharedSearchBar(
-            query = query,
             placeholder = "Buscar por nombre...",
-            onQueryChange = { query = it }
+            query = query,
+            onQueryChange = { query = it },
+            designTokens = designTokens
         )
 
         SharedTabRow(
             selectedTabIndex = selectedTab.ordinal,
-            designTokens=designTokens
+            designTokens = designTokens
         ) {
             TabShared(
                 selected = selectedTab == TabField.PRODUCT,

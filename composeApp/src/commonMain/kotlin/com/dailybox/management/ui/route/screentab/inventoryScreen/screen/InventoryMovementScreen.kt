@@ -1,6 +1,5 @@
 package com.dailybox.management.ui.route.screentab.inventoryScreen.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,8 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -35,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +42,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.Movement
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
+import com.dailybox.management.ui.route.shared.ChipDesign
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.SearchCustomShared
 import com.dailybox.management.ui.route.shared.SharedCardDesign
@@ -185,7 +182,11 @@ fun RecordMovement(
                 onQueryChange = {},
                 designTokens = designTokens
             )
-            FilterOption(movementUIState, inventoryViewModel)
+            FilterOption(
+                movementUIState = movementUIState,
+                inventoryViewModel = inventoryViewModel,
+                designTokens = designTokens
+            )
 
 
         }
@@ -299,71 +300,50 @@ fun HeaderMovement(onClick: () -> Unit) {
 }
 
 @Composable
-fun FilterOption(movementUIState: MovementUIState, inventoryViewModel: InventoryViewModel) {
+fun FilterOption(
+    movementUIState: MovementUIState,
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         ChipDesign(
-            selected = movementUIState.selectedChipMovement == ChipMovement.ALL, onClick = {
+            selected = movementUIState.selectedChipMovement == ChipMovement.ALL,
+            label = "Todos",
+            designTokens = designTokens,
+            onClick = {
                 inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ALL)
-            }, label = "Todos"
+            },
         )
         ChipDesign(
-            selected = movementUIState.selectedChipMovement == ChipMovement.SALES, onClick = {
+            selected = movementUIState.selectedChipMovement == ChipMovement.SALES,
+            label = "Ventas",
+            designTokens = designTokens,
+            onClick = {
                 inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.SALES)
-            }, label = "Ventas"
+            },
         )
         ChipDesign(
-            selected = movementUIState.selectedChipMovement == ChipMovement.PURCHASE, onClick = {
+            selected = movementUIState.selectedChipMovement == ChipMovement.PURCHASE,
+            label = "Compras",
+            designTokens = designTokens,
+            onClick = {
                 inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.PURCHASE)
-            }, label = "Compras"
+            },
         )
         ChipDesign(
-            selected = movementUIState.selectedChipMovement == ChipMovement.ADJUST, onClick = {
+            selected = movementUIState.selectedChipMovement == ChipMovement.ADJUST,
+            label = "Ajustes",
+            designTokens = designTokens,
+            onClick = {
                 inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ADJUST)
-            }, label = "Ajustes"
+            },
         )
     }
 
-}
-
-@Composable
-fun ChipDesign(
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit,
-    leadingIcon: Painter? = null
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(text = label) },
-        shape = RoundedCornerShape(size = 12.dp),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = Color.White,
-            selectedContainerColor = loginButtonBackground,
-            labelColor = Color.Black,
-            selectedLabelColor = Color.White
-        ),
-        border = BorderStroke(
-            width = 1.dp, color = Color.Transparent
-        ),
-        elevation = FilterChipDefaults.filterChipElevation(
-            elevation = 2.dp, pressedElevation = 2.dp
-        ),
-        leadingIcon = if (leadingIcon != null) {
-            {
-                Image(
-                    painter = leadingIcon,
-                    contentDescription = "Filter",
-                    colorFilter = ColorFilter.tint(color = if (selected) Color.White else Color.Black),
-                    modifier = Modifier.size(size = 20.dp)
-                )
-            }
-        } else null
-    )
 }
 
 @Composable

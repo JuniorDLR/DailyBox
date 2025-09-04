@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -24,21 +21,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
-import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
 import com.dailybox.management.ui.route.shared.InfoCard
 import com.dailybox.management.ui.route.shared.InfoCardData
-import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedSearchBar
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
+import com.dailybox.management.ui.route.shared.ChipDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
@@ -77,34 +73,33 @@ fun DebtBody(
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
-    LazyColumn(
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(all = designTokens.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
-        item {
-            SharedCardDesign(
-                modifier = Modifier.fillMaxWidth(),
-                designTokens = designTokens
-            ) {
-                FilterDebt(
-                    debtUIState = debtUIState,
-                    debtViewModel = debtViewModel,
-                    designTokens = designTokens
-                )
-            }
-        }
-        item {
-            Spacer(modifier = Modifier.height(height = 20.dp))
-        }
 
-        items(count = 100) {
-            CardDebtDesign(mainViewModel = mainViewModel, designTokens = designTokens)
+        FilterDebt(
+            debtUIState = debtUIState,
+            debtViewModel = debtViewModel,
+            designTokens = designTokens
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            items(count = 100) {
+                CardDebtDesign(mainViewModel = mainViewModel, designTokens = designTokens)
+            }
+
         }
 
     }
+
 
     if (debtUIState.showDialog) {
         AddDebtorDialog(
@@ -140,9 +135,8 @@ fun FilterDebt(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.Start
     ) {
         SharedSearchBar(
@@ -151,7 +145,11 @@ fun FilterDebt(
             onQueryChange = {},
             designTokens = designTokens
         )
-        FilterChipDebt(debtUIState = debtUIState, debtViewModel = debtViewModel)
+        FilterChipDebt(
+            debtUIState = debtUIState,
+            debtViewModel = debtViewModel,
+            designTokens = designTokens
+        )
     }
 
 
@@ -181,11 +179,14 @@ fun AddDebtorDialog(
 
         Column(
             modifier = Modifier
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = designTokens.spacing.dialogPadding)
                 .fillMaxWidth()
-                .background(color = Color.White, shape = RoundedCornerShape(size = 12.dp))
-                .padding(all = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .background(
+                    color = Color.White,
+                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+                )
+                .padding(all = designTokens.spacing.dialogPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -194,10 +195,11 @@ fun AddDebtorDialog(
             ) {
                 Text(
                     text = "Agregar Moroso",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF333333),
-                    modifier = Modifier.weight(1f)
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = designTokens.typography.headerTitleFontSize,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    modifier = Modifier.weight(weight = 1f)
                 )
                 IconButton(onClick = onDismissRequest) {
                     Icon(
@@ -265,7 +267,11 @@ fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens) {
 }
 
 @Composable
-fun FilterChipDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
+fun FilterChipDebt(
+    debtUIState: DebtUIState,
+    debtViewModel: DebtViewModel,
+    designTokens: DesignTokens
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -275,25 +281,28 @@ fun FilterChipDebt(debtUIState: DebtUIState, debtViewModel: DebtViewModel) {
             label = "Todos",
             selected = debtUIState.selectedChipDebt == SelectedChipDebt.ALL,
             leadingIcon = painterResource(resource = Res.drawable.ic_all),
+            designTokens = designTokens,
             onClick = {
                 debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ALL)
             }
         )
         ChipDesign(
-            label = "Deudas activas",
             selected = debtUIState.selectedChipDebt == SelectedChipDebt.ACTIVE,
-            leadingIcon = painterResource(resource = Res.drawable.ic_debt),
+            designTokens = designTokens,
+            label = "Deudas activas",
             onClick = {
                 debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ACTIVE)
-            }
+            },
+            leadingIcon = painterResource(resource = Res.drawable.ic_debt),
         )
         ChipDesign(
-            label = "Pagadas",
             selected = debtUIState.selectedChipDebt == SelectedChipDebt.PAID,
-            leadingIcon = painterResource(resource = Res.drawable.ic_check),
+            label = "Pagadas",
+            designTokens = designTokens,
             onClick = {
                 debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.PAID)
-            }
+            },
+            leadingIcon = painterResource(resource = Res.drawable.ic_check),
         )
 
     }

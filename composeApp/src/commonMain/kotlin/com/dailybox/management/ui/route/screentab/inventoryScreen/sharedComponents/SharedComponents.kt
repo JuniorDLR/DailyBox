@@ -360,7 +360,7 @@ fun SectionButton(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing)
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
     ) {
         if (isTwoButton) {
             ButtonSharedLS(

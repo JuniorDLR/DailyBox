@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.dailybox.management.ui.route.model.AppScreen
-import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ChipDesign
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SelectedChipSales
 import com.dailybox.management.ui.route.screentab.salesScreen.viewmodel.SalesViewModel
@@ -36,6 +35,7 @@ import com.dailybox.management.ui.route.shared.InfoCardData
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
+import com.dailybox.management.ui.route.shared.ChipDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -247,7 +247,8 @@ fun ItemSalesTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
                 selected = it.isSelected,
                 label = it.textTab,
                 onClick = it.onClick,
-                leadingIcon = it.iconTab
+                leadingIcon = it.iconTab,
+                designTokens = designTokens
             )
         }
     }

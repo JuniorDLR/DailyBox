@@ -68,7 +68,7 @@ fun MainScreen(
         MainTab.INVENTORY -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
         MainTab.SALES -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         MainTab.REPORTS -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
-        MainTab.DEBT -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        MainTab.DEBT -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
         MainTab.PROFILE -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     }
 
@@ -85,7 +85,6 @@ fun MainScreen(
                 scrollBehavior = scrollBehavior,
                 navigationTo = { route ->
                     mainViewModel.navigateTo(route = route)
-
                 },
                 widthSizeClass = widthSizeClass
             )

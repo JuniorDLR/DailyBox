@@ -212,7 +212,7 @@ fun TopAppBarShared(
                 REPORTS -> {
                     IconButton(onClick = {}) {
                         Image(
-                            painter = painterResource(Res.drawable.ic_download),
+                            painter = painterResource(resource = Res.drawable.ic_download),
                             contentDescription = "Descargar",
                             colorFilter = ColorFilter.tint(color = fabBackground)
                         )
@@ -237,7 +237,7 @@ fun TopAppBarShared(
                 shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
                 containerColor = appBackgroundColor,
                 tonalElevation = 6.dp,
-                shadowElevation = designTokens.spacing.verticalItemSpacing,
+                shadowElevation = 4.dp,
                 border = BorderStroke(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant
@@ -322,13 +322,16 @@ fun InfoDefaulter(
             Text(
                 text = title,
                 fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Bold,
                 color = loginButtonBackground
             )
             Text(
                 text = value,
                 fontSize = designTokens.typography.bodyFontSize,
                 color = loginButtonBackground,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Normal,
+                fontFamily = FontFamily.SansSerif
             )
         }
     }
@@ -360,12 +363,14 @@ fun InventoryOptionDesign(
     designTokens: DesignTokens
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
         horizontalAlignment = Alignment.Start
     ) {
         Text(
             text = "Ordenar por:",
             fontSize = designTokens.typography.bodyFontSize,
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.SemiBold,
             color = Color.Gray,
             modifier = Modifier.padding(start = designTokens.spacing.verticalCardContentSpacing)
         )
@@ -432,7 +437,14 @@ fun DropItemShared(
     designTokens: DesignTokens
 ) {
     DropdownMenuItem(
-        text = { Text(text = action.text, fontSize = designTokens.typography.bodyFontSize) },
+        text = {
+            Text(
+                text = action.text,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+            )
+        },
         onClick = { onItemClick(action) },
         leadingIcon = {
             Image(
@@ -450,7 +462,7 @@ fun DashboardOptionDesign(
     designTokens: DesignTokens
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing)
     ) {
         DropItemShared(
             action = DashBoardOption.TopSellingProducts,
@@ -486,7 +498,7 @@ fun IconTabNavigation(
         painter = painter,
         contentDescription = contentDescription,
         modifier = Modifier.size(size),
-        colorFilter = if (tint != Color.Unspecified) ColorFilter.tint(tint) else null
+        colorFilter = if (tint != Color.Unspecified) ColorFilter.tint(color = tint) else null
     )
 }
 
@@ -656,7 +668,7 @@ fun InfoCard(
         ) {
             Column(
                 modifier = Modifier.weight(weight = 1f),
-                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing)
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
@@ -664,7 +676,7 @@ fun InfoCard(
                 ) {
                     Text(
                         text = data.title,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = designTokens.typography.bodyFontSize,
                         fontFamily = FontFamily.SansSerif,
                         color = Color(0xFF333333)
@@ -675,35 +687,32 @@ fun InfoCard(
                                 color = data.backgroundBox,
                                 shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                             )
-                            .padding(
-                                horizontal = designTokens.spacing.horizontalSpacing,
-                                vertical = 4.dp
-                            )
+                            .padding(horizontal = designTokens.spacing.contentSpacing)
                     ) {
                         Text(
                             text = data.badgeText,
                             color = Color.White,
-                            fontSize = designTokens.typography.bottomBarLabelSize,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = designTokens.typography.bodyFontSize,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.SansSerif
                         )
                     }
                 }
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+                    horizontalArrangement = Arrangement.spacedBy(space = 5.dp)
                 ) {
                     Text(
                         text = data.label,
                         color = Color.Black,
                         fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         fontFamily = FontFamily.SansSerif
                     )
                     Text(
                         text = data.value,
                         color = Color.Gray,
                         fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                         fontFamily = FontFamily.SansSerif
                     )
                 }
@@ -713,7 +722,7 @@ fun InfoCard(
                         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
                     ) {
                         Text(
-                            text = "Cliente: ",
+                            text = "Cliente:",
                             color = Color.Black,
                             fontSize = designTokens.typography.supportingContentFontSize,
                             fontWeight = FontWeight.SemiBold,

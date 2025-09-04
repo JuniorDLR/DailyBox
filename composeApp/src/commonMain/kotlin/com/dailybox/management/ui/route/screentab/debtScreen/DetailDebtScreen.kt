@@ -68,8 +68,7 @@ fun DetailDebtBody(
             item {
                 SharedCardDesign(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(all = 16.dp),
+                        .fillMaxWidth(),
                     designTokens = designTokens,
                 ) {
                     TableHeader()
@@ -103,8 +102,7 @@ fun DetailDebtBody(
 fun DetailDebtHeader(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = 16.dp),
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         HeaderCardDetail(designTokens)
@@ -146,7 +144,6 @@ fun DebtHistorySection() {
         textAlign = TextAlign.Start,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .padding(top = 16.dp)
     )
 }

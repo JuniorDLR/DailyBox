@@ -78,17 +78,20 @@ fun AddSalesScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
         AddSalesBody(
-            designTokens = designTokens,
-            onBackClick = onBackClick
+            onBackClick = onBackClick,
+            widthSizeClass = widthSizeClass
         )
     }
 }
 
 @Composable
-fun AddSalesBody(designTokens: DesignTokens, onBackClick: () -> Unit) {
+fun AddSalesBody(
+    widthSizeClass: WindowWidthSizeClass,
+    onBackClick: () -> Unit
+) {
     var isCredit by remember { mutableStateOf(value = false) }
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
     HandledCustomScreen(
         title = "Agregar Venta",
@@ -116,9 +119,8 @@ fun AddSalesBody(designTokens: DesignTokens, onBackClick: () -> Unit) {
 @Composable
 fun ActionButtonSales(designTokens: DesignTokens) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = designTokens.spacing.screenPadding)
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
         SectionButton(
             onCancel = {},
@@ -134,12 +136,8 @@ fun ActionButtonSales(designTokens: DesignTokens) {
 fun CreditSection(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = designTokens.spacing.screenPadding,
-                vertical = designTokens.spacing.verticalCardContentSpacing
-            ),
-        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         ClientSection(designTokens)
@@ -167,7 +165,7 @@ fun StatePaid(designTokens: DesignTokens) {
 fun ClientSection(designTokens: DesignTokens) {
     SearchCustomShared(
         title = "Cliente",
-        placeholder = "Seleccionar producto...",
+        placeholder = "Seleccionar cliente...",
         designTokens = designTokens
     )
 }
@@ -176,12 +174,8 @@ fun ClientSection(designTokens: DesignTokens) {
 fun SecondSectionSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = designTokens.spacing.screenPadding,
-                vertical = designTokens.spacing.verticalCardContentSpacing
-            ),
-        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         DateSales(designTokens)
@@ -309,8 +303,7 @@ fun DateSales(designTokens: DesignTokens) {
 fun FirstSectionSales(designTokens: DesignTokens) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = designTokens.spacing.screenPadding),
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

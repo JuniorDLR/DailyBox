@@ -46,6 +46,8 @@ object AppDesign {
             dashboardCardHeight = 180.dp,
             generalRoundedCornerShape = 16.dp,
             shapeRoundedBox = 8.dp,
+            shapeRoundedBoxExpanded = 12.dp,
+            expandedIconSize = 24.dp,
             dialogMaxHeight = 250.dp,
             dashboardIconSize = 24.dp,
             warningIconSize = 48.dp,
@@ -55,7 +57,9 @@ object AppDesign {
             topAppBarTitleSize = 25.sp,
             bottomBarIconSize = 24.dp,
             fabIconSize = 14.dp,
-            iconCardSize = 30.dp
+            iconCardSize = 30.dp,
+            sizeBox = 45.dp,
+            iconItemSize = 20.dp
         )
     )
 
@@ -87,6 +91,7 @@ object AppDesign {
             dashboardCardHeight = 220.dp,
             generalRoundedCornerShape = 20.dp,
             shapeRoundedBox = 11.dp,
+            expandedIconSize = 27.dp,
             dialogMaxHeight = 350.dp,
             dashboardIconSize = 32.dp,
             warningIconSize = 60.dp,
@@ -96,7 +101,10 @@ object AppDesign {
             topAppBarTitleSize = 25.sp,
             bottomBarIconSize = 28.dp,
             fabIconSize = 25.dp,
-            iconCardSize = 30.dp
+            iconCardSize = 30.dp,
+            shapeRoundedBoxExpanded = 15.dp,
+            sizeBox = 48.dp,
+            iconItemSize = 24.dp
         )
     )
 
@@ -137,7 +145,11 @@ object AppDesign {
             topAppBarTitleSize = 24.sp,
             bottomBarIconSize = 32.dp,
             fabIconSize = 30.dp,
-            iconCardSize = 33.dp
+            iconCardSize = 33.dp,
+            expandedIconSize = 30.dp,
+            shapeRoundedBoxExpanded = 18.dp,
+            sizeBox = 51.dp,
+            iconItemSize = 28.dp
         )
     )
 }
@@ -171,6 +183,9 @@ data class ComponentTokens(
     val dashboardCardHeight: Dp,
     val generalRoundedCornerShape: Dp,
     val shapeRoundedBox: Dp,
+    val shapeRoundedBoxExpanded: Dp,
+    val sizeBox: Dp,
+    val expandedIconSize: Dp,
     val dialogMaxHeight: Dp,
     val dashboardIconSize: Dp,
     val warningIconSize: Dp,
@@ -181,6 +196,7 @@ data class ComponentTokens(
     val bottomBarIconSize: Dp,
     val fabIconSize: Dp,
     val iconCardSize: Dp,
+    val iconItemSize: Dp,
 )
 
 data class DesignTokens(

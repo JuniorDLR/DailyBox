@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -126,9 +127,9 @@ fun ButtonSharedLS(
     isCancel: Boolean = false,
     designTokens: DesignTokens
 ) {
-    val background  = if (isCancel) Color.White else loginButtonBackground
+    val background = if (isCancel) Color.White else loginButtonBackground
     val border = if (isCancel) loginButtonBackground else Color.Transparent
-    val textColor = if(isCancel) loginButtonBackground else Color.White
+    val textColor = if (isCancel) loginButtonBackground else Color.White
     OutlinedButton(
         modifier = modifier,
         onClick = onClicked,
@@ -149,9 +150,11 @@ fun ButtonSharedLS(
             Text(
                 text = buttonText,
                 color = textColor,
-                fontSize = designTokens.typography.textButtonFabFontSize
+                fontSize = designTokens.typography.textButtonFabFontSize,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif,
 
-            )
+                )
         }
     }
 

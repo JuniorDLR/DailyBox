@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.theme.splashBackground
@@ -44,12 +43,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.font.FontFamily
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.StockUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
@@ -149,8 +146,8 @@ fun ProductsBody(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp)
+            .padding(all = designTokens.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
         SharedSearchBar(
             query = query,
@@ -159,17 +156,20 @@ fun ProductsBody(
         )
 
         SharedTabRow(
-            selectedTabIndex = selectedTab.ordinal
+            selectedTabIndex = selectedTab.ordinal,
+            designTokens=designTokens
         ) {
             TabShared(
                 selected = selectedTab == TabField.PRODUCT,
                 onClick = { inventoryViewModel.selectContentTab(tabField = TabField.PRODUCT) },
-                text = "Productos"
+                text = "Productos",
+                designTokens = designTokens
             )
             TabShared(
                 selected = selectedTab == TabField.STOCK,
                 onClick = { inventoryViewModel.selectContentTab(tabField = TabField.STOCK) },
-                text = "Stocks"
+                text = "Stocks",
+                designTokens = designTokens
             )
         }
 
@@ -180,7 +180,7 @@ fun ProductsBody(
                     key = { it.productName },
                     itemContent = { product ->
                         ProductCard(
-                            designTokens=designTokens,
+                            designTokens = designTokens,
                             item = product,
                             inventoryViewModel = inventoryViewModel,
                             isExpanded = product.productName == expandedProductName,
@@ -207,7 +207,7 @@ fun ProductsBody(
                     key = { it.nameProduct },
                     itemContent = { stock ->
                         StockCard(
-                            designTokens=designTokens,
+                            designTokens = designTokens,
                             onAdjustStock = {
 
                             }
@@ -228,41 +228,44 @@ fun StockCard(
     designTokens: DesignTokens
 ) {
     SharedCard(
-        designTokens=designTokens,
+        designTokens = designTokens,
         content = {
-            SharedCardHeader {
+            SharedCardHeader(
+                designTokens = designTokens
+            ) {
                 SharedImage(
                     background = Color(color = 0XFFdaeaff),
                     painter = painterResource(resource = Res.drawable.ic_warehouse),
-                    tint = Color(color = 0XFF2562ea)
+                    tint = Color(color = 0XFF2562ea),
+                    designTokens = designTokens
                 )
-                Spacer(modifier = Modifier.padding(horizontal = 12.dp))
+                Spacer(modifier = Modifier.padding(horizontal = designTokens.spacing.horizontalSpacing))
                 SharedInfo(
                     item = TabData.WithStock(
                         name = "Café Americano",
                         stockAvailable = 4
                     ),
-                    modifier = Modifier.weight(weight = 1f)
+                    modifier = Modifier.weight(weight = 1f),
+                    designTokens = designTokens
                 )
-
-
-                Button(
-                    onClick = onAdjustStock,
+                Row(
                     modifier = Modifier
+                        .clickable(onClick = onAdjustStock)
+                        .background(
+                            color = splashBackground.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+                        )
                         .border(
                             width = 1.dp,
                             color = splashBackground,
-                            shape = RoundedCornerShape(size = 8.dp)
-                        ),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = splashBackground.copy(alpha = 0.1f),
-                        contentColor = splashBackground
-                    ),
-                    shape = RoundedCornerShape(size = 8.dp),
-                    contentPadding = PaddingValues(all = 12.dp)
+                            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+                        )
+                        .padding(all = designTokens.spacing.contentSpacing),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        modifier = Modifier.size(size = 20.dp),
+                        modifier = Modifier.size(size = designTokens.components.iconItemSize),
                         painter = painterResource(resource = Res.drawable.ic_cart),
                         contentDescription = "Ajustar",
                         tint = splashBackground
@@ -271,11 +274,11 @@ fun StockCard(
                     Text(
                         text = "Ajustar",
                         color = splashBackground,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
+                        fontSize = designTokens.typography.bodyFontSize,
+                        fontWeight = FontWeight.Normal,
+                        fontFamily = FontFamily.SansSerif,
                     )
                 }
-
             }
         }
     )
@@ -297,26 +300,29 @@ fun ProductCard(
         isExpanded = isExpanded,
         content = {
             SharedCardHeader(
-                content = {
-                    SharedImage(
-                        background = Color(color = 0xFFF8F9FA),
-                        painter = painterResource(resource = Res.drawable.drink)
-                    )
-                    Spacer(modifier = Modifier.padding(horizontal = 12.dp))
-                    SharedInfo(
-                        item = TabData.WithProduct(
-                            productName = item.productName,
-                            volume = item.volume,
-                            unitPrice = item.unitPrice,
-                            casePrice = item.casePrice
-                        ), modifier = Modifier.weight(weight = 1f)
-                    )
-                    ExpandCollapseButton(
-                        isExpanded = isExpanded,
-                        onToggleExpanded = onToggleExpanded
-                    )
-                }
-            )
+                designTokens = designTokens
+            ) {
+                SharedImage(
+                    background = Color(color = 0xFFF8F9FA),
+                    painter = painterResource(resource = Res.drawable.drink),
+                    designTokens = designTokens
+                )
+                Spacer(modifier = Modifier.padding(horizontal = designTokens.spacing.horizontalSpacing))
+                SharedInfo(
+                    item = TabData.WithProduct(
+                        productName = item.productName,
+                        volume = item.volume,
+                        unitPrice = item.unitPrice,
+                        casePrice = item.casePrice
+                    ), modifier = Modifier.weight(weight = 1f),
+                    designTokens = designTokens
+                )
+                ExpandCollapseButton(
+                    isExpanded = isExpanded,
+                    onToggleExpanded = onToggleExpanded,
+                    designTokens = designTokens
+                )
+            }
         },
         onDelete = onDelete,
         onEdit = onEdit,
@@ -328,14 +334,15 @@ fun ProductCard(
 @Composable
 fun ExpandCollapseButton(
     isExpanded: Boolean,
-    onToggleExpanded: () -> Unit
+    onToggleExpanded: () -> Unit,
+    designTokens: DesignTokens
 ) {
     Box(
         modifier = Modifier
-            .size(50.dp)
+            .size(size = designTokens.components.sizeBox)
             .background(
-                color = Color(0xFFE0E0E0),
-                shape = RoundedCornerShape(25.dp)
+                color = Color(color = 0xFFE0E0E0),
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
             )
             .clickable { onToggleExpanded() },
         contentAlignment = Alignment.Center
@@ -344,7 +351,7 @@ fun ExpandCollapseButton(
             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
             contentDescription = if (isExpanded) "Contraer" else "Expandir",
             tint = Color.Gray,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(size = designTokens.components.expandedIconSize)
         )
     }
 }
@@ -353,7 +360,8 @@ fun ExpandCollapseButton(
 fun ProductCardActions(
     isExpanded: Boolean,
     onDelete: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    designTokens: DesignTokens
 ) {
     AnimatedVisibility(
         visible = isExpanded,
@@ -367,7 +375,7 @@ fun ProductCardActions(
         ) + fadeOut(animationSpec = tween(durationMillis = 300))
     ) {
         SeparatorLine()
-        ActionButtons(onDelete = onDelete, onEdit = onEdit)
+        ActionButtons(onDelete = onDelete, onEdit = onEdit, designTokens = designTokens)
     }
 }
 
@@ -376,7 +384,7 @@ fun SeparatorLine() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(1.dp)
+            .height(height = 1.dp)
             .background(Color.LightGray.copy(alpha = 0.3f))
     )
 }
@@ -384,44 +392,41 @@ fun SeparatorLine() {
 @Composable
 fun ActionButtons(
     onDelete: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    designTokens: DesignTokens
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = designTokens.spacing.screenPadding, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         ActionButton(
             text = "Editar",
             backgroundColor = splashBackground.copy(alpha = 0.8f),
-            onClick = onEdit
+            onClick = onEdit,
+            designTokens = designTokens
         )
-        /*      ActionButton(
-                  text = "Eliminar",
-                  backgroundColor = inputIconErrorColor.copy(alpha = 0.8f),
-                  onClick = onDelete
-              )*/
     }
 }
 
 @Composable
-fun TypeDesign(type: String, price: String) {
+fun TypeDesign(type: String, price: String, designTokens: DesignTokens) {
 
-    val fontSize = 14.sp
-    val fontWeight = FontWeight.W600
+
     Row(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = "($type unidad):",
             color = Color.Gray,
-            fontSize = fontSize,
-            fontWeight = fontWeight
+            fontSize = designTokens.typography.bodyFontSize,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = FontFamily.SansSerif,
         )
         Text(
             text = " $${price}",
             color = splashBackground,
-            fontSize = fontSize,
-            fontWeight = fontWeight
+            fontSize = designTokens.typography.bodyFontSize,
+            fontWeight = FontWeight.Normal
         )
 
     }

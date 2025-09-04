@@ -40,10 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
@@ -59,7 +58,8 @@ import com.dailybox.management.ui.theme.splashBackground
 fun ActionButton(
     text: String,
     backgroundColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    designTokens: DesignTokens
 ) {
     OutlinedButton(
         modifier = Modifier.fillMaxWidth(),
@@ -69,16 +69,17 @@ fun ActionButton(
             containerColor = backgroundColor,
             contentColor = Color.White
         ),
-        shape = RoundedCornerShape(size = 8.dp)
+        shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
     ) {
-        Text(text = text)
+        Text(text = text, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
     }
 }
 
 @Composable
 fun SharedInfo(
     item: TabData,
-    modifier: Modifier
+    modifier: Modifier,
+    designTokens: DesignTokens
 ) {
     Column(
         modifier = modifier
@@ -87,32 +88,44 @@ fun SharedInfo(
             is TabData.WithProduct -> {
                 Text(
                     text = item.productName,
-                    fontSize = 16.sp,
+                    fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.SansSerif,
                     color = Color.Black
                 )
                 Text(
                     text = item.volume,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.W600,
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif,
                     color = Color.Gray
                 )
                 TypeDesign(
                     type = "1",
-                    price = "1.50"
+                    price = "1.50",
+                    designTokens = designTokens
+
                 )
                 TypeDesign(
                     type = "12",
-                    price = "15.00"
+                    price = "15.00",
+                    designTokens = designTokens
                 )
             }
 
             is TabData.WithStock -> {
-                Text(text = item.name, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = item.name,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.SansSerif,
+                )
                 Text(
                     text = "Stock: ${item.stockAvailable} disponibles",
-                    fontSize = 14.sp,
-                    color = Color.Gray
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    color = Color.Gray,
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Normal,
                 )
             }
         }
@@ -121,8 +134,10 @@ fun SharedInfo(
 
 @Composable
 fun SharedCardHeader(
-    content: @Composable RowScope.() -> Unit
-) {
+    designTokens: DesignTokens,
+    content: @Composable RowScope.() -> Unit,
+
+    ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -136,25 +151,25 @@ fun SharedImage(
     background: Color,
     painter: Painter,
     tint: Color? = null,
-    imageSize: Dp = 30.dp,
-    isOnlyImage: Boolean = false
+    isOnlyImage: Boolean = false,
+    designTokens: DesignTokens
 
 ) {
     if (!isOnlyImage) {
         Box(
             modifier = Modifier
-                .size(size = 45.dp)
+                .size(size = designTokens.components.sizeBox)
                 .background(
                     color = background,
-                    shape = RoundedCornerShape(size = 10.dp)
+                    shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                 ),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painter,
                 contentDescription = "Icono",
-                modifier = Modifier.size(imageSize),
-                colorFilter = tint?.let { ColorFilter.tint(it) }
+                modifier = Modifier.size(size = designTokens.components.iconCardSize),
+                colorFilter = tint?.let { ColorFilter.tint(color = it) }
             )
 
         }
@@ -162,8 +177,8 @@ fun SharedImage(
         Image(
             painter = painter,
             contentDescription = "Icono",
-            modifier = Modifier.size(imageSize),
-            colorFilter = tint?.let { ColorFilter.tint(it) }
+            modifier = Modifier.size(size = designTokens.components.iconCardSize),
+            colorFilter = tint?.let { ColorFilter.tint(color = it) }
         )
     }
 }
@@ -186,6 +201,7 @@ fun SharedCard(
                 isExpanded = isExpanded == true,
                 onDelete = onDelete,
                 onEdit = onEdit,
+                designTokens = designTokens
             )
         }
     }
@@ -217,19 +233,24 @@ fun <T> SharedList(
 @Composable
 fun SharedTabRow(
     selectedTabIndex: Int,
-    tabs: @Composable () -> Unit
-) {
+    designTokens: DesignTokens,
+    tabs: @Composable () -> Unit,
+
+    ) {
     TabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = Color.White, shape = RoundedCornerShape(10.dp))
+            .background(
+                color = Color.White,
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+            )
             .border(
                 width = 1.dp,
                 color = Color.Gray.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
             )
-            .padding(all = 5.dp),
+            .padding(all = 6.dp),
         containerColor = Color.White,
         indicator = { tabPositions -> },
         divider = {},
@@ -242,6 +263,7 @@ fun TabShared(
     selected: Boolean,
     onClick: () -> Unit,
     text: String,
+    designTokens: DesignTokens,
 ) {
 
     Tab(
@@ -249,11 +271,18 @@ fun TabShared(
             .height(height = 35.dp)
             .background(
                 color = if (selected) splashBackground else Color.White,
-                shape = RoundedCornerShape(size = 10.dp)
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
             ),
         selected = selected,
         onClick = onClick,
-        text = { Text(text = text) },
+        text = {
+            Text(
+                text = text,
+                fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            )
+        },
         selectedContentColor = Color.White,
         unselectedContentColor = Color.Gray,
     )
@@ -272,7 +301,12 @@ fun HandledCustomScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = title, fontSize = designTokens.components.topAppBarTitleSize) },
+                title = {
+                    Text(
+                        text = title,
+                        fontSize = designTokens.components.topAppBarTitleSize
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -296,7 +330,7 @@ fun HandledCustomScreen(
                 .fillMaxSize()
                 .padding(paddingValues),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-            contentPadding = PaddingValues(all = 16.dp)
+            contentPadding = PaddingValues(all = designTokens.spacing.contentSpacing)
         ) {
             contentBody?.let {
                 item {

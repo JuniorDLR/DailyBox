@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -125,9 +124,6 @@ fun SalesBody(
         item {
             ItemSalesTab(listChip, designTokens)
         }
-        item {
-            Spacer(modifier = Modifier.height(height = designTokens.spacing.verticalItemSpacing))
-        }
         items(count = 100) {
             InfoCard(
                 data = InfoCardData(
@@ -150,7 +146,6 @@ fun SalesBody(
 }
 
 
-
 @Composable
 fun FilterDate(designTokens: DesignTokens) {
     var fechaDesde by remember { mutableStateOf(value = "123") }
@@ -168,11 +163,11 @@ fun FilterDate(designTokens: DesignTokens) {
             horizontalArrangement = Arrangement.Start
         ) {
             SharedImage(
-                isOnlyImage = true,
-                imageSize = designTokens.components.dashboardIconSize,
                 background = Color.Transparent,
                 painter = painterResource(resource = Res.drawable.ic_calendar),
-                tint = loginButtonBackground
+                tint = loginButtonBackground,
+                isOnlyImage = true,
+                designTokens = designTokens
             )
             Spacer(modifier = Modifier.width(width = designTokens.spacing.horizontalSpacing))
             Text(

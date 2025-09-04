@@ -81,7 +81,7 @@ fun AddProductBody(
                     inventoryViewModel = inventoryViewModel,
                     productUIState = productUIState,
                     isLoading = isLoading,
-                    designTokens=designTokens
+                    designTokens = designTokens
                 )
             }
         },
@@ -104,8 +104,7 @@ fun CardProductDesign(
         modifier = Modifier
             .fillMaxSize()
             .background(color = Color.White, shape = roundedCornerShape)
-            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape)
-            .padding(all = 16.dp),
+            .border(width = 1.dp, color = Color.Transparent, shape = roundedCornerShape),
         contentAlignment = Alignment.TopCenter
     ) {
         Box(
@@ -118,7 +117,9 @@ fun CardProductDesign(
                 )
         )
         Column(
-            modifier = Modifier.fillMaxWidth().padding(all = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = 16.dp),
             verticalArrangement = Arrangement.spacedBy(space = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

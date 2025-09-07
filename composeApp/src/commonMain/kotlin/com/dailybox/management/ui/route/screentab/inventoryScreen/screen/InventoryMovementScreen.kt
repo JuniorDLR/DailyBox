@@ -345,41 +345,48 @@ fun MovementDesign(designTokens: DesignTokens) {
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(all = designTokens.spacing.cardPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            DetailTypeAndProduct(
-                modifier = Modifier.weight(weight = 1f),
-                designTokens = designTokens
-            )
-            DetailUnitAndDate(
-                designTokens = designTokens
-            )
-
+            ProductAndUnit(designTokens = designTokens)
+            DetailUnitAndDate(designTokens = designTokens)
         }
     }
 }
 
 @Composable
-fun DetailUnitAndDate(modifier: Modifier = Modifier, designTokens: DesignTokens) {
+fun DetailUnitAndDate(designTokens: DesignTokens) {
 
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.End
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Text(
-            text = "-3 unidades",
-            fontWeight = FontWeight.Bold,
-            fontSize = designTokens.typography.headerTitleFontSize,
-            color = Color.Red,
-            fontFamily = FontFamily.SansSerif
-        )
-
+        Box(modifier = Modifier.weight(weight = 1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
+                Text(
+                    text = "Venta",
+                    fontSize = designTokens.typography.bodyFontSize,
+                    color = Color.Gray,
+                    fontFamily = FontFamily.SansSerif
+                )
+                Text(
+                    text = "•",
+                    fontSize = designTokens.typography.bodyFontSize,
+                    color = Color.Gray,
+                )
+                Text(
+                    text = "Venta mostrador",
+                    fontSize = designTokens.typography.bodyFontSize,
+                    color = Color.Gray,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
         Text(
             text = "6/9/2025, 19:40:37",
             fontWeight = FontWeight.Normal,
@@ -392,9 +399,16 @@ fun DetailUnitAndDate(modifier: Modifier = Modifier, designTokens: DesignTokens)
 
 
 @Composable
-fun DetailTypeAndProduct(modifier: Modifier, designTokens: DesignTokens) {
-    Column(modifier = modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
+fun ProductAndUnit(designTokens: DesignTokens) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.weight(weight = 1f),
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+        ) {
             Text(
                 text = "Café Americano",
                 fontWeight = FontWeight.Bold,
@@ -418,22 +432,12 @@ fun DetailTypeAndProduct(modifier: Modifier, designTokens: DesignTokens) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
+        Box {
             Text(
-                text = "Venta",
-                fontSize = designTokens.typography.bodyFontSize,
-                color = Color.Gray,
-                fontFamily = FontFamily.SansSerif
-            )
-            Text(
-                text = "•",
-                fontSize = designTokens.typography.bodyFontSize,
-                color = Color.Gray,
-            )
-            Text(
-                text = "Venta mostrador",
-                fontSize = designTokens.typography.bodyFontSize,
-                color = Color.Gray,
+                text = "-3 unidades",
+                fontWeight = FontWeight.Bold,
+                fontSize = designTokens.typography.headerTitleFontSize,
+                color = Color.Red,
                 fontFamily = FontFamily.SansSerif
             )
         }

@@ -107,7 +107,7 @@ fun AddSalesBody(
 
 
     HandledCustomScreen(
-        salesUIState=salesUIState,
+        salesUIState = salesUIState,
         title = "Agregar Venta",
         onBackClick = onBackClick,
         contentBody = {
@@ -154,14 +154,21 @@ fun ActionButtonSales(designTokens: DesignTokens) {
 
 @Composable
 fun CreditSection(designTokens: DesignTokens) {
-    Column(
+    SharedCardDesign(
         modifier = Modifier
             .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
+        designTokens = designTokens,
     ) {
-        ClientSection(designTokens)
-        StatePaid(designTokens)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            ClientSection(designTokens)
+            StatePaid(designTokens)
+        }
     }
 }
 

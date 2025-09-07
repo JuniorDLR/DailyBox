@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SharedImage
@@ -118,7 +120,13 @@ fun SalesBody(
                 modifier = Modifier.fillMaxWidth(),
                 designTokens = designTokens
             ) {
-                FilterDate(designTokens = designTokens)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = designTokens.spacing.cardPadding)
+                ) {
+                    FilterDate(designTokens = designTokens)
+                }
             }
         }
         item {
@@ -151,9 +159,7 @@ fun FilterDate(designTokens: DesignTokens) {
     var fechaDesde by remember { mutableStateOf(value = "123") }
     var fechaHasta by remember { mutableStateOf(value = "123") }
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = designTokens.spacing.cardPadding),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.Start
     ) {
@@ -173,7 +179,9 @@ fun FilterDate(designTokens: DesignTokens) {
             Text(
                 text = "Filtrar por fecha",
                 modifier = Modifier.weight(weight = 1f),
-                fontSize = designTokens.typography.bodyFontSize
+                fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Medium
             )
             TextButton(
                 enabled = fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty(),
@@ -191,12 +199,14 @@ fun FilterDate(designTokens: DesignTokens) {
                     else
                         Color(0xFF9CA3AF)
                 ),
-                modifier = Modifier.padding(all = designTokens.spacing.cardPadding)
+                modifier = Modifier.padding(all = designTokens.spacing.cardPadding),
+                shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
             ) {
                 Text(
                     text = "Limpiar filtros",
                     fontSize = designTokens.typography.supportingContentFontSize,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = FontFamily.SansSerif
                 )
             }
         }

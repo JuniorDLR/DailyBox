@@ -93,7 +93,7 @@ fun DetailDebtBody(
             DetailDebtHeader(designTokens)
             DebtHistorySection()
         },
-        designTokens = designTokens
+        designTokens = designTokens,
     )
 }
 

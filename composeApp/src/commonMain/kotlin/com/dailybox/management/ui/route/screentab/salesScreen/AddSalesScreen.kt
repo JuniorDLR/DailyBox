@@ -1,5 +1,6 @@
 package com.dailybox.management.ui.route.screentab.salesScreen
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,10 +35,12 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
@@ -60,7 +64,11 @@ import androidx.compose.ui.window.PopupProperties
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.SectionSM
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents.SectionButton
+import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesType
+import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
+import com.dailybox.management.ui.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.ui.route.shared.SearchCustomShared
+import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputBorderColor
@@ -70,15 +78,18 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_time
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun AddSalesScreen(
+    salesViewModel: SalesViewModel = koinViewModel(),
     onBackClick: () -> Unit,
     widthSizeClass: WindowWidthSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         AddSalesBody(
+            salesViewModel = salesViewModel,
             onBackClick = onBackClick,
             widthSizeClass = widthSizeClass
         )
@@ -88,12 +99,15 @@ fun AddSalesScreen(
 @Composable
 fun AddSalesBody(
     widthSizeClass: WindowWidthSizeClass,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    salesViewModel: SalesViewModel
 ) {
-    var isCredit by remember { mutableStateOf(value = false) }
+    val salesUIState by salesViewModel.salesUIState.collectAsState()
     val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
 
+
     HandledCustomScreen(
+        salesUIState=salesUIState,
         title = "Agregar Venta",
         onBackClick = onBackClick,
         contentBody = {
@@ -101,15 +115,21 @@ fun AddSalesBody(
         },
         content = {
             item {
-                SecondSectionSales(designTokens)
+                SecondSectionSales(
+                    salesUIState = salesUIState,
+                    designTokens = designTokens,
+                    salesViewModel = salesViewModel
+                )
             }
-            if (!isCredit) {
-                item {
-                    CreditSection(designTokens)
+            item {
+                AnimatedVisibility(
+                    visible = salesUIState.salesType == SalesType.CREDIT
+                ) {
+                    CreditSection(designTokens = designTokens)
                 }
             }
             item {
-                ActionButtonSales(designTokens)
+                ActionButtonSales(designTokens = designTokens)
             }
         },
         designTokens = designTokens
@@ -171,60 +191,85 @@ fun ClientSection(designTokens: DesignTokens) {
 }
 
 @Composable
-fun SecondSectionSales(designTokens: DesignTokens) {
+fun SecondSectionSales(
+    designTokens: DesignTokens,
+    salesViewModel: SalesViewModel,
+    salesUIState: SalesUIState
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DateSales(designTokens)
-        TypeSales(designTokens)
+        DateSales(designTokens = designTokens)
+        TypeSales(
+            salesUIState = salesUIState,
+            designTokens = designTokens,
+            salesViewModel = salesViewModel
+        )
     }
 }
 
 @Composable
-fun TypeSales(designTokens: DesignTokens) {
-    Column(
+fun TypeSales(
+    designTokens: DesignTokens,
+    salesViewModel: SalesViewModel,
+    salesUIState: SalesUIState
+) {
+    SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
+        designTokens = designTokens
     ) {
-        Text(
-            text = "Tipo de venta",
-            color = Color.Black,
-            fontSize = designTokens.typography.supportingContentFontSize,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = spacedBy(space = designTokens.spacing.contentSpacing)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            TypeSection(
-                modifier = Modifier.weight(weight = 1f),
-                title = "Contado",
-                description = "Pago inmediato",
-                onClick = {},
-                designTokens = designTokens
+            Text(
+                text = "Tipo de venta",
+                color = Color.Black,
+                fontSize = designTokens.typography.headerTitleFontSize,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
             )
-            TypeSection(
-                modifier = Modifier.weight(weight = 1f),
-                title = "Crédito",
-                description = "Pago posterior",
-                onClick = {},
-                designTokens = designTokens
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = spacedBy(space = designTokens.spacing.contentSpacing)
+            ) {
+                TypeSection(
+                    selected = salesUIState.salesType == SalesType.CASH,
+                    modifier = Modifier.weight(weight = 1f),
+                    title = "Contado",
+                    onClick = {
+                        salesViewModel.selectSalesType(salesType = SalesType.CASH)
+                    },
+                    designTokens = designTokens
+                )
+                TypeSection(
+                    selected = salesUIState.salesType == SalesType.CREDIT,
+                    modifier = Modifier.weight(weight = 1f),
+                    title = "Crédito",
+                    onClick = {
+                        salesViewModel.selectSalesType(salesType = SalesType.CREDIT)
+                    },
+                    designTokens = designTokens
+                )
+            }
         }
     }
 }
 
 @Composable
 fun TypeSection(
+    selected: Boolean,
     modifier: Modifier,
     title: String,
-    description: String,
     onClick: () -> Unit,
     designTokens: DesignTokens
 ) {
@@ -248,22 +293,27 @@ fun TypeSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing)
         ) {
-            RadioButton(selected = false, onClick = {})
+            RadioButton(
+                selected = selected,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = loginButtonBackground,
+                    unselectedColor = Color.Gray
+
+                ),
+                onClick = onClick
+            )
 
             Column(
                 modifier = Modifier.weight(weight = 1f),
-                verticalArrangement = Arrangement.spacedBy(space = 5.dp),
+                verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
                     text = title,
                     color = Color.Black,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = designTokens.typography.headerTitleFontSize,
-                )
-                Text(
-                    text = description,
-                    color = Color.LightGray
+                    fontFamily = FontFamily.SansSerif
                 )
             }
         }
@@ -272,30 +322,39 @@ fun TypeSection(
 
 @Composable
 fun DateSales(designTokens: DesignTokens) {
-    Column(
+    SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.contentSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
+        designTokens = designTokens
     ) {
-        Text(
-            text = "Fecha de la venta",
-            color = Color.Black,
-            fontSize = designTokens.typography.supportingContentFontSize,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start
-        )
-        SectionSM(
-            title = "Viernes, 29 de agosto de 2025",
-            description = "Fecha automática",
-            lastItem = null,
-            painter = painterResource(resource = Res.drawable.ic_calendar),
-            textColor = Color.Black,
-            iconTint = loginButtonBackground,
-            backgroundIcon = Color.Transparent,
-            backgroundContainer = Color.White,
-            borderContainer = Color.LightGray,
-            designTokens = designTokens
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Fecha de la venta",
+                color = Color.Black,
+                fontSize = designTokens.typography.headerTitleFontSize,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SectionSM(
+                title = "Viernes, 29 de agosto de 2025",
+                description = "Fecha automática",
+                lastItem = null,
+                painter = painterResource(resource = Res.drawable.ic_calendar),
+                textColor = Color.Black,
+                iconTint = loginButtonBackground,
+                backgroundIcon = Color.Transparent,
+                backgroundContainer = Color.White,
+                borderContainer = Color.LightGray,
+                designTokens = designTokens
+            )
+        }
     }
 }
 

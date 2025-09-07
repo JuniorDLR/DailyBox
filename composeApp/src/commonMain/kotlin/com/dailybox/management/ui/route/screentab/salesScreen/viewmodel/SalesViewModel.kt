@@ -1,6 +1,7 @@
 package com.dailybox.management.ui.route.screentab.salesScreen.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesType
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SelectedChipSales
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,12 @@ class SalesViewModel : ViewModel() {
     fun selectChipDebt(chip: SelectedChipSales) {
         _salesUIState.update { salesUIState ->
             salesUIState.copy(selectedChipSales = chip)
+        }
+    }
+
+    fun selectSalesType(salesType: SalesType){
+        _salesUIState.update { salesUIState ->
+            salesUIState.copy(salesType = salesType)
         }
     }
 }

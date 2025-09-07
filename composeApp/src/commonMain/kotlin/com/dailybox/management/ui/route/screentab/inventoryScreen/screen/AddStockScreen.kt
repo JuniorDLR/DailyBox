@@ -84,7 +84,7 @@ fun AddStockBody(
             }
         },
         onBackClick = onBackClick,
-        designTokens = designTokens
+        designTokens = designTokens,
     )
 }
 
@@ -300,13 +300,15 @@ fun SectionSM(
                     text = title,
                     color = Color.Black,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = designTokens.typography.bodyFontSize
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontFamily = FontFamily.SansSerif
                 )
                 Text(
                     text = description,
                     color = Color.Gray,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = designTokens.typography.supportingContentFontSize
+                    fontWeight = FontWeight.Medium,
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    fontFamily = FontFamily.SansSerif
                 )
             }
 

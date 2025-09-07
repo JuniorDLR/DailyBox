@@ -129,7 +129,7 @@ fun SharedExtendedFab(
         },
         containerColor = fabBackground,
         contentColor = fabTextColor,
-        shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape),
+        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = designTokens.spacing.verticalItemSpacing,
             pressedElevation = designTokens.spacing.cardPadding,
@@ -205,7 +205,11 @@ fun TopAppBarShared(
             when (selectedTab) {
                 DASHBOARD, INVENTORY -> {
                     IconButton(onClick = { expanded = !expanded }) {
-                        Icon(imageVector = Icons.Filled.Menu, contentDescription = "Buscar")
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Buscar",
+                            modifier = Modifier.size(size = 30.dp)
+                        )
                     }
                 }
 

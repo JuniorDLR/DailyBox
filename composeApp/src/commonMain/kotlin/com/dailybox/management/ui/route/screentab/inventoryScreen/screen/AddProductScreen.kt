@@ -86,7 +86,7 @@ fun AddProductBody(
             }
         },
         onBackClick = onBackClick,
-        designTokens = designTokens
+        designTokens = designTokens,
     )
 
 }

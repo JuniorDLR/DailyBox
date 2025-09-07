@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,11 +50,14 @@ import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
+import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.splashBackground
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 
 
 @Composable
@@ -168,7 +174,7 @@ fun SharedImage(
             Image(
                 painter = painter,
                 contentDescription = "Icono",
-                modifier = Modifier.size(size = designTokens.components.iconCardSize),
+                modifier = Modifier.size(size = designTokens.components.iconItemSize),
                 colorFilter = tint?.let { ColorFilter.tint(color = it) }
             )
 
@@ -177,7 +183,7 @@ fun SharedImage(
         Image(
             painter = painter,
             contentDescription = "Icono",
-            modifier = Modifier.size(size = designTokens.components.iconCardSize),
+            modifier = Modifier.size(size = designTokens.components.iconItemSize),
             colorFilter = tint?.let { ColorFilter.tint(color = it) }
         )
     }
@@ -297,7 +303,19 @@ fun HandledCustomScreen(
     onBackClick: () -> Unit,
     contentBody: (@Composable () -> Unit)? = null,
     designTokens: DesignTokens,
-) {
+    salesUIState: SalesUIState? = null,
+
+    ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(salesUIState) {
+        salesUIState?.let {
+            snapshotFlow { listState.layoutInfo.totalItemsCount }
+                .filter { it > 0 }
+                .first()
+            listState.animateScrollToItem(index = listState.layoutInfo.totalItemsCount - 1)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -305,7 +323,7 @@ fun HandledCustomScreen(
                     Text(
                         text = title,
                         fontSize = designTokens.components.topAppBarTitleSize,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         fontFamily = FontFamily.SansSerif,
                         color = Color.Black,
                     )
@@ -332,6 +350,7 @@ fun HandledCustomScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)
         ) {

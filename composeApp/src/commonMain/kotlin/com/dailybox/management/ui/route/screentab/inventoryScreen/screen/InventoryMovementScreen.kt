@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -32,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,7 +63,8 @@ fun InventoryMovementScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     Box(
-        modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+        modifier = Modifier,
+        contentAlignment = Alignment.Center
     ) {
         InventoryMovementBody(
             widthSizeClass = widthSizeClass,
@@ -97,7 +96,7 @@ fun InventoryMovementBody(
             }
         },
         onBackClick = onBackClick,
-        designTokens = designTokens
+        designTokens = designTokens,
     )
 }
 
@@ -109,7 +108,7 @@ fun ContentMovement(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.screenPadding),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         RecordMovement(
@@ -118,7 +117,7 @@ fun ContentMovement(
             inventoryViewModel = inventoryViewModel
         )
         ResultMovement()
-        EmptyFilter()
+        EmptyFilter(designTokens = designTokens)
     }
 }
 
@@ -145,22 +144,24 @@ fun RecordMovement(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(all = designTokens.spacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row {
                 Column(modifier = Modifier.weight(weight = 1f)) {
                     Text(
                         text = "Historial de Movimientos",
-                        fontSize = 20.sp,
+                        fontSize = designTokens.typography.headerTitleFontSize,
                         color = Color.Black,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
                     )
                     Text(
                         text = "Mostrando 3 de 3 movimientos",
-                        fontSize = 14.sp,
+                        fontSize = designTokens.typography.supportingContentFontSize,
                         color = Color.Gray,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
 
@@ -171,7 +172,7 @@ fun RecordMovement(
                         painter = painterResource(resource = Res.drawable.ic_filter),
                         contentDescription = "Filtro",
                         colorFilter = ColorFilter.tint(color = loginButtonBackground),
-                        modifier = Modifier.size(size = 30.dp)
+                        modifier = Modifier.size(size = designTokens.components.iconCardSize)
                     )
                 }
 
@@ -347,31 +348,31 @@ fun FilterOption(
 }
 
 @Composable
-fun EmptyFilter() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+fun EmptyFilter(designTokens: DesignTokens) {
+    SharedCardDesign(
+        modifier = Modifier.fillMaxWidth(),
+        designTokens = designTokens
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 26.dp),
+                .padding(all = designTokens.spacing.dialogPadding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
                 painter = painterResource(resource = Res.drawable.ic_inbox_empty),
                 contentDescription = "Vacio",
-                modifier = Modifier.size(size = 30.dp),
+                modifier = Modifier.size(size = designTokens.components.iconCardSize),
                 colorFilter = ColorFilter.tint(color = Color.Gray)
             )
-            Spacer(modifier = Modifier.height(height = 12.dp))
+            Spacer(modifier = Modifier.height(height = designTokens.spacing.dialogItemPaddingVertical))
             Text(
-                text = "No hay movimientos registrados", color = Color.Gray,
-                fontWeight = FontWeight.Medium
+                text = "No hay movimientos registrados",
+                fontSize = designTokens.typography.headerTitleFontSize,
+                color = Color.Gray,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.SansSerif
             )
         }
     }

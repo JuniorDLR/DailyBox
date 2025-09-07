@@ -2,7 +2,8 @@ package com.dailybox.management.ui.route.screentab.salesScreen.model
 
 
 data class SalesUIState(
-    val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL
+    val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL,
+    val salesType: SalesType = SalesType.CASH
 )
 
 enum class SelectedChipSales {
@@ -10,7 +11,9 @@ enum class SelectedChipSales {
     CASH,
     CREDIT,
     PAID,
-    PENDING
+}
 
-
+enum class SalesType {
+    CREDIT,
+    CASH
 }

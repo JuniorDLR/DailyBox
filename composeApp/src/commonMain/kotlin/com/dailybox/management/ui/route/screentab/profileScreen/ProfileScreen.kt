@@ -1,24 +1,18 @@
 package com.dailybox.management.ui.route.screentab.profileScreen
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,19 +21,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.shared.CustomOutlinedTextField
+import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.theme.DesignTokens
-import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.getAppDesignTokens
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier, widthSizeClass: WindowWidthSizeClass) {
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier) {
         ProfileBody(
             widthSizeClass = widthSizeClass,
         )
@@ -51,58 +44,55 @@ fun ProfileBody(widthSizeClass: WindowWidthSizeClass) {
 
     val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(color = appBackgroundColor),
-        contentPadding = PaddingValues(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
             ChangePasswordCard(designTokens = designTokens)
         }
         item {
-            Logout()
+            Logout(designTokens = designTokens)
         }
     }
 }
 
 @Composable
-fun Logout() {
-    Card(
+fun Logout(designTokens: DesignTokens) {
+    SharedCardDesign(
         modifier = Modifier
-            .fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
-        border = BorderStroke(width = 1.dp, color = Color.Transparent),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+            .fillMaxWidth()
+            .clickable {},
+        designTokens = designTokens
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 10.dp)
-                .clickable {},
+                .padding(all = designTokens.spacing.contentSpacing),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                 contentDescription = "Cerrar Sesión",
                 tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(size = designTokens.components.iconCardSize)
             )
             Column {
                 Text(
                     text = "Cerrar Sesión",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif,
                     color = MaterialTheme.colorScheme.error
                 )
                 Text(
                     text = "Salir de la aplicación",
-                    fontSize = 12.sp,
-                    color = Color.Gray
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    color = Color.Gray,
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
@@ -111,30 +101,24 @@ fun Logout() {
 
 @Composable
 fun ChangePasswordCard(designTokens: DesignTokens) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
-        border = BorderStroke(width = 1.dp, color = Color.Transparent),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+    SharedCardDesign(
+        modifier = Modifier.fillMaxWidth(),
+        designTokens = designTokens
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(all = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+                .padding(all = designTokens.spacing.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
                 text = "Cambiar Contraseña",
-                fontSize = 18.sp,
+                fontSize = designTokens.typography.headerTitleFontSize,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 4.dp)
+                fontFamily = FontFamily.SansSerif,
+                modifier = Modifier.padding(bottom = designTokens.spacing.contentSpacing)
             )
-
-
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.fillMaxWidth(),
@@ -171,9 +155,6 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
                 )
 
             )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
             ButtonSharedLS(
                 modifier = Modifier.fillMaxWidth(),
                 buttonText = "Cambiar Contraseña",

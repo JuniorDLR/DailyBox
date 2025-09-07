@@ -88,11 +88,22 @@ fun InventoryMovementBody(
         title = "Movimientos de Inventario",
         content = {
             item {
-                ContentMovement(
+                RecordMovement(
+                    designTokens = designTokens,
                     movementUIState = movementUIState,
-                    inventoryViewModel = inventoryViewModel,
-                    designTokens = designTokens
+                    inventoryViewModel = inventoryViewModel
                 )
+            }
+
+            item {
+                ResultMovement()
+            }
+            item {
+                EmptyFilter(designTokens = designTokens)
+            }
+
+            item {
+                MovementDesign(designTokens = designTokens)
             }
         },
         onBackClick = onBackClick,
@@ -100,26 +111,6 @@ fun InventoryMovementBody(
     )
 }
 
-@Composable
-fun ContentMovement(
-    movementUIState: MovementUIState,
-    inventoryViewModel: InventoryViewModel,
-    designTokens: DesignTokens
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.screenPadding),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        RecordMovement(
-            designTokens = designTokens,
-            movementUIState = movementUIState,
-            inventoryViewModel = inventoryViewModel
-        )
-        ResultMovement()
-        EmptyFilter(designTokens = designTokens)
-    }
-}
 
 @Composable
 fun ResultMovement() {
@@ -345,6 +336,108 @@ fun FilterOption(
         )
     }
 
+}
+
+@Composable
+fun MovementDesign(designTokens: DesignTokens) {
+
+    SharedCardDesign(
+        modifier = Modifier.fillMaxWidth(),
+        designTokens = designTokens
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+        ) {
+            DetailTypeAndProduct(
+                modifier = Modifier.weight(weight = 1f),
+                designTokens = designTokens
+            )
+            DetailUnitAndDate(
+                designTokens = designTokens
+            )
+
+        }
+    }
+}
+
+@Composable
+fun DetailUnitAndDate(modifier: Modifier = Modifier, designTokens: DesignTokens) {
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End
+    ) {
+
+        Text(
+            text = "-3 unidades",
+            fontWeight = FontWeight.Bold,
+            fontSize = designTokens.typography.headerTitleFontSize,
+            color = Color.Red,
+            fontFamily = FontFamily.SansSerif
+        )
+
+        Text(
+            text = "6/9/2025, 19:40:37",
+            fontWeight = FontWeight.Normal,
+            fontSize = designTokens.typography.bodyFontSize,
+            color = Color.Gray,
+            fontFamily = FontFamily.SansSerif
+        )
+    }
+}
+
+
+@Composable
+fun DetailTypeAndProduct(modifier: Modifier, designTokens: DesignTokens) {
+    Column(modifier = modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
+            Text(
+                text = "Café Americano",
+                fontWeight = FontWeight.Bold,
+                fontSize = designTokens.typography.headerTitleFontSize,
+                color = Color.Black,
+                fontFamily = FontFamily.SansSerif
+            )
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = Color(0xFFE0E0E0),
+                        shape = RoundedCornerShape(size = 5.dp)
+                    ).padding(horizontal = 5.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "Venta #999",
+                    fontSize = designTokens.typography.textSmall,
+                    color = Color(0xFF757575),
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
+            Text(
+                text = "Venta",
+                fontSize = designTokens.typography.bodyFontSize,
+                color = Color.Gray,
+                fontFamily = FontFamily.SansSerif
+            )
+            Text(
+                text = "•",
+                fontSize = designTokens.typography.bodyFontSize,
+                color = Color.Gray,
+            )
+            Text(
+                text = "Venta mostrador",
+                fontSize = designTokens.typography.bodyFontSize,
+                color = Color.Gray,
+                fontFamily = FontFamily.SansSerif
+            )
+        }
+    }
 }
 
 @Composable

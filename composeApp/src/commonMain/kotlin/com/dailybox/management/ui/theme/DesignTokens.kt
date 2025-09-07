@@ -40,7 +40,8 @@ object AppDesign {
             primaryContentFontSize = 28.sp,
             supportingContentFontSize = 14.sp,
             bottomBarLabelSize = 12.sp,
-            textButtonFabFontSize = 16.sp
+            textButtonFabFontSize = 16.sp,
+            textSmall = 14.sp,
         ),
         components = ComponentTokens(
             dashboardCardHeight = 180.dp,
@@ -85,7 +86,8 @@ object AppDesign {
             primaryContentFontSize = 32.sp,
             supportingContentFontSize = 16.sp,
             bottomBarLabelSize = 14.sp,
-            textButtonFabFontSize = 20.sp
+            textButtonFabFontSize = 20.sp,
+            textSmall = 12.sp,
         ),
         components = ComponentTokens(
             dashboardCardHeight = 220.dp,
@@ -130,7 +132,8 @@ object AppDesign {
             primaryContentFontSize = 36.sp,
             supportingContentFontSize = 18.sp,
             bottomBarLabelSize = 16.sp,
-            textButtonFabFontSize = 22.sp
+            textButtonFabFontSize = 22.sp,
+            textSmall = 14.sp,
         ),
         components = ComponentTokens(
             dashboardCardHeight = 250.dp,
@@ -177,6 +180,7 @@ data class TypographyTokens(
     val supportingContentFontSize: TextUnit,
     val bottomBarLabelSize: TextUnit,
     val textButtonFabFontSize: TextUnit,
+    val textSmall: TextUnit
 )
 
 data class ComponentTokens(

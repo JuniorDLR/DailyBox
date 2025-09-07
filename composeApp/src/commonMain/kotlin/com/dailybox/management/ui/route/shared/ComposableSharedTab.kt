@@ -683,7 +683,7 @@ fun InfoCard(
                         fontWeight = FontWeight.Bold,
                         fontSize = designTokens.typography.bodyFontSize,
                         fontFamily = FontFamily.SansSerif,
-                        color = Color(0xFF333333)
+                        color = Color(color = 0xFF333333)
                     )
                     Box(
                         modifier = Modifier

@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,7 +69,6 @@ import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesType
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.ui.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.ui.route.shared.SearchCustomShared
-import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputBorderColor
@@ -154,15 +154,11 @@ fun ActionButtonSales(designTokens: DesignTokens) {
 
 @Composable
 fun CreditSection(designTokens: DesignTokens) {
-    SharedCardDesign(
-        modifier = Modifier
-            .fillMaxWidth(),
+    SalesBoxShared(
         designTokens = designTokens,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardPadding),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -224,14 +220,12 @@ fun TypeSales(
     salesViewModel: SalesViewModel,
     salesUIState: SalesUIState
 ) {
-    SharedCardDesign(
-        modifier = Modifier.fillMaxWidth(),
+    SalesBoxShared(
         designTokens = designTokens
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardPadding),
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -329,14 +323,12 @@ fun TypeSection(
 
 @Composable
 fun DateSales(designTokens: DesignTokens) {
-    SharedCardDesign(
-        modifier = Modifier.fillMaxWidth(),
+    SalesBoxShared(
         designTokens = designTokens
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardPadding),
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -619,21 +611,27 @@ fun SectionTitle(title: String, designTokens: DesignTokens) {
 }
 
 @Composable
-fun ProductSelector(designTokens: DesignTokens) {
+fun SalesBoxShared(designTokens: DesignTokens, content: @Composable (BoxScope) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(
                 color = Color.White,
-                shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
+                shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing)
             )
             .border(
-                1.dp,
-                Color.LightGray,
+                width = 1.dp,
+                color = Color.LightGray,
                 shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing)
             )
-            .padding(designTokens.spacing.cardPadding)
-    ) {
+            .padding(all = designTokens.spacing.cardPadding),
+        content = content
+    )
+}
+
+@Composable
+fun ProductSelector(designTokens: DesignTokens) {
+    SalesBoxShared(designTokens = designTokens) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(designTokens.spacing.cardPadding),

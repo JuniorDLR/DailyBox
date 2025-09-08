@@ -2,6 +2,7 @@ package com.dailybox.management.ui.authentication.signup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeContentPadding
@@ -21,6 +22,7 @@ import com.dailybox.management.ui.authentication.shared.HeaderLS
 import com.dailybox.management.ui.authentication.shared.InputDataShared
 import com.dailybox.management.ui.authentication.shared.InputShared
 import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import org.koin.compose.viewmodel.koinViewModel
@@ -45,13 +47,15 @@ fun SignUpScreen(
     }
 }
 
+
 @Composable
-fun SignUpBody(
+fun SignUpFormContent(
+    isCompact: Boolean,
+    signUpUIState: SignUpUIState,
     sigUpViewModel: SigUpViewModel,
-    onLoginClicked: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass,
+    designTokens: DesignTokens,
+    onLoginClicked: () -> Unit
 ) {
-    val signUpUIState by sigUpViewModel.signUpUIState.collectAsState()
 
     val userName = signUpUIState.username
     val usernameError = signUpUIState.usernameError
@@ -63,13 +67,14 @@ fun SignUpBody(
     val confirmPasswordError = signUpUIState.confirmPasswordError
 
     val isLoading = signUpUIState.signUpProcessState == ProcessState.Loading
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
-
-
     AuthFormShared(
         modifier = Modifier,
         formContent = {
-            item { HeaderLS(isLogin = false) }
+            item {
+                if (isCompact) {
+                    HeaderLS(isLogin = false)
+                }
+            }
             item {
                 InputShared(
                     inputDataShared = InputDataShared(
@@ -136,6 +141,58 @@ fun SignUpBody(
             }
         },
     )
+
+}
+
+@Composable
+fun SignUpBody(
+    sigUpViewModel: SigUpViewModel,
+    onLoginClicked: () -> Unit,
+    widthSizeClass: WindowWidthSizeClass,
+) {
+    val signUpUIState by sigUpViewModel.signUpUIState.collectAsState()
+    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    when (widthSizeClass) {
+        WindowWidthSizeClass.Compact -> {
+            SignUpFormContent(
+                signUpUIState = signUpUIState,
+                sigUpViewModel = sigUpViewModel,
+                designTokens = designTokens,
+                onLoginClicked = onLoginClicked,
+                isCompact = true
+            )
+        }
+
+        else -> {
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.weight(weight = 1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    HeaderLS(isLogin = false)
+                }
+
+                Box(
+                    modifier = Modifier.weight(weight = 1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SignUpFormContent(
+                        signUpUIState = signUpUIState,
+                        sigUpViewModel = sigUpViewModel,
+                        designTokens = designTokens,
+                        onLoginClicked = onLoginClicked,
+                        isCompact = false
+                    )
+                }
+
+            }
+
+        }
+    }
 
 
 }

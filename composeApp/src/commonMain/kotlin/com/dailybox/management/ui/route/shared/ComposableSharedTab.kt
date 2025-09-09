@@ -28,6 +28,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -105,50 +106,73 @@ fun SharedExtendedFab(
     text: String,
     onAdd: () -> Unit,
     icon: ImageVector = Icons.Default.Add,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    isRail: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(if (isPressed) 0.96f else 1f, label = "fabScale")
 
-    ExtendedFloatingActionButton(
-        onClick = onAdd,
-        icon = {
+
+    val fabModifier = Modifier
+        .scale(scale)
+        .padding(
+            horizontal = designTokens.spacing.verticalItemSpacing,
+            vertical = designTokens.spacing.verticalItemSpacing
+        )
+        .graphicsLayer {
+            shadowElevation = designTokens.spacing.dialogPadding.toPx()
+            shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+            clip = true
+        }
+
+    if (isRail) {
+        FloatingActionButton(
+            onClick = onAdd,
+            containerColor = fabBackground,
+            contentColor = fabTextColor,
+            shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = designTokens.spacing.verticalItemSpacing,
+                pressedElevation = designTokens.spacing.cardPadding
+            ),
+            modifier = fabModifier,
+            interactionSource = interactionSource
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = text,
-                modifier = Modifier.size(designTokens.components.dashboardIconSize)
+                modifier = Modifier.size(designTokens.components.bottomBarIconSize)
             )
-        },
-        text = {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                fontSize = designTokens.typography.textButtonFabFontSize
-            )
-        },
-        containerColor = fabBackground,
-        contentColor = fabTextColor,
-        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
-        elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = designTokens.spacing.verticalItemSpacing,
-            pressedElevation = designTokens.spacing.cardPadding,
-            focusedElevation = designTokens.spacing.verticalItemSpacing,
-            hoveredElevation = designTokens.spacing.verticalItemSpacing
-        ),
-        modifier = Modifier
-            .scale(scale)
-            .padding(
-                horizontal = designTokens.spacing.verticalItemSpacing,
-                vertical = designTokens.spacing.verticalItemSpacing
-            )
-            .graphicsLayer {
-                shadowElevation = designTokens.spacing.dialogPadding.toPx()
-                shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape)
-                clip = true
+        }
+    } else {
+        ExtendedFloatingActionButton(
+            onClick = onAdd,
+            icon = {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(designTokens.components.dashboardIconSize)
+                )
             },
-        interactionSource = interactionSource
-    )
+            text = {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    fontSize = designTokens.typography.textButtonFabFontSize
+                )
+            },
+            containerColor = fabBackground,
+            contentColor = fabTextColor,
+            shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = designTokens.spacing.verticalItemSpacing,
+                pressedElevation = designTokens.spacing.cardPadding
+            ),
+            modifier = fabModifier,
+            interactionSource = interactionSource
+        )
+    }
 }
 
 @Composable
@@ -156,7 +180,8 @@ fun MainFabForTab(
     selectedTab: MainTab,
     onAdd: () -> Unit,
     productUIState: ProductUIState,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    isRail: Boolean = false
 ) {
     val productNameTab =
         if (productUIState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
@@ -164,19 +189,22 @@ fun MainFabForTab(
         INVENTORY -> SharedExtendedFab(
             text = productNameTab,
             onAdd = onAdd,
-            designTokens = designTokens
+            designTokens = designTokens,
+            isRail = isRail
         )
 
         SALES -> SharedExtendedFab(
             text = "Agregar ventas",
             onAdd = onAdd,
-            designTokens = designTokens
+            designTokens = designTokens,
+            isRail = isRail
         )
 
         DEBT -> SharedExtendedFab(
             text = "Agregar moroso",
             onAdd = onAdd,
-            designTokens = designTokens
+            designTokens = designTokens,
+            isRail = isRail
         )
 
         else -> {}
@@ -227,7 +255,7 @@ fun TopAppBarShared(
                     InfoDefaulter(
                         title = "Activos: ",
                         value = "4",
-                        designTokens = designTokens
+                        designTokens = designTokens,
                     )
                 }
 
@@ -304,39 +332,64 @@ fun TopAppBarShared(
 fun InfoDefaulter(
     title: String,
     value: String,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    isRail: Boolean = false
+
 ) {
-    Box(modifier = Modifier.padding(end = designTokens.spacing.verticalItemSpacing)) {
-        Row(
-            modifier = Modifier
-                .background(
-                    color = Color(color = 0XFFe0f1ed),
-                    shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
+    Box(
+        modifier = Modifier
+            .padding(end = if (isRail) 0.dp else designTokens.spacing.verticalItemSpacing)
+    ) {
+        if (isRail) {
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = Color(color = 0XFFe0f1ed),
+                        shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
+                    )
+                    .padding(all = designTokens.spacing.verticalCardContentSpacing),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = value,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    color = loginButtonBackground,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = FontFamily.SansSerif
                 )
-                .padding(all = designTokens.spacing.verticalCardContentSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
-        ) {
-            Image(
-                painter = painterResource(resource = Res.drawable.ic_debt),
-                contentDescription = "Warning",
-                colorFilter = ColorFilter.tint(color = loginButtonBackground),
-                modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
-            )
-            Text(
-                text = title,
-                fontSize = designTokens.typography.bodyFontSize,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
-                color = loginButtonBackground
-            )
-            Text(
-                text = value,
-                fontSize = designTokens.typography.bodyFontSize,
-                color = loginButtonBackground,
-                fontWeight = FontWeight.Normal,
-                fontFamily = FontFamily.SansSerif
-            )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .background(
+                        color = Color(color = 0XFFe0f1ed),
+                        shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
+                    )
+                    .padding(all = designTokens.spacing.verticalCardContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+            ) {
+                Image(
+                    painter = painterResource(resource = Res.drawable.ic_debt),
+                    contentDescription = "Warning",
+                    colorFilter = ColorFilter.tint(color = loginButtonBackground),
+                    modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
+                )
+                Text(
+                    text = title,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Bold,
+                    color = loginButtonBackground
+                )
+                Text(
+                    text = value,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    color = loginButtonBackground,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
         }
     }
 }

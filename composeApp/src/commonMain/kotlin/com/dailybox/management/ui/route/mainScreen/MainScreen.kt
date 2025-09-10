@@ -6,14 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -216,7 +219,16 @@ fun MainScreen(
     } else {
 
         var expanded by remember { mutableStateOf(value = false) }
-        Column(modifier = Modifier.fillMaxSize()) {
+        val showLine = when (mainUIState.selectedTab) {
+            DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
+            PROFILE -> false
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(color = appBackgroundColor)
+                .windowInsetsPadding(insets = WindowInsets.safeDrawing)
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -249,6 +261,7 @@ fun MainScreen(
                                             modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
                                         )
                                     }
+
                                 }
 
                                 REPORTS -> {
@@ -268,6 +281,7 @@ fun MainScreen(
                                         designTokens = designTokens,
                                         isRail = true
                                     )
+
                                 }
 
                                 else -> {}
@@ -296,12 +310,13 @@ fun MainScreen(
                                             debtViewModel.showDialog(showDialog = true)
                                         }
 
+
                                         else -> {}
                                     }
                                 },
                                 designTokens = designTokens
                             )
-                            if (showNavigationRail) {
+                            if (showLine) {
                                 HorizontalDivider(
                                     modifier = Modifier
                                         .fillMaxWidth()

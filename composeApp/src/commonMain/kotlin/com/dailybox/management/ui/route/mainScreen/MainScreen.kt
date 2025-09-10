@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +36,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,6 +97,7 @@ import dailybox.composeapp.generated.resources.tab_inventory
 import dailybox.composeapp.generated.resources.tab_profile
 import dailybox.composeapp.generated.resources.tab_reports
 import dailybox.composeapp.generated.resources.tab_sales
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -262,7 +266,7 @@ fun MainScreen(
                                         title = "Activos: ",
                                         value = "4",
                                         designTokens = designTokens,
-                                        isRail=true
+                                        isRail = true
                                     )
                                 }
 
@@ -297,12 +301,14 @@ fun MainScreen(
                                 },
                                 designTokens = designTokens
                             )
-                            HorizontalDivider(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(height = 1.dp),
-                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                            )
+                            if (showNavigationRail) {
+                                HorizontalDivider(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(height = 1.dp),
+                                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                                )
+                            }
                         }
                     }
                 )
@@ -344,6 +350,16 @@ fun NavigationSideBar(
     onTabSelected: (MainTab) -> Unit,
     header: @Composable (ColumnScope) -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+
+    val requesters = remember {
+        MainTab.entries.associateWith { BringIntoViewRequester() }
+    }
+
+    LaunchedEffect(mainUIState.selectedTab) {
+        delay(timeMillis = 200)
+        requesters[mainUIState.selectedTab]?.bringIntoView()
+    }
     val navItems = listOf(
         BottomNavItem(
             tab = DASHBOARD,
@@ -404,13 +420,18 @@ fun NavigationSideBar(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .verticalScroll(state = rememberScrollState()),
+                .verticalScroll(state = scrollState),
             verticalArrangement = Arrangement.spacedBy(space = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             navItems.forEach { item ->
                 val isSelected = mainUIState.selectedTab == item.tab
                 NavigationRailItem(
+                    modifier = Modifier.bringIntoViewRequester(
+                        bringIntoViewRequester = requesters.getValue(
+                            key = item.tab
+                        )
+                    ),
                     selected = isSelected,
                     onClick = {
                         onTabSelected(item.tab)

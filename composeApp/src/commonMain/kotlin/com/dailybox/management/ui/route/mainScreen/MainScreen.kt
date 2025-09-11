@@ -7,14 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -227,7 +229,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(color = appBackgroundColor)
-                .windowInsetsPadding(insets = WindowInsets.safeDrawing)
+
         ) {
             Row(
                 modifier = Modifier
@@ -427,6 +429,7 @@ fun NavigationSideBar(
         modifier = Modifier
             .width(width = 80.dp)
             .fillMaxHeight()
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical))
             .background(color = MaterialTheme.colorScheme.inverseSurface)
             .offset(x = (-1).dp),
         header = header,

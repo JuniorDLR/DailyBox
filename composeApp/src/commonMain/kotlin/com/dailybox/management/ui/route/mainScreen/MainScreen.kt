@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +36,7 @@ import androidx.compose.material3.NavigationRailItemColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -68,6 +72,7 @@ import com.dailybox.management.ui.route.screentab.profileScreen.ProfileScreen
 import com.dailybox.management.ui.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.ui.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.ui.route.screentab.debtScreen.viewmodel.DebtViewModel
+import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.DialogActionShared
@@ -106,18 +111,16 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    mainViewModel: MainViewModel,
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
     debtViewModel: DebtViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel = koinViewModel(),
     widthSizeClass: WindowWidthSizeClass,
+    mainViewModel: MainViewModel
 ) {
-    val designTokens = getAppDesignTokens(widthSizeClass)
-    val showNavigationRail = widthSizeClass != WindowWidthSizeClass.Compact
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-
+    val showNavigationRail = widthSizeClass != WindowWidthSizeClass.Compact
 
     val sampleTopSellingProducts = listOf(
         SoldProduct("Café Espresso", 1250),
@@ -141,191 +144,26 @@ fun MainScreen(
         PROFILE -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     }
 
-
     if (!showNavigationRail) {
-        Scaffold(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = appBackgroundColor,
-            topBar = {
-                if (!showNavigationRail) {
-                    MainTopBar(
-                        mainViewModel = mainViewModel,
-                        selectedTab = mainUIState.selectedTab,
-                        scrollBehavior = scrollBehavior,
-                        navigationTo = { route ->
-                            mainViewModel.navigateTo(route = route)
-                        },
-                        widthSizeClass = widthSizeClass
-                    )
-                }
-            },
-            bottomBar = {
-                if (!showNavigationRail) {
-                    MainBottomNavigation(
-                        selectedTab = mainUIState.selectedTab,
-                        onTabSelected = mainViewModel::onTabSelected,
-                        designTokens = designTokens
-                    )
-                }
-            },
-            floatingActionButton = {
-                if (!showNavigationRail) {
-                    MainFabForTab(
-                        productUIState = productUIState,
-                        selectedTab = mainUIState.selectedTab,
-                        onAdd = {
-                            when (mainUIState.selectedTab) {
-                                INVENTORY -> {
-                                    if (productUIState.tab == TabField.PRODUCT) {
-                                        mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
-                                    } else {
-                                        mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)
-                                    }
-                                }
-
-                                SALES -> {
-                                    mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
-                                }
-
-                                DEBT -> {
-                                    debtViewModel.showDialog(showDialog = true)
-                                }
-
-                                else -> {}
-                            }
-                        },
-                        designTokens = designTokens
-                    )
-                }
-            },
-            floatingActionButtonPosition = FabPosition.End,
-        ) { paddingValues ->
-
-            MainContent(
-                widthSizeClass = widthSizeClass,
-                selectedTab = mainUIState.selectedTab,
-                mainViewModel = mainViewModel,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-
-            )
-        }
+        CompactLayout(
+            mainViewModel = mainViewModel,
+            mainUIState = mainUIState,
+            productUIState = productUIState,
+            widthSizeClass = widthSizeClass,
+            scrollBehavior = scrollBehavior,
+            debtViewModel = debtViewModel,
+            onTabSelected = mainViewModel::onTabSelected,
+            navigateTo = mainViewModel::navigateTo,
+        )
     } else {
-
-        var expanded by remember { mutableStateOf(value = false) }
-        val showLine = when (mainUIState.selectedTab) {
-            DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
-            PROFILE -> false
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(color = appBackgroundColor)
-
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(weight = 1f)
-            ) {
-                MainContent(
-                    selectedTab = mainUIState.selectedTab,
-                    mainViewModel = mainViewModel,
-                    widthSizeClass = widthSizeClass,
-                    modifier = Modifier
-                        .weight(weight = 1f)
-                        .fillMaxHeight()
-                )
-                NavigationSideBar(
-                    designTokens = designTokens,
-                    mainUIState = mainUIState,
-                    onTabSelected = { tab -> mainViewModel.onTabSelected(tab = tab) },
-                    header = {
-                        Column(
-                            modifier = Modifier,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(space = 5.dp)
-                        ) {
-                            when (mainUIState.selectedTab) {
-                                DASHBOARD, INVENTORY -> {
-                                    IconButton(onClick = { expanded = !expanded }) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Menu,
-                                            contentDescription = "Buscar",
-                                            modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
-                                        )
-                                    }
-
-                                }
-
-                                REPORTS -> {
-                                    IconButton(onClick = {}) {
-                                        Image(
-                                            painter = painterResource(resource = Res.drawable.ic_download),
-                                            contentDescription = "Descargar",
-                                            colorFilter = ColorFilter.tint(color = fabBackground)
-                                        )
-                                    }
-                                }
-
-                                DEBT -> {
-                                    InfoDefaulter(
-                                        title = "Activos: ",
-                                        value = "4",
-                                        designTokens = designTokens,
-                                        isRail = true
-                                    )
-
-                                }
-
-                                else -> {}
-
-                            }
-
-                            MainFabForTab(
-                                isRail = true,
-                                productUIState = productUIState,
-                                selectedTab = mainUIState.selectedTab,
-                                onAdd = {
-                                    when (mainUIState.selectedTab) {
-                                        INVENTORY -> {
-                                            if (productUIState.tab == TabField.PRODUCT) {
-                                                mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
-                                            } else {
-                                                mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)
-                                            }
-                                        }
-
-                                        SALES -> {
-                                            mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
-                                        }
-
-                                        DEBT -> {
-                                            debtViewModel.showDialog(showDialog = true)
-                                        }
-
-
-                                        else -> {}
-                                    }
-                                },
-                                designTokens = designTokens
-                            )
-                            if (showLine) {
-                                HorizontalDivider(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(height = 1.dp),
-                                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                                )
-                            }
-                        }
-                    }
-                )
-            }
-        }
+        ExpandedLayout(
+            mainViewModel = mainViewModel,
+            mainUIState = mainUIState,
+            productUIState = productUIState,
+            debtViewModel = debtViewModel,
+            widthSizeClass = widthSizeClass,
+            onTabSelected = mainViewModel::onTabSelected
+        )
     }
 
 
@@ -337,11 +175,10 @@ fun MainScreen(
                 TopSellingProductsDialogContent(
                     products = sampleTopSellingProducts, onClose = {
                         mainViewModel.dismissDialog()
-                    }, designTokens = designTokens
+                    }, designTokens = getAppDesignTokens(widthSizeClass)
                 )
             })
         }
-
 
         InventoryOption.AmountHighToLow -> {}
         InventoryOption.AmountLowToHigh -> {}
@@ -352,7 +189,206 @@ fun MainScreen(
         InventoryOption.PriceLowToHigh -> {}
         null -> {}
     }
+}
 
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CompactLayout(
+    mainViewModel: MainViewModel,
+    mainUIState: MainUIState,
+    productUIState: ProductUIState,
+    widthSizeClass: WindowWidthSizeClass,
+    scrollBehavior: TopAppBarScrollBehavior,
+    modifier: Modifier = Modifier,
+    onTabSelected: (MainTab) -> Unit,
+    navigateTo: (String) -> Unit,
+    debtViewModel: DebtViewModel
+) {
+    val designTokens = getAppDesignTokens(widthSizeClass)
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = appBackgroundColor,
+        topBar = {
+            MainTopBar(
+                mainViewModel = mainViewModel,
+                selectedTab = mainUIState.selectedTab,
+                scrollBehavior = scrollBehavior,
+                navigationTo = navigateTo,
+                widthSizeClass = widthSizeClass
+            )
+        },
+        bottomBar = {
+            MainBottomNavigation(
+                selectedTab = mainUIState.selectedTab,
+                onTabSelected = onTabSelected,
+                designTokens = designTokens
+            )
+        },
+        floatingActionButton = {
+            MainFabForTab(
+                productUIState = productUIState,
+                selectedTab = mainUIState.selectedTab,
+                onAdd = {
+                    when (mainUIState.selectedTab) {
+                        INVENTORY -> {
+                            if (productUIState.tab == TabField.PRODUCT) {
+                                navigateTo(AppScreen.AddProduct.route)
+                            } else {
+                                navigateTo(AppScreen.AddStockScreen.route)
+                            }
+                        }
+
+                        SALES -> {
+                            navigateTo(AppScreen.AddSalesScreen.route)
+                        }
+
+                        DEBT -> {
+                            debtViewModel.showDialog(showDialog = true)
+                        }
+
+                        else -> {}
+                    }
+                },
+                designTokens = designTokens
+            )
+        },
+        floatingActionButtonPosition = FabPosition.End,
+    ) { paddingValues ->
+        MainContent(
+            widthSizeClass = widthSizeClass,
+            selectedTab = mainUIState.selectedTab,
+            mainViewModel = mainViewModel,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        )
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExpandedLayout(
+    mainViewModel: MainViewModel,
+    mainUIState: MainUIState,
+    productUIState: ProductUIState,
+    debtViewModel: DebtViewModel,
+    widthSizeClass: WindowWidthSizeClass,
+    modifier: Modifier = Modifier,
+    onTabSelected: (MainTab) -> Unit
+) {
+    val designTokens = getAppDesignTokens(widthSizeClass)
+    var expanded by remember { mutableStateOf(value = false) }
+    val showLine = when (mainUIState.selectedTab) {
+        DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
+        PROFILE -> false
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(color = appBackgroundColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(weight = 1f)
+        ) {
+            MainContent(
+                selectedTab = mainUIState.selectedTab,
+                mainViewModel = mainViewModel,
+                widthSizeClass = widthSizeClass,
+                modifier = Modifier
+                    .weight(weight = 1f)
+                    .fillMaxHeight()
+            )
+            NavigationSideBar(
+                designTokens = designTokens,
+                mainUIState = mainUIState,
+                onTabSelected = onTabSelected,
+                header = {
+                    Column(
+                        modifier = Modifier
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .padding(top = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(space = 5.dp)
+                    )  {
+                        when (mainUIState.selectedTab) {
+                            DASHBOARD, INVENTORY -> {
+                                IconButton(onClick = { expanded = !expanded }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Menu,
+                                        contentDescription = "Buscar",
+                                        modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
+                                    )
+                                }
+                            }
+
+                            REPORTS -> {
+                                IconButton(onClick = {}) {
+                                    Image(
+                                        painter = painterResource(resource = Res.drawable.ic_download),
+                                        contentDescription = "Descargar",
+                                        colorFilter = ColorFilter.tint(color = fabBackground)
+                                    )
+                                }
+                            }
+
+                            DEBT -> {
+                                InfoDefaulter(
+                                    title = "Activos: ",
+                                    value = "4",
+                                    designTokens = designTokens,
+                                    isRail = true
+                                )
+                            }
+
+                            else -> {}
+                        }
+                        MainFabForTab(
+                            isRail = true,
+                            productUIState = productUIState,
+                            selectedTab = mainUIState.selectedTab,
+                            onAdd = {
+                                when (mainUIState.selectedTab) {
+                                    INVENTORY -> {
+                                        if (productUIState.tab == TabField.PRODUCT) {
+                                            mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
+                                        } else {
+                                            mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)
+                                        }
+                                    }
+
+                                    SALES -> {
+                                        mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
+                                    }
+
+                                    DEBT -> {
+                                        debtViewModel.showDialog(showDialog = true)
+                                    }
+
+                                    else -> {}
+                                }
+                            },
+                            designTokens = designTokens
+                        )
+                        if (showLine) {
+                            HorizontalDivider(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(height = 1.dp),
+                                thickness = DividerDefaults.Thickness,
+                                color = Color(0xFFE5E7EB)
+                            )
+                        }
+                    }
+                }
+            )
+        }
+    }
 }
 
 @Composable

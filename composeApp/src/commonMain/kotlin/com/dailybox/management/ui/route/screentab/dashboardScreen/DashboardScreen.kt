@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,8 +42,8 @@ import org.jetbrains.compose.resources.painterResource
 
 
 @Composable
-fun DashboardScreen(modifier: Modifier, widthSizeClass: WindowWidthSizeClass) {
-    val designTokens = getAppDesignTokens(widthSizeClass)
+fun DashboardScreen(modifier: Modifier, windowSizeClass: WindowSizeClass) {
+    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
     Box(modifier = modifier) {
         DashboardBody(designTokens = designTokens)
     }

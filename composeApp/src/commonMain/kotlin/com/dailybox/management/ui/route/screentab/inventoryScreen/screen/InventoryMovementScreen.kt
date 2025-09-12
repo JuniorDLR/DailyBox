@@ -18,7 +18,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,14 +60,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun InventoryMovementScreen(
     onBackClick: () -> Unit,
     inventoryViewModel: InventoryViewModel = koinViewModel(),
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
     Box(
         modifier = Modifier,
         contentAlignment = Alignment.Center
     ) {
         InventoryMovementBody(
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             onBackClick = onBackClick,
             inventoryViewModel = inventoryViewModel
         )
@@ -78,11 +78,11 @@ fun InventoryMovementScreen(
 fun InventoryMovementBody(
     onBackClick: () -> Unit,
     inventoryViewModel: InventoryViewModel,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
 
     val movementUIState by inventoryViewModel.movementUIState.collectAsState()
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     HandledCustomScreen(
         title = "Movimientos de Inventario",

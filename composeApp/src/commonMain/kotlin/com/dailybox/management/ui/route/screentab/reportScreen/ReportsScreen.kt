@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,18 +39,18 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ReportsScreen(
     reportViewModel: ReportViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
 
     Box(modifier = modifier) {
-        ReportBody(reportViewModel = reportViewModel, widthSizeClass = widthSizeClass)
+        ReportBody(reportViewModel = reportViewModel, windowSizeClass = windowSizeClass)
     }
 
 }
 
 @Composable
-fun ReportBody(reportViewModel: ReportViewModel, widthSizeClass: WindowWidthSizeClass) {
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClass) {
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     val reportUIState by reportViewModel.reportUIState.collectAsState()
 

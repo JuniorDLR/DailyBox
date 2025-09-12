@@ -11,7 +11,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,16 +30,16 @@ import com.dailybox.management.ui.theme.borderCard
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
 import com.dailybox.management.ui.theme.modalDangerButtonBackground
-import com.dailybox.management.utils.NumberFormatter
+import com.dailybox.management.util.NumberFormatter
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DetailDebtScreen(
     debtViewModel: DebtViewModel = koinViewModel(),
     onBackClick: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = Modifier.fillMaxSize()) {
         DetailDebtBody(
             onBackClick = onBackClick,

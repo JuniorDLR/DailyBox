@@ -39,7 +39,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,25 +85,25 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AddSalesScreen(
     salesViewModel: SalesViewModel = koinViewModel(),
     onBackClick: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         AddSalesBody(
             salesViewModel = salesViewModel,
             onBackClick = onBackClick,
-            widthSizeClass = widthSizeClass
+            windowSizeClass = windowSizeClass
         )
     }
 }
 
 @Composable
 fun AddSalesBody(
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     onBackClick: () -> Unit,
     salesViewModel: SalesViewModel
 ) {
     val salesUIState by salesViewModel.salesUIState.collectAsState()
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
 
     HandledCustomScreen(

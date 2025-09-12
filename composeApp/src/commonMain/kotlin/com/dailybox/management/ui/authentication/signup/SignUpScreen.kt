@@ -5,16 +5,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.dailybox.management.ui.authentication.login.ProcessState
 import com.dailybox.management.ui.authentication.shared.AuthFormShared
 import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
@@ -25,13 +28,14 @@ import com.dailybox.management.ui.authentication.shared.RegisterOrLogInText
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.getAppDesignTokens
+import com.dailybox.management.util.DeviceConfiguration
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SignUpScreen(
     sigUpViewModel: SigUpViewModel = koinViewModel(),
     onLoginClicked: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
 ) {
     Box(
         modifier = Modifier
@@ -40,7 +44,7 @@ fun SignUpScreen(
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
         SignUpBody(
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             sigUpViewModel = sigUpViewModel,
             onLoginClicked = onLoginClicked,
         )
@@ -54,7 +58,8 @@ fun SignUpFormContent(
     signUpUIState: SignUpUIState,
     sigUpViewModel: SigUpViewModel,
     designTokens: DesignTokens,
-    onLoginClicked: () -> Unit
+    onLoginClicked: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     val userName = signUpUIState.username
@@ -68,7 +73,8 @@ fun SignUpFormContent(
 
     val isLoading = signUpUIState.signUpProcessState == ProcessState.Loading
     AuthFormShared(
-        modifier = Modifier,
+        modifier = modifier,
+        designTokens = designTokens,
         formContent = {
             item {
                 if (isCompact) {
@@ -139,7 +145,7 @@ fun SignUpFormContent(
                     onRegisterClicked = {}
                 )
             }
-        },
+        }
     )
 
 }
@@ -148,22 +154,25 @@ fun SignUpFormContent(
 fun SignUpBody(
     sigUpViewModel: SigUpViewModel,
     onLoginClicked: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
 ) {
     val signUpUIState by sigUpViewModel.signUpUIState.collectAsState()
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
-    when (widthSizeClass) {
-        WindowWidthSizeClass.Compact -> {
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val deviceConfiguration =
+        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+
+    when (deviceConfiguration) {
+        DeviceConfiguration.MOBILE_PORTRAIT -> {
             SignUpFormContent(
+                isCompact = true,
                 signUpUIState = signUpUIState,
                 sigUpViewModel = sigUpViewModel,
                 designTokens = designTokens,
                 onLoginClicked = onLoginClicked,
-                isCompact = true
             )
         }
 
-        else -> {
+        DeviceConfiguration.MOBILE_LANDSCAPE -> {
 
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -181,16 +190,31 @@ fun SignUpBody(
                     contentAlignment = Alignment.Center
                 ) {
                     SignUpFormContent(
+                        isCompact = false,
                         signUpUIState = signUpUIState,
                         sigUpViewModel = sigUpViewModel,
                         designTokens = designTokens,
                         onLoginClicked = onLoginClicked,
-                        isCompact = false
                     )
                 }
 
             }
 
+        }
+
+        DeviceConfiguration.TABLET_PORTRAIT,
+        DeviceConfiguration.TABLET_LANDSCAPE,
+        DeviceConfiguration.DESKTOP -> {
+            Box(modifier = Modifier.widthIn(max = 540.dp)) {
+                SignUpFormContent(
+                    modifier = Modifier.padding(top = 48.dp),
+                    signUpUIState = signUpUIState,
+                    sigUpViewModel = sigUpViewModel,
+                    designTokens = designTokens,
+                    onLoginClicked = onLoginClicked,
+                    isCompact = true
+                )
+            }
         }
     }
 

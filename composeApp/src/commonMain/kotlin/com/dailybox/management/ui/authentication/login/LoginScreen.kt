@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -23,7 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,15 +47,16 @@ import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.inputIconErrorColor
+import com.dailybox.management.util.DeviceConfiguration
 import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel = koinViewModel(),
-    widthSizeClass: WindowWidthSizeClass,
     onRegisterClicked: () -> Unit,
-    onNavigateToHome: () -> Unit
+    onNavigateToHome: () -> Unit,
+    windowSizeClass: WindowSizeClass
 ) {
 
     Box(
@@ -64,7 +66,7 @@ fun LoginScreen(
             .safeContentPadding(), contentAlignment = Alignment.Center
     ) {
         LoginBody(
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             loginViewModel = loginViewModel,
             onRegisterClicked = onRegisterClicked,
             onNavigateToHome = onNavigateToHome
@@ -75,47 +77,71 @@ fun LoginScreen(
 
 @Composable
 fun LoginBody(
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     loginViewModel: LoginViewModel,
     onRegisterClicked: () -> Unit,
     onNavigateToHome: () -> Unit
 ) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
-     val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val deviceConfiguration =
+        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
 
-    when (widthSizeClass) {
-        WindowWidthSizeClass.Compact -> {
+    when (deviceConfiguration) {
+        DeviceConfiguration.MOBILE_PORTRAIT -> {
             AuthFormContent(
+                isCompact = true,
                 loginUIState = loginUIState,
                 loginViewModel = loginViewModel,
-                isCompact = true,
                 onRegisterClicked = onRegisterClicked,
                 onNavigateToHome = onNavigateToHome,
-                designTokens=designTokens
+                designTokens = designTokens
             )
         }
 
-        else -> {
-            // PANTALLA ANCHA (Medium y Expanded):
+        DeviceConfiguration.MOBILE_LANDSCAPE -> {
             Row(
                 modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
             ) {
-
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.weight(weight = 1f),
+                    contentAlignment = Alignment.Center
+                ) {
                     HeaderLS(isLogin = true)
                 }
 
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.weight(weight = 1f),
+                    contentAlignment = Alignment.Center
+                ) {
                     AuthFormContent(
                         isCompact = false,
                         loginUIState = loginUIState,
                         loginViewModel = loginViewModel,
                         onRegisterClicked = onRegisterClicked,
                         onNavigateToHome = onNavigateToHome,
-                        designTokens = designTokens
+                        designTokens = designTokens,
                     )
                 }
+            }
+
+        }
+
+        DeviceConfiguration.TABLET_PORTRAIT,
+        DeviceConfiguration.TABLET_LANDSCAPE,
+        DeviceConfiguration.DESKTOP -> {
+            Box(modifier = Modifier.widthIn(max = 540.dp)) {
+                AuthFormContent(
+                    modifier = Modifier.padding(top = 48.dp),
+                    isCompact = true,
+                    loginUIState = loginUIState,
+                    loginViewModel = loginViewModel,
+                    onRegisterClicked = onRegisterClicked,
+                    onNavigateToHome = onNavigateToHome,
+                    designTokens = designTokens
+                )
             }
         }
     }
@@ -125,6 +151,7 @@ fun LoginBody(
 
 @Composable
 fun AuthFormContent(
+    modifier: Modifier = Modifier,
     isCompact: Boolean,
     loginUIState: LoginUIState,
     loginViewModel: LoginViewModel,
@@ -138,7 +165,8 @@ fun AuthFormContent(
     val isError = loginUIState.isError
 
     AuthFormShared(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
+        designTokens = designTokens,
         formContent = {
             if (isCompact) {
                 item { HeaderLS(isLogin = true) }
@@ -180,7 +208,7 @@ fun AuthFormContent(
                         loginViewModel.onLoginClicked(onNavigateToHome = onNavigateToHome)
                     },
                     isLoading = isLoading,
-                    designTokens =designTokens
+                    designTokens = designTokens
                 )
             }
             item {

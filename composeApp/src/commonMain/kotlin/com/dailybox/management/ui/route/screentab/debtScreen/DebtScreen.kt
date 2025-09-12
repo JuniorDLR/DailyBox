@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,9 +51,9 @@ fun DebtScreen(
     mainViewModel: MainViewModel,
     debtViewModel: DebtViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
 ) {
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = modifier) {
         DebtBody(
             debtViewModel = debtViewModel,

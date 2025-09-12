@@ -16,7 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,18 +31,16 @@ import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 
 @Composable
-fun ProfileScreen(modifier: Modifier = Modifier, widthSizeClass: WindowWidthSizeClass) {
+fun ProfileScreen(modifier: Modifier = Modifier, windowSizeClass: WindowSizeClass) {
     Box(modifier = modifier) {
-        ProfileBody(
-            widthSizeClass = widthSizeClass,
-        )
+        ProfileBody(windowSizeClass = windowSizeClass,)
     }
 }
 
 @Composable
-fun ProfileBody(widthSizeClass: WindowWidthSizeClass) {
+fun ProfileBody(windowSizeClass: WindowSizeClass) {
 
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(all = designTokens.spacing.screenPadding),

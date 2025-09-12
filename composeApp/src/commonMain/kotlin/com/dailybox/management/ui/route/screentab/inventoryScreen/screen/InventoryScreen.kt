@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,6 +45,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.ui.text.font.FontFamily
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.StockUIState
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
@@ -69,24 +69,25 @@ import dailybox.composeapp.generated.resources.ic_warehouse
 fun InventoryScreen(
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
 
     Box(modifier = modifier) {
         ProductsBody(
             inventoryViewModel = inventoryViewModel,
-            widthSizeClass = widthSizeClass
+            windowSizeClass  = windowSizeClass
+
         )
     }
 }
 
 @Composable
 fun ProductsBody(
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     inventoryViewModel: InventoryViewModel
 ) {
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
 
 

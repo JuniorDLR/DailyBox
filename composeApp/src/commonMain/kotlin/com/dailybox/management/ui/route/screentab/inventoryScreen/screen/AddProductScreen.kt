@@ -18,7 +18,7 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,11 +50,11 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AddProductScreen(
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     onBackClick: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
     Box(modifier = Modifier) {
         AddProductBody(
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick,
         )
@@ -65,12 +65,12 @@ fun AddProductScreen(
 fun AddProductBody(
     inventoryViewModel: InventoryViewModel,
     onBackClick: () -> Unit,
-    widthSizeClass: WindowWidthSizeClass
+    windowSizeClass: WindowSizeClass
 ) {
 
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val isLoading = productUIState.productError == ProductError.Loading
-    val designTokens = getAppDesignTokens(widthSizeClass = widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
 
     HandledCustomScreen(

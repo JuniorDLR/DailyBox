@@ -103,13 +103,14 @@ fun InputShared(
 fun AuthFormShared(
     modifier: Modifier = Modifier,
     formContent: LazyListScope.() -> Unit,
-    dialogContent: @Composable (() -> Unit)? = null
+    dialogContent: @Composable (() -> Unit)? = null,
+    designTokens: DesignTokens
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
+            .padding(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         formContent()

@@ -1,5 +1,6 @@
 package com.dailybox.management.ui.theme
 
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
@@ -8,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun getAppDesignTokens(widthSizeClass: WindowWidthSizeClass): DesignTokens {
-    return when (widthSizeClass) {
+fun getAppDesignTokens(windowSizeClass: WindowSizeClass): DesignTokens {
+    return when (windowSizeClass.widthSizeClass) {
         WindowWidthSizeClass.Compact -> AppDesign.Compact
         WindowWidthSizeClass.Medium -> AppDesign.Medium
         WindowWidthSizeClass.Expanded -> AppDesign.Expanded

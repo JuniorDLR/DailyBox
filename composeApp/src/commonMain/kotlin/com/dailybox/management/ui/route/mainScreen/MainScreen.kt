@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -113,14 +114,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MainScreen(
     debtViewModel: DebtViewModel = koinViewModel(),
     inventoryViewModel: InventoryViewModel = koinViewModel(),
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel
 ) {
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val showNavigationRail = widthSizeClass != WindowWidthSizeClass.Compact
+    val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
 
     val sampleTopSellingProducts = listOf(
         SoldProduct("Café Espresso", 1250),
@@ -149,7 +150,7 @@ fun MainScreen(
             mainViewModel = mainViewModel,
             mainUIState = mainUIState,
             productUIState = productUIState,
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             scrollBehavior = scrollBehavior,
             debtViewModel = debtViewModel,
             onTabSelected = mainViewModel::onTabSelected,
@@ -161,7 +162,7 @@ fun MainScreen(
             mainUIState = mainUIState,
             productUIState = productUIState,
             debtViewModel = debtViewModel,
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             onTabSelected = mainViewModel::onTabSelected
         )
     }
@@ -175,7 +176,7 @@ fun MainScreen(
                 TopSellingProductsDialogContent(
                     products = sampleTopSellingProducts, onClose = {
                         mainViewModel.dismissDialog()
-                    }, designTokens = getAppDesignTokens(widthSizeClass)
+                    }, designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
                 )
             })
         }
@@ -198,14 +199,14 @@ fun CompactLayout(
     mainViewModel: MainViewModel,
     mainUIState: MainUIState,
     productUIState: ProductUIState,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit,
     navigateTo: (String) -> Unit,
     debtViewModel: DebtViewModel
 ) {
-    val designTokens = getAppDesignTokens(widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -216,7 +217,7 @@ fun CompactLayout(
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
                 navigationTo = navigateTo,
-                widthSizeClass = widthSizeClass
+                windowSizeClass = windowSizeClass
             )
         },
         bottomBar = {
@@ -257,7 +258,7 @@ fun CompactLayout(
         floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         MainContent(
-            widthSizeClass = widthSizeClass,
+            windowSizeClass = windowSizeClass,
             selectedTab = mainUIState.selectedTab,
             mainViewModel = mainViewModel,
             modifier = Modifier
@@ -275,11 +276,11 @@ fun ExpandedLayout(
     mainUIState: MainUIState,
     productUIState: ProductUIState,
     debtViewModel: DebtViewModel,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit
 ) {
-    val designTokens = getAppDesignTokens(widthSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
     val showLine = when (mainUIState.selectedTab) {
         DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
@@ -299,7 +300,7 @@ fun ExpandedLayout(
             MainContent(
                 selectedTab = mainUIState.selectedTab,
                 mainViewModel = mainViewModel,
-                widthSizeClass = widthSizeClass,
+                windowSizeClass = windowSizeClass,
                 modifier = Modifier
                     .weight(weight = 1f)
                     .fillMaxHeight()
@@ -311,7 +312,7 @@ fun ExpandedLayout(
                 header = {
                     Column(
                         modifier = Modifier
-                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .windowInsetsPadding(insets = WindowInsets.statusBars)
                             .padding(top = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(space = 5.dp)
@@ -513,22 +514,22 @@ fun NavigationSideBar(
 fun MainContent(
     selectedTab: MainTab,
     modifier: Modifier,
-    widthSizeClass: WindowWidthSizeClass,
+    windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel
 ) {
     when (selectedTab) {
-        DASHBOARD -> DashboardScreen(modifier = modifier, widthSizeClass = widthSizeClass)
-        INVENTORY -> InventoryScreen(modifier = modifier, widthSizeClass = widthSizeClass)
+        DASHBOARD -> DashboardScreen(modifier = modifier, windowSizeClass = windowSizeClass)
+        INVENTORY -> InventoryScreen(modifier = modifier, windowSizeClass = windowSizeClass)
         SALES -> SalesScreen(
-            modifier = modifier, widthSizeClass = widthSizeClass, mainViewModel = mainViewModel
+            modifier = modifier, windowSizeClass = windowSizeClass, mainViewModel = mainViewModel
         )
 
-        REPORTS -> ReportsScreen(modifier = modifier, widthSizeClass = widthSizeClass)
+        REPORTS -> ReportsScreen(modifier = modifier, windowSizeClass = windowSizeClass)
         DEBT -> DebtScreen(
-            mainViewModel = mainViewModel, modifier = modifier, widthSizeClass = widthSizeClass
+            mainViewModel = mainViewModel, modifier = modifier, windowSizeClass = windowSizeClass
         )
 
-        PROFILE -> ProfileScreen(modifier = modifier, widthSizeClass = widthSizeClass)
+        PROFILE -> ProfileScreen(modifier = modifier, windowSizeClass = windowSizeClass)
     }
 
 }

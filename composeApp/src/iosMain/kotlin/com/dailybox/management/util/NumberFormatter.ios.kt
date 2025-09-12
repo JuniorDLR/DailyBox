@@ -1,4 +1,4 @@
-package com.dailybox.management.utils
+package com.dailybox.management.util
 
 import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter

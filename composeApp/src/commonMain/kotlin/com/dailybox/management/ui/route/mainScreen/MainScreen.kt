@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -176,7 +177,7 @@ fun MainScreen(
                 TopSellingProductsDialogContent(
                     products = sampleTopSellingProducts, onClose = {
                         mainViewModel.dismissDialog()
-                    }, designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
+                    }, designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
                 )
             })
         }
@@ -206,7 +207,7 @@ fun CompactLayout(
     navigateTo: (String) -> Unit,
     debtViewModel: DebtViewModel
 ) {
-    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -280,7 +281,7 @@ fun ExpandedLayout(
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit
 ) {
-    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
     val showLine = when (mainUIState.selectedTab) {
         DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
@@ -316,7 +317,7 @@ fun ExpandedLayout(
                             .padding(top = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(space = 5.dp)
-                    )  {
+                    ) {
                         when (mainUIState.selectedTab) {
                             DASHBOARD, INVENTORY -> {
                                 IconButton(onClick = { expanded = !expanded }) {
@@ -469,7 +470,8 @@ fun NavigationSideBar(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .verticalScroll(state = scrollState),
+                .verticalScroll(state = scrollState)
+                .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(space = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

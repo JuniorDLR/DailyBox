@@ -46,7 +46,7 @@ fun App() {
         }
         NavHost(
             navController = navController,
-            startDestination = AppScreen.Login.route
+            startDestination = AppScreen.HomeScreen.route
         ) {
 
             composable(route = AppScreen.Login.route) {

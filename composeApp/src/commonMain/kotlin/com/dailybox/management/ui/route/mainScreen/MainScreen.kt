@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.BottomNavItem
@@ -300,6 +302,7 @@ fun ExpandedLayout(
                 mainViewModel = mainViewModel,
                 windowSizeClass = windowSizeClass,
                 modifier = Modifier
+                    .windowInsetsPadding(insets = WindowInsets.safeDrawing)
                     .weight(weight = 1f)
                     .fillMaxHeight()
             )
@@ -310,7 +313,6 @@ fun ExpandedLayout(
                 header = {
                     Column(
                         modifier = Modifier
-                            .windowInsetsPadding(insets = WindowInsets.statusBars)
                             .padding(top = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(space = 5.dp)
@@ -457,25 +459,25 @@ fun NavigationSideBar(
     )
     NavigationRail(
         modifier = Modifier
-            .width(width = 80.dp)
+            .width(width = 90.dp)
             .fillMaxHeight()
-            .background(color = MaterialTheme.colorScheme.inverseSurface)
-            .offset(x = if (Platform.isAndroid) (-1).dp else 0.dp),
+            .background(color = MaterialTheme.colorScheme.inverseSurface),
         header = header,
-        containerColor = bottomNavBackground
+        containerColor = bottomNavBackground,
+        windowInsets = WindowInsets(left = 0.dp, top = 0.dp, right = 0.dp, bottom = 0.dp)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxHeight()
-                .verticalScroll(state = scrollState)
-                .navigationBarsPadding(),
+                .fillMaxSize()
+                .verticalScroll(state = scrollState),
             verticalArrangement = Arrangement.spacedBy(space = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             navItems.forEach { item ->
                 val isSelected = mainUIState.selectedTab == item.tab
                 NavigationRailItem(
-                    modifier = Modifier.bringIntoViewRequester(
+                    modifier = Modifier
+                        .bringIntoViewRequester(
                         bringIntoViewRequester = requesters.getValue(
                             key = item.tab
                         )
@@ -496,7 +498,9 @@ fun NavigationSideBar(
                         Text(
                             text = item.label,
                             fontSize = designTokens.typography.textSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     },
                     alwaysShowLabel = isSelected,

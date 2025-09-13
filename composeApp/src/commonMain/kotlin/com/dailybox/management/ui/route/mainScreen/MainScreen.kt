@@ -90,6 +90,7 @@ import com.dailybox.management.ui.theme.fabBackground
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.navItemActiveColor
 import com.dailybox.management.ui.theme.navItemInactiveColor
+import com.dailybox.management.util.Platform
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dashboard
 import dailybox.composeapp.generated.resources.ic_debt
@@ -293,11 +294,7 @@ fun ExpandedLayout(
             .fillMaxSize()
             .background(color = appBackgroundColor)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(weight = 1f)
-        ) {
+        Row(modifier = Modifier.fillMaxSize()) {
             MainContent(
                 selectedTab = mainUIState.selectedTab,
                 mainViewModel = mainViewModel,
@@ -463,7 +460,7 @@ fun NavigationSideBar(
             .width(width = 80.dp)
             .fillMaxHeight()
             .background(color = MaterialTheme.colorScheme.inverseSurface)
-            .offset(x = (-1).dp),
+            .offset(x = if (Platform.isAndroid) (-1).dp else 0.dp),
         header = header,
         containerColor = bottomNavBackground
     ) {

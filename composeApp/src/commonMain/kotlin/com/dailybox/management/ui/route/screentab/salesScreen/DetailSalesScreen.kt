@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
+import com.dailybox.management.util.DeviceConfiguration
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_credit_card
@@ -45,7 +48,22 @@ import org.jetbrains.compose.resources.painterResource
 fun DetailSalesScreen(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
 
 
+    Box(modifier = Modifier.fillMaxSize()) {
+        DetailSalesBody(
+            onBackClick = onBackClick,
+            windowSizeClass = windowSizeClass
+        )
+
+    }
+
+}
+
+@Composable
+fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
+
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+
     val list = listOf(
         DetailModel(
             title = "Coca Cola",
@@ -133,19 +151,93 @@ fun DetailSalesScreen(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass)
         ),
     )
 
-    HandledCustomScreen(
-        title = "Detalles de Venta",
-        content = {
-            item { ProductsSold(list = list, designTokens = designTokens) }
-            item { TotalPriceCard(designTokens = designTokens) }
-            item { ActionButtonDetail() }
-        },
-        onBackClick = onBackClick,
-        contentBody = {
-            ContentDesign(designTokens = designTokens)
-        },
-        designTokens = designTokens,
-    )
+    when (deviceConfiguration) {
+        DeviceConfiguration.MOBILE_PORTRAIT -> {
+            HandledCustomScreen(
+                title = "Detalles de Venta",
+                content = {
+                    item { ProductsSold(list = list, designTokens = designTokens) }
+                    item { TotalPriceCard(designTokens = designTokens) }
+                    item { ActionButtonDetail() }
+                },
+                onBackClick = onBackClick,
+                contentBody = {
+                    ContentDesign(
+                        designTokens = designTokens
+                    )
+                },
+                designTokens = designTokens,
+            )
+        }
+
+        DeviceConfiguration.MOBILE_LANDSCAPE -> {
+
+
+            HandledCustomScreen(
+                title = "Detalles de Venta",
+                content = {
+                    item { SectionLandscape(list = list, designTokens = designTokens) }
+                    item { ActionButtonDetail() }
+                    item { TotalPriceCard(designTokens = designTokens) }
+                },
+                onBackClick = onBackClick,
+                designTokens = designTokens,
+            )
+
+        }
+
+        DeviceConfiguration.TABLET_PORTRAIT,
+        DeviceConfiguration.TABLET_LANDSCAPE,
+        DeviceConfiguration.DESKTOP -> {
+
+            HandledCustomScreen(
+                title = "Detalles de Venta",
+                onBackClick = onBackClick,
+                designTokens = designTokens,
+                content = {
+                    item { SectionLandscape(list = list, designTokens = designTokens) }
+                    item { TotalPriceCard(designTokens = designTokens) }
+                    item { ActionButtonDetail() }
+                }
+            )
+
+
+        }
+    }
+}
+
+@Composable
+fun SectionLandscape(
+    list: List<DetailModel>,
+    designTokens: DesignTokens
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(weight = 1f)
+                .height(height = 250.dp)
+        ) {
+            ContentDesign(
+                designTokens = designTokens,
+            )
+        }
+
+
+        Box(
+            modifier = Modifier
+                .weight(weight = 1f)
+                .height(height = 250.dp)
+        ) {
+            ProductsSold(
+                list = list,
+                designTokens = designTokens
+            )
+        }
+    }
 }
 
 @Composable
@@ -193,7 +285,12 @@ fun TotalPriceCard(designTokens: DesignTokens) {
 }
 
 @Composable
-fun ProductsSold(list: List<DetailModel>, designTokens: DesignTokens) {
+fun ProductsSold(
+    list: List<DetailModel>,
+    designTokens: DesignTokens,
+    isTwoSection: Boolean = false,
+) {
+    val other = if (isTwoSection) Modifier else Modifier.height(height = 400.dp)
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
@@ -201,8 +298,8 @@ fun ProductsSold(list: List<DetailModel>, designTokens: DesignTokens) {
         HeaderDetail(designTokens = designTokens)
         LazyColumn(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(height = 400.dp)
+                .fillMaxSize()
+                .then(other)
                 .padding(all = designTokens.spacing.screenPadding),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,8 +362,8 @@ fun ItemSummary(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = designTokens.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.contentSpacing),
+            .padding(horizontal = designTokens.spacing.horizontalSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         SummaryRow(isColumn = true, model = model, designTokens = designTokens)
@@ -330,10 +427,13 @@ fun SummaryRow(
 }
 
 @Composable
-fun ContentDesign(designTokens: DesignTokens) {
+fun ContentDesign(
+    designTokens: DesignTokens
+) {
 
     SharedCardDesign(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth(),
         borderStroke = loginButtonBackground,
         designTokens = designTokens
     ) {

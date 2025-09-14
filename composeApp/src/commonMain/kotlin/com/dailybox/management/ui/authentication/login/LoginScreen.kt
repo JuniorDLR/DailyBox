@@ -84,8 +84,7 @@ fun LoginBody(
 ) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val deviceConfiguration =
-        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
 
     when (deviceConfiguration) {
         DeviceConfiguration.MOBILE_PORTRAIT -> {

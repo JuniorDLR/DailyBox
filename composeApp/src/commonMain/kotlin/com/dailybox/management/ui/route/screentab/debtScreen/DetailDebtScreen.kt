@@ -73,7 +73,9 @@ fun DetailDebtBody(
                 ) {
                     TableHeader()
                     HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth().height(1.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(height = 1.dp),
                         thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                     )
                     sampleDebtItems.forEachIndexed { index, item ->

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -304,9 +305,11 @@ fun HandledCustomScreen(
     contentBody: (@Composable () -> Unit)? = null,
     designTokens: DesignTokens,
     salesUIState: SalesUIState? = null,
+    limitContentWidth: Boolean = false,
 
     ) {
     val listState = rememberLazyListState()
+    val contentModifier = if (limitContentWidth) Modifier.widthIn(max = 540.dp) else Modifier
     LaunchedEffect(salesUIState) {
         salesUIState?.let {
             snapshotFlow { listState.layoutInfo.totalItemsCount }
@@ -317,6 +320,7 @@ fun HandledCustomScreen(
     }
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = {
@@ -349,7 +353,8 @@ fun HandledCustomScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(paddingValues)
+                .then(other = contentModifier),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)

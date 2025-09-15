@@ -1,5 +1,8 @@
 package com.dailybox.management.ui.route.screentab.inventoryScreen.sharedComponents
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,9 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,8 +27,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +42,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,15 +58,13 @@ import com.dailybox.management.ui.authentication.shared.ButtonSharedLS
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.ProductCardActions
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
-import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.SharedExtendedFab
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
 import com.dailybox.management.ui.theme.splashBackground
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -305,22 +310,16 @@ fun HandledCustomScreen(
     onBackClick: () -> Unit,
     contentHeader: (@Composable () -> Unit)? = null,
     designTokens: DesignTokens,
-    salesUIState: SalesUIState? = null,
     limitContentWidth: Boolean = false,
     showFloating: Boolean = false,
     onAdd: () -> Unit = {},
-
+    showScrollToTopButton: Boolean = false,
+    listSize: Int = 0,
     ) {
+
     val listState = rememberLazyListState()
     val contentModifier = if (limitContentWidth) Modifier.widthIn(max = 540.dp) else Modifier
-    LaunchedEffect(salesUIState) {
-        salesUIState?.let {
-            snapshotFlow { listState.layoutInfo.totalItemsCount }
-                .filter { it > 0 }
-                .first()
-            listState.animateScrollToItem(index = listState.layoutInfo.totalItemsCount - 1)
-        }
-    }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -352,6 +351,38 @@ fun HandledCustomScreen(
             )
         },
         floatingActionButton = {
+
+            Column(
+                horizontalAlignment = Alignment.End
+            ) {
+                val showButton by remember {
+                    derivedStateOf {
+                        listState.firstVisibleItemIndex > 0
+                    }
+                }
+
+                if (showScrollToTopButton) {
+                    AnimatedVisibility(
+                        visible = showButton && listSize > 5,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        FloatingActionButton(
+                            onClick = {
+                                scope.launch {
+                                    listState.animateScrollToItem(index = 0)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowUpward,
+                                contentDescription = "Subir"
+                            )
+                        }
+                    }
+                }
+            }
+
             if (showFloating) {
                 SharedExtendedFab(
                     text = "Registrar Gasto",
@@ -362,34 +393,18 @@ fun HandledCustomScreen(
         },
         containerColor = appBackgroundColor
     ) { paddingValues ->
-
-        Box(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .then(other = contentModifier),
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(all = designTokens.spacing.screenPadding),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                contentHeader?.invoke()
-                Spacer(modifier = Modifier.height(height = 10.dp))
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(other = contentModifier),
-                    state = listState,
-                    verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-                ) {
-                    content()
-                }
-
-            }
+            item { contentHeader?.invoke() }
+            content()
         }
-
 
     }
 }

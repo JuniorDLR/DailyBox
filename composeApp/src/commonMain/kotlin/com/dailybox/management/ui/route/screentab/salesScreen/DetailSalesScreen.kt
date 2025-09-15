@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DividerDefaults
@@ -61,7 +62,8 @@ fun DetailSalesScreen(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass)
 fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val deviceConfiguration =
+        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
 
     val list = listOf(
         DetailModel(
@@ -173,16 +175,37 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
 
 
             HandledCustomScreen(
+                showScrollToTopButton = true,
+                listSize = list.size,
                 title = "Detalles de Venta",
                 content = {
-                    item { SectionLandscape(list = list, designTokens = designTokens) }
-                    item { ActionButtonDetail() }
+                    items(items = list) { model ->
+
+                        SharedCardDesign(
+                            modifier = Modifier.fillMaxWidth(),
+                            designTokens = designTokens
+                        ) {
+                            Box(modifier = Modifier.padding(all = designTokens.spacing.screenPadding)) {
+                                ItemSummary(
+                                    model = model,
+                                    designTokens = designTokens
+                                )
+                            }
+                        }
+
+                    }
                     item { TotalPriceCard(designTokens = designTokens) }
+                    item { ActionButtonDetail() }
                 },
                 onBackClick = onBackClick,
+                contentHeader = {
+                    ContentDesign(
+                        designTokens = designTokens
+                    )
+                },
                 designTokens = designTokens,
-            )
 
+                )
         }
 
         DeviceConfiguration.TABLET_PORTRAIT,
@@ -286,10 +309,8 @@ fun TotalPriceCard(designTokens: DesignTokens) {
 @Composable
 fun ProductsSold(
     list: List<DetailModel>,
-    designTokens: DesignTokens,
-    isTwoSection: Boolean = false,
+    designTokens: DesignTokens
 ) {
-    val other = if (isTwoSection) Modifier else Modifier.height(height = 400.dp)
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
@@ -298,7 +319,7 @@ fun ProductsSold(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .then(other)
+                .height(height = 400.dp)
                 .padding(all = designTokens.spacing.screenPadding),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -362,7 +383,7 @@ fun ItemSummary(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = designTokens.spacing.horizontalSpacing),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.dialogItemPaddingVertical),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         SummaryRow(isColumn = true, model = model, designTokens = designTokens)
@@ -381,7 +402,9 @@ fun SummaryRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         if (isColumn) {
-            Column {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(space = 8.dp),
+            ) {
                 Text(
                     text = model.title,
                     color = Color.Black,

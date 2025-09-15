@@ -1,6 +1,7 @@
 package com.dailybox.management.ui.route.screentab.salesScreen
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -41,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +81,7 @@ import com.dailybox.management.ui.theme.modalBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_time
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -107,7 +112,6 @@ fun AddSalesBody(
 
 
     HandledCustomScreen(
-        salesUIState = salesUIState,
         title = "Agregar Venta",
         onBackClick = onBackClick,
         contentHeader = {
@@ -121,13 +125,26 @@ fun AddSalesBody(
                     salesViewModel = salesViewModel
                 )
             }
-            item {
-                AnimatedVisibility(
-                    visible = salesUIState.salesType == SalesType.CREDIT
-                ) {
-                    CreditSection(designTokens = designTokens)
+            item(key = "creditSection") {
+                val creditRequester = remember { BringIntoViewRequester() }
+
+                AnimatedVisibility(visible = salesUIState.salesType == SalesType.CREDIT) {
+                    Box(
+                        modifier = Modifier
+                            .bringIntoViewRequester(creditRequester)
+                            .animateContentSize()
+                    ) {
+                        CreditSection(designTokens = designTokens)
+                    }
+
+                    LaunchedEffect(Unit) {
+                        delay(100)
+                        creditRequester.bringIntoView()
+                    }
                 }
             }
+
+
             item {
                 ActionButtonSales(designTokens = designTokens)
             }

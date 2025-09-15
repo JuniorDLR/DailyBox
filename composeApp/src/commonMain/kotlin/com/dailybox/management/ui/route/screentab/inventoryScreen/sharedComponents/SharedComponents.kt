@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -303,7 +303,7 @@ fun HandledCustomScreen(
     title: String,
     content: LazyListScope.() -> Unit,
     onBackClick: () -> Unit,
-    contentBody: (@Composable () -> Unit)? = null,
+    contentHeader: (@Composable () -> Unit)? = null,
     designTokens: DesignTokens,
     salesUIState: SalesUIState? = null,
     limitContentWidth: Boolean = false,
@@ -362,22 +362,34 @@ fun HandledCustomScreen(
         },
         containerColor = appBackgroundColor
     ) { paddingValues ->
-        LazyColumn(
+
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .then(other = contentModifier),
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-            contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)
         ) {
-            contentBody?.let {
-                item {
-                    it.invoke()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(all = designTokens.spacing.screenPadding),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                contentHeader?.invoke()
+                Spacer(modifier = Modifier.height(height = 10.dp))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(other = contentModifier),
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+                ) {
+                    content()
                 }
+
             }
-            content()
         }
+
 
     }
 }

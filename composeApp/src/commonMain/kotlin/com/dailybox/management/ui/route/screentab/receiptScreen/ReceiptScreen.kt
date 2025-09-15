@@ -151,7 +151,7 @@ fun ReceiptBody(
             }
         },
         onBackClick = onBackClick,
-        contentBody = {
+        contentHeader = {
             FilterCustom(
                 designTokens = designTokens,
                 receiptViewModel = receiptViewModel,

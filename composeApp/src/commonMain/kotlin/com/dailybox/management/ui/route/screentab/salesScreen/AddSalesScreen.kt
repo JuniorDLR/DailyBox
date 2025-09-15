@@ -110,7 +110,7 @@ fun AddSalesBody(
         salesUIState = salesUIState,
         title = "Agregar Venta",
         onBackClick = onBackClick,
-        contentBody = {
+        contentHeader = {
             FirstSectionSales(designTokens)
         },
         content = {

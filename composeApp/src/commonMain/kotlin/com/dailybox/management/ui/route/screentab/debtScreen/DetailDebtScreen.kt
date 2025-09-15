@@ -91,7 +91,7 @@ fun DetailDebtBody(
             }
         },
         onBackClick = onBackClick,
-        contentBody = {
+        contentHeader = {
             DetailDebtHeader(designTokens)
             DebtHistorySection()
         },

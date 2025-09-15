@@ -18,6 +18,8 @@ sealed class AppScreen(val route: String) {
     object DetailDebtScreen : AppScreen(route = "DetailDebt")
     object DetailSalesScreen : AppScreen(route = "DetailSales")
     object AddSalesScreen : AppScreen(route = "AddSales")
+    object ReceiptScreen : AppScreen(route = "Receipt")
+
 
 }
 

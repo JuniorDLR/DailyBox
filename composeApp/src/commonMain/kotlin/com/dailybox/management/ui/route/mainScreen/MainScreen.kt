@@ -96,6 +96,7 @@ import dailybox.composeapp.generated.resources.ic_debt
 import dailybox.composeapp.generated.resources.ic_download
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
+import dailybox.composeapp.generated.resources.ic_receipt
 import dailybox.composeapp.generated.resources.ic_reports
 import dailybox.composeapp.generated.resources.ic_sales
 import dailybox.composeapp.generated.resources.tab_dashboard
@@ -344,6 +345,18 @@ fun ExpandedLayout(
                                     isRail = true
                                 )
                             }
+                            SALES -> {
+                                IconButton(onClick = {
+                                    mainViewModel.navigateTo(route = AppScreen.ReceiptScreen.route)
+                                }) {
+                                    Image(
+                                        painter = painterResource(resource = Res.drawable.ic_receipt),
+                                        contentDescription = "Gastos",
+                                        colorFilter = ColorFilter.tint(color = Color.Gray),
+                                        modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
+                                    )
+                                }
+                            }
 
                             else -> {}
                         }
@@ -368,6 +381,7 @@ fun ExpandedLayout(
                                     DEBT -> {
                                         debtViewModel.showDialog(showDialog = true)
                                     }
+
 
                                     else -> {}
                                 }

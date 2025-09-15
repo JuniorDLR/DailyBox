@@ -89,6 +89,7 @@ import dailybox.composeapp.generated.resources.ic_debt
 import dailybox.composeapp.generated.resources.ic_download
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
+import dailybox.composeapp.generated.resources.ic_receipt
 import dailybox.composeapp.generated.resources.ic_reports
 import dailybox.composeapp.generated.resources.ic_sales
 import dailybox.composeapp.generated.resources.tab_dashboard
@@ -207,6 +208,7 @@ fun MainFabForTab(
             isRail = isRail
         )
 
+
         else -> {}
     }
 
@@ -259,14 +261,26 @@ fun TopAppBarShared(
                     )
                 }
 
-                else -> {}
 
+                SALES -> {
+                    IconButton(onClick = {
+                        mainViewModel.navigateTo(route = AppScreen.ReceiptScreen.route)
+                    }) {
+                        Image(
+                            painter = painterResource(resource = Res.drawable.ic_receipt),
+                            contentDescription = "Gastos",
+                            modifier = Modifier.size(size = 30.dp)
+                        )
+                    }
+                }
+
+                else -> {}
             }
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 offset = DpOffset(x = (-8).dp, y = 0.dp),
-                shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
+                shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing),
                 containerColor = appBackgroundColor,
                 tonalElevation = 6.dp,
                 shadowElevation = 4.dp,

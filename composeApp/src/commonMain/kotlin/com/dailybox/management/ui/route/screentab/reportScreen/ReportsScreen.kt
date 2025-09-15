@@ -27,8 +27,8 @@ import com.dailybox.management.ui.route.screentab.reportScreen.model.SelectedChi
 import com.dailybox.management.ui.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.ui.route.screentab.salesScreen.FilterDate
 import com.dailybox.management.ui.route.screentab.salesScreen.ItemSalesTab
-import com.dailybox.management.ui.route.screentab.salesScreen.SalesTabItem
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.route.shared.TabItemShared
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -55,22 +55,22 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     val reportUIState by reportViewModel.reportUIState.collectAsState()
 
     val listChip = listOf(
-        SalesTabItem(
+        TabItemShared(
             isSelected = reportUIState.selectedChipReport == SelectedChipReport.TODAY,
             textTab = "Hoy",
             onClick = { reportViewModel.selectChipReport(chip = SelectedChipReport.TODAY) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = reportUIState.selectedChipReport == SelectedChipReport.THIS_WEEK,
             textTab = "Esta Semana",
             onClick = { reportViewModel.selectChipReport(chip = SelectedChipReport.THIS_WEEK) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = reportUIState.selectedChipReport == SelectedChipReport.THIS_MONTH,
             textTab = "Este Mes",
             onClick = { reportViewModel.selectChipReport(chip = SelectedChipReport.THIS_MONTH) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = reportUIState.selectedChipReport == SelectedChipReport.ALL,
             textTab = "Todo el historial",
             onClick = { reportViewModel.selectChipReport(chip = SelectedChipReport.ALL) }
@@ -178,7 +178,7 @@ fun SharedSummary(
 }
 
 @Composable
-fun FilterTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
+fun FilterTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),

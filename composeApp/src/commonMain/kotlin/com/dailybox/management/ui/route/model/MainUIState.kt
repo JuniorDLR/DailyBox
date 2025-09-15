@@ -15,5 +15,6 @@ enum class MainTab {
     SALES,
     REPORTS,
     DEBT,
-    PROFILE
+    PROFILE,
+
 }

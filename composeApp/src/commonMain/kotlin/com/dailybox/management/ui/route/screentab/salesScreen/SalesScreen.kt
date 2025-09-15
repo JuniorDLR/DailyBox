@@ -38,6 +38,7 @@ import com.dailybox.management.ui.route.shared.SharedCardDesign
 import com.dailybox.management.ui.route.shared.TextFieldData
 import com.dailybox.management.ui.route.mainScreen.MainViewModel
 import com.dailybox.management.ui.route.shared.ChipDesign
+import com.dailybox.management.ui.route.shared.TabItemShared
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.getAppDesignTokens
 import com.dailybox.management.ui.theme.loginButtonBackground
@@ -81,25 +82,25 @@ fun SalesBody(
     val salesUIState by salesViewModel.salesUIState.collectAsState()
 
     val listChip = listOf(
-        SalesTabItem(
+        TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.ALL,
             textTab = "Todas",
             iconTab = painterResource(resource = Res.drawable.ic_all),
             onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.ALL) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.CASH,
             textTab = "Contado",
             iconTab = painterResource(resource = Res.drawable.ic_contado),
             onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.CASH) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.CREDIT,
             textTab = "Crédito",
             iconTab = painterResource(resource = Res.drawable.ic_credit_card),
             onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.CREDIT) }
         ),
-        SalesTabItem(
+        TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.PAID,
             textTab = "Pagado",
             iconTab = painterResource(resource = Res.drawable.ic_circle_check),
@@ -246,7 +247,7 @@ fun FilterDate(designTokens: DesignTokens) {
 }
 
 @Composable
-fun ItemSalesTab(listChip: List<SalesTabItem>, designTokens: DesignTokens) {
+fun ItemSalesTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),

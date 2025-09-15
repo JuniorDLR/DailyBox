@@ -99,7 +99,10 @@ fun InventoryMovementBody(
                 ResultMovement()
             }
             item {
-                EmptyFilter(designTokens = designTokens)
+                EmptyFilter(
+                    title = "No hay movimientos registrados",
+                    designTokens = designTokens
+                )
             }
 
             item {
@@ -445,7 +448,10 @@ fun ProductAndUnit(designTokens: DesignTokens) {
 }
 
 @Composable
-fun EmptyFilter(designTokens: DesignTokens) {
+fun EmptyFilter(
+    title: String,
+    designTokens: DesignTokens
+) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
@@ -465,7 +471,7 @@ fun EmptyFilter(designTokens: DesignTokens) {
             )
             Spacer(modifier = Modifier.height(height = designTokens.spacing.dialogItemPaddingVertical))
             Text(
-                text = "No hay movimientos registrados",
+                text = title,
                 fontSize = designTokens.typography.headerTitleFontSize,
                 color = Color.Gray,
                 fontWeight = FontWeight.Medium,

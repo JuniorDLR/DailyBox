@@ -53,6 +53,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.Product
 import com.dailybox.management.ui.route.screentab.inventoryScreen.screen.TypeDesign
 import com.dailybox.management.ui.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.ui.route.shared.SharedCardDesign
+import com.dailybox.management.ui.route.shared.SharedExtendedFab
 import com.dailybox.management.ui.theme.DesignTokens
 import com.dailybox.management.ui.theme.appBackgroundColor
 import com.dailybox.management.ui.theme.bottomNavBackground
@@ -148,7 +149,7 @@ fun SharedCardHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
+            .padding(all = designTokens.spacing.cardPadding),
         verticalAlignment = Alignment.CenterVertically, content = content
     )
 }
@@ -306,6 +307,8 @@ fun HandledCustomScreen(
     designTokens: DesignTokens,
     salesUIState: SalesUIState? = null,
     limitContentWidth: Boolean = false,
+    showFloating: Boolean = false,
+    onAdd: () -> Unit = {},
 
     ) {
     val listState = rememberLazyListState()
@@ -347,6 +350,15 @@ fun HandledCustomScreen(
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
+        },
+        floatingActionButton = {
+            if (showFloating) {
+                SharedExtendedFab(
+                    text = "Registrar Gasto",
+                    onAdd = onAdd,
+                    designTokens = designTokens,
+                )
+            }
         },
         containerColor = appBackgroundColor
     ) { paddingValues ->

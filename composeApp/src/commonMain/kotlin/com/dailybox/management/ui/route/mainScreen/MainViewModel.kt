@@ -41,7 +41,7 @@ class MainViewModel() : ViewModel() {
 
     fun navigateTo(route: String) {
         viewModelScope.launch {
-            _navigationEvents.emit(route)
+            _navigationEvents.emit(value = route)
         }
     }
 

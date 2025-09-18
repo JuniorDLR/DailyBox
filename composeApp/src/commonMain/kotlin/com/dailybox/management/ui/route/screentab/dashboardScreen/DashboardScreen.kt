@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,7 +42,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun DashboardScreen(modifier: Modifier, windowSizeClass: WindowSizeClass) {
-    val designTokens = getAppDesignTokens(windowSizeClass=windowSizeClass)
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = modifier) {
         DashboardBody(designTokens = designTokens)
     }
@@ -262,34 +261,32 @@ fun TopSellingProductsDialogContent(
     onClose: () -> Unit,
     designTokens: DesignTokens
 ) {
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape))
-            .background(color = Color.White)
+            .background(Color.White)
             .padding(all = designTokens.spacing.dialogPadding)
     ) {
-
         Text(
             text = "Productos más vendidos",
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(bottom = designTokens.spacing.dialogSpacing)
+            modifier = Modifier.padding(bottom = 5.dp)
         )
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = designTokens.components.dialogMaxHeight)
-                .padding(bottom = designTokens.spacing.dialogSpacing),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.dialogItemSpacing)
+                .weight(weight = 1f)
+                .padding(bottom = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(designTokens.spacing.dialogItemSpacing)
         ) {
             items(items = products) { product ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape))
-                        .background(color = appBackgroundColor)
+                        .clip(shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape))
+                        .background(appBackgroundColor)
                         .padding(
                             horizontal = designTokens.spacing.dialogItemPaddingHorizontal,
                             vertical = designTokens.spacing.dialogItemPaddingVertical
@@ -309,7 +306,6 @@ fun TopSellingProductsDialogContent(
                 }
             }
         }
-
         ButtonSharedLS(
             modifier = Modifier.fillMaxWidth(),
             buttonText = "Cerrar",

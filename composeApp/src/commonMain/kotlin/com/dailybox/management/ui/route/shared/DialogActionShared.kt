@@ -3,8 +3,11 @@ package com.dailybox.management.ui.route.shared
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,10 +31,13 @@ fun DialogActionShared(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(all = 16.dp),
+                    .padding(all = 16.dp)
+                    .windowInsetsPadding(insets = WindowInsets.safeDrawing),
                 verticalArrangement = Arrangement.spacedBy(space = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, content = content
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = content
             )
+
 
         }
     )

@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 
 }
 
@@ -16,7 +18,6 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-
     listOf(
         iosX64(),
         iosArm64(),
@@ -53,13 +54,15 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.koin.compose.viewmodel.navigation)
             implementation(compose.components.resources)
+
+            implementation(libs.room.runtime)
+            implementation(libs.sqlite.bundled)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
     }
 }
-
 android {
     namespace = "com.dailybox.management"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -89,4 +92,29 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
+
+    // KSP por target
+    add("kspAndroid", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
+    add("kspIosX64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
 }
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+// Fix para dependencias implícitas entre KSP y Compose resource generation
+afterEvaluate {
+    tasks.named("kspDebugKotlinAndroid") {
+        dependsOn(
+            "generateResourceAccessorsForAndroidDebug",
+            "generateResourceAccessorsForAndroidMain", 
+            "generateActualResourceCollectorsForAndroidMain",
+            "generateExpectResourceCollectorsForCommonMain",
+            "generateComposeResClass",
+            "generateResourceAccessorsForCommonMain"
+        )
+    }
+}
+

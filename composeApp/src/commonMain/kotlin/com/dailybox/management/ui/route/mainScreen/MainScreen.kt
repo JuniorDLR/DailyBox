@@ -1,8 +1,10 @@
 package com.dailybox.management.ui.route.mainScreen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -20,10 +22,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
@@ -54,6 +58,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.ui.route.model.AppScreen
 import com.dailybox.management.ui.route.model.BottomNavItem
@@ -78,6 +83,7 @@ import com.dailybox.management.ui.route.screentab.inventoryScreen.model.ProductU
 import com.dailybox.management.ui.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.ui.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.ui.route.shared.DialogActionShared
+import com.dailybox.management.ui.route.shared.GetOptionByScreen
 import com.dailybox.management.ui.route.shared.IconTabNavigation
 import com.dailybox.management.ui.route.shared.InfoDefaulter
 import com.dailybox.management.ui.route.shared.MainBottomNavigation
@@ -165,7 +171,8 @@ fun MainScreen(
             productUIState = productUIState,
             debtViewModel = debtViewModel,
             windowSizeClass = windowSizeClass,
-            onTabSelected = mainViewModel::onTabSelected
+            onTabSelected = mainViewModel::onTabSelected,
+            navigationTo = mainViewModel::navigateTo,
         )
     }
 
@@ -280,7 +287,8 @@ fun ExpandedLayout(
     debtViewModel: DebtViewModel,
     windowSizeClass: WindowSizeClass,
     modifier: Modifier = Modifier,
-    onTabSelected: (MainTab) -> Unit
+    onTabSelected: (MainTab) -> Unit,
+    navigationTo: (String) -> Unit
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
@@ -288,6 +296,7 @@ fun ExpandedLayout(
         DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
         PROFILE -> false
     }
+
 
     Column(
         modifier = modifier
@@ -318,12 +327,42 @@ fun ExpandedLayout(
                     ) {
                         when (mainUIState.selectedTab) {
                             DASHBOARD, INVENTORY -> {
-                                IconButton(onClick = { expanded = !expanded }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Menu,
-                                        contentDescription = "Buscar",
-                                        modifier = Modifier.size(size = designTokens.components.bottomBarIconSize)
-                                    )
+                                Box {
+                                    IconButton(onClick = { expanded = !expanded }) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Menu,
+                                            contentDescription = "Buscar",
+                                            modifier = Modifier.size(designTokens.components.bottomBarIconSize)
+                                        )
+                                    }
+
+                                    DropdownMenu(
+                                        expanded = expanded,
+                                        onDismissRequest = { expanded = false },
+                                        shape = RoundedCornerShape(size = designTokens.spacing.verticalItemSpacing),
+                                        containerColor = appBackgroundColor,
+                                        tonalElevation = 6.dp,
+                                        shadowElevation = 4.dp,
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant
+                                        ),
+                                        offset = DpOffset(
+                                            x = (-80).dp,
+                                            y = (-40).dp
+                                        ),
+
+                                    ) {
+                                        GetOptionByScreen(
+                                            selectedTab = mainUIState.selectedTab,
+                                            onItemClick = { option ->
+                                                mainViewModel.showDialogShared(option = option)
+                                                expanded = false
+                                            },
+                                            navigationTo = navigationTo,
+                                            designTokens = designTokens
+                                        )
+                                    }
                                 }
                             }
 
@@ -345,6 +384,7 @@ fun ExpandedLayout(
                                     isRail = true
                                 )
                             }
+
                             SALES -> {
                                 IconButton(onClick = {
                                     mainViewModel.navigateTo(route = AppScreen.ReceiptScreen.route)
@@ -490,10 +530,10 @@ fun NavigationSideBar(
                 NavigationRailItem(
                     modifier = Modifier
                         .bringIntoViewRequester(
-                        bringIntoViewRequester = requesters.getValue(
-                            key = item.tab
-                        )
-                    ),
+                            bringIntoViewRequester = requesters.getValue(
+                                key = item.tab
+                            )
+                        ),
                     selected = isSelected,
                     onClick = {
                         onTabSelected(item.tab)

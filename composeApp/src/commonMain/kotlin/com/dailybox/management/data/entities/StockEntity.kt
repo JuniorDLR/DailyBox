@@ -1,0 +1,20 @@
+package com.dailybox.management.data.entities
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import kotlinx.datetime.LocalDateTime
+
+@Entity(tableName = "stock")
+data class StockEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "id_product")
+    val idProduct: Long,
+    @ColumnInfo(name = "quantity_unit_per_box")
+    val quantityUnitPerBox: Int,
+    @ColumnInfo(name = "purchase_date")
+    val purchaseDate: LocalDateTime,
+    @ColumnInfo(name = "total_purchase_price")
+    val totalPurchasePrice: Double
+)

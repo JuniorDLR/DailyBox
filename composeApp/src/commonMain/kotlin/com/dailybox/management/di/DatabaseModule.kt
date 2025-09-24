@@ -1,0 +1,16 @@
+package com.dailybox.management.di
+
+import com.dailybox.management.data.database.DailyBoxDatabase
+import org.koin.dsl.module
+
+val databaseModule = module {
+    single { get<DailyBoxDatabase>().baseOfDebt() }
+    single { get<DailyBoxDatabase>().debtorDao() }
+    single { get<DailyBoxDatabase>().expenseDao() }
+    single { get<DailyBoxDatabase>().inventoryMovementDao() }
+    single { get<DailyBoxDatabase>().productDao() }
+    single { get<DailyBoxDatabase>().saleDao() }
+    single { get<DailyBoxDatabase>().salesDetailDao() }
+    single { get<DailyBoxDatabase>().stockDao() }
+    single { get<DailyBoxDatabase>().unitDao() }
+}

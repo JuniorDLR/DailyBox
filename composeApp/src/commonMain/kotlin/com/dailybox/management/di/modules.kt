@@ -14,7 +14,7 @@ import org.koin.dsl.module
 
 expect val platformModule: Module
 
-val sharedModule = module {
+val sharedModuleVM = module {
     viewModelOf(constructor = ::LoginViewModel)
     viewModelOf(constructor = ::SigUpViewModel)
     viewModelOf(constructor = ::MainViewModel)

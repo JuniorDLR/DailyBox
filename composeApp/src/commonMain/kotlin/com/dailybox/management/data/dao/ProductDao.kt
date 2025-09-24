@@ -1,5 +1,6 @@
-package com.dailybox.management.data.dao.product
+package com.dailybox.management.data.dao
 
+import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -7,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.dailybox.management.data.entities.ProductEntity
 
+@Dao
 interface ProductDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

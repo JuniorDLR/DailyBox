@@ -21,7 +21,7 @@ interface ProductDao {
     suspend fun deleteProduct(productEntity: ProductEntity)
 
     @Query("DELETE FROM products WHERE id_product =:idProduct")
-    suspend fun deleteProductById(idProduct: Int): Int
+    suspend fun deleteProductById(idProduct: Long)
 
 
 }

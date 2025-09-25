@@ -3,6 +3,7 @@ package com.dailybox.management.data.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.dailybox.management.data.dao.AdminDao
 import com.dailybox.management.data.dao.BaseOfDebtDao
 import com.dailybox.management.data.dao.product.DebtorDao
 import com.dailybox.management.data.dao.product.ExpenseDao
@@ -12,6 +13,7 @@ import com.dailybox.management.data.dao.product.SaleDao
 import com.dailybox.management.data.dao.product.SalesDetailDao
 import com.dailybox.management.data.dao.product.StockDao
 import com.dailybox.management.data.dao.product.UnitDao
+import com.dailybox.management.data.entities.AdminEntity
 import com.dailybox.management.data.entities.BaseOfDebtEntity
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.ExpenseEntity
@@ -25,6 +27,7 @@ import com.dailybox.management.util.Converters
 
 @Database(
     entities = [
+        AdminEntity::class,
         BaseOfDebtEntity::class,
         DebtorEntity::class,
         ExpenseEntity::class,
@@ -40,6 +43,7 @@ import com.dailybox.management.util.Converters
 @TypeConverters(Converters::class)
 abstract class DailyBoxDatabase : RoomDatabase() {
 
+    abstract fun admin(): AdminDao
     abstract fun baseOfDebt(): BaseOfDebtDao
     abstract fun debtorDao(): DebtorDao
     abstract fun expenseDao(): ExpenseDao

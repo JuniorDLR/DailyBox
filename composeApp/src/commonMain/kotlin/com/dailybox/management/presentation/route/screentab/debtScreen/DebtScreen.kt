@@ -1,0 +1,310 @@
+package com.dailybox.management.presentation.route.screentab.debtScreen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.presentation.route.model.AppScreen
+import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
+import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
+import com.dailybox.management.presentation.route.shared.InfoCard
+import com.dailybox.management.presentation.route.shared.InfoCardData
+import com.dailybox.management.presentation.route.shared.SharedSearchBar
+import com.dailybox.management.presentation.route.shared.TextFieldData
+import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.shared.ChipDesign
+import com.dailybox.management.presentation.theme.DesignTokens
+import com.dailybox.management.presentation.theme.getAppDesignTokens
+import com.dailybox.management.presentation.theme.inputIconErrorColor
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_all
+import dailybox.composeapp.generated.resources.ic_check
+import dailybox.composeapp.generated.resources.ic_debt
+import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+
+
+@Composable
+fun DebtScreen(
+    mainViewModel: MainViewModel,
+    debtViewModel: DebtViewModel = koinViewModel(),
+    modifier: Modifier = Modifier,
+    windowSizeClass: WindowSizeClass,
+) {
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    Box(modifier = modifier) {
+        DebtBody(
+            debtViewModel = debtViewModel,
+            mainViewModel = mainViewModel,
+            designTokens = designTokens
+        )
+    }
+
+}
+
+
+@Composable
+fun DebtBody(
+    debtViewModel: DebtViewModel,
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens
+) {
+
+    val debtUIState by debtViewModel.debtUIState.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = designTokens.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+    ) {
+
+        FilterDebt(
+            debtUIState = debtUIState,
+            debtViewModel = debtViewModel,
+            designTokens = designTokens
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            items(count = 100) {
+                CardDebtDesign(mainViewModel = mainViewModel, designTokens = designTokens)
+            }
+
+        }
+
+    }
+
+
+    if (debtUIState.showDialog) {
+        AddDebtorDialog(
+            onDismissRequest = {
+                debtViewModel.showDialog(showDialog = false)
+            },
+            name = "",
+            onNameChange = {
+
+            },
+            lastName = "",
+            onLastNameChange = {
+
+            },
+            onConfirm = {},
+            onCancel = {
+                debtViewModel.showDialog(showDialog = false)
+            },
+            isLoading = false,
+            nameError = null,
+            lastNameError = null,
+            designTokens = designTokens
+        )
+    }
+
+}
+
+@Composable
+fun FilterDebt(
+    debtUIState: DebtUIState,
+    debtViewModel: DebtViewModel,
+    designTokens: DesignTokens
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        horizontalAlignment = Alignment.Start
+    ) {
+        SharedSearchBar(
+            placeholder = "Buscar por nombre...",
+            query = "",
+            onQueryChange = {},
+            designTokens = designTokens
+        )
+        FilterChipDebt(
+            debtUIState = debtUIState,
+            debtViewModel = debtViewModel,
+            designTokens = designTokens
+        )
+    }
+
+
+}
+
+@Composable
+fun AddDebtorDialog(
+    onDismissRequest: () -> Unit,
+    name: String,
+    onNameChange: (String) -> Unit,
+    lastName: String,
+    onLastNameChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    isLoading: Boolean = false,
+    nameError: String? = null,
+    lastNameError: String? = null,
+    designTokens: DesignTokens
+) {
+    Dialog(
+        onDismissRequest = onDismissRequest, properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
+        )
+    ) {
+
+        Column(
+            modifier = Modifier
+                .padding(horizontal = designTokens.spacing.dialogPadding)
+                .fillMaxWidth()
+                .background(
+                    color = Color.White,
+                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+                )
+                .padding(all = designTokens.spacing.dialogPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Agregar Moroso",
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = designTokens.typography.headerTitleFontSize,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    modifier = Modifier.weight(weight = 1f)
+                )
+                IconButton(onClick = onDismissRequest) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Cerrar Diálogo",
+                        tint = Color.Gray
+                    )
+                }
+            }
+
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = name,
+                    text = "Nombre",
+                    placeholder = "Ingrese el nombre",
+                    onValueChange = onNameChange,
+                    isLoading = isLoading,
+                    warningError = nameError,
+                    designTokens = designTokens
+                )
+            )
+
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = lastName,
+                    text = "Apellido",
+                    placeholder = "Ingrese el apellido",
+                    onValueChange = onLastNameChange,
+                    isLoading = isLoading,
+                    warningError = lastNameError,
+                    designTokens = designTokens
+                )
+            )
+
+            SectionButton(
+                onCancel = onCancel,
+                onConfirm = onConfirm,
+                isLoading = isLoading,
+                designTokens = designTokens,
+            )
+        }
+    }
+
+}
+
+@Composable
+fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens) {
+    InfoCard(
+        data = InfoCardData(
+            title = "Mara Lopez",
+            badgeText = "1 deuda",
+            label = "Total adeudado: ",
+            value = "$80.50",
+            extraValue = null,
+            iconRes = Res.drawable.ic_debt,
+            iconTint = inputIconErrorColor,
+            backgroundBox = inputIconErrorColor
+        ),
+        onDoubleTap = {
+            mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
+        }, designTokens = designTokens
+    )
+}
+
+@Composable
+fun FilterChipDebt(
+    debtUIState: DebtUIState,
+    debtViewModel: DebtViewModel,
+    designTokens: DesignTokens
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        ChipDesign(
+            label = "Todos",
+            selected = debtUIState.selectedChipDebt == SelectedChipDebt.ALL,
+            leadingIcon = painterResource(resource = Res.drawable.ic_all),
+            designTokens = designTokens,
+            onClick = {
+                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ALL)
+            }
+        )
+        ChipDesign(
+            selected = debtUIState.selectedChipDebt == SelectedChipDebt.ACTIVE,
+            designTokens = designTokens,
+            label = "Deudas activas",
+            onClick = {
+                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ACTIVE)
+            },
+            leadingIcon = painterResource(resource = Res.drawable.ic_debt),
+        )
+        ChipDesign(
+            selected = debtUIState.selectedChipDebt == SelectedChipDebt.PAID,
+            label = "Pagadas",
+            designTokens = designTokens,
+            onClick = {
+                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.PAID)
+            },
+            leadingIcon = painterResource(resource = Res.drawable.ic_check),
+        )
+
+    }
+}
+

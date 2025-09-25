@@ -10,7 +10,9 @@ fun initKoin(config: KoinAppDeclaration? = null) {
         modules(
             sharedModuleVM,
             platformModule,
-            databaseModule
+            databaseModule,
+            useCaseModule,
+            repositoryModule
         )
     }
 }

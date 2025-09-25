@@ -4,6 +4,7 @@ import com.dailybox.management.data.database.DailyBoxDatabase
 import org.koin.dsl.module
 
 val databaseModule = module {
+    single { get<DailyBoxDatabase>().admin() }
     single { get<DailyBoxDatabase>().baseOfDebt() }
     single { get<DailyBoxDatabase>().debtorDao() }
     single { get<DailyBoxDatabase>().expenseDao() }
@@ -13,4 +14,5 @@ val databaseModule = module {
     single { get<DailyBoxDatabase>().salesDetailDao() }
     single { get<DailyBoxDatabase>().stockDao() }
     single { get<DailyBoxDatabase>().unitDao() }
+
 }

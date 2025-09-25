@@ -2,8 +2,38 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "58c6b2339746270c57a0dc493703797f",
+    "identityHash": "7919713fa84e1d83c4a5a87eacbf96f8",
     "entities": [
+      {
+        "tableName": "admin",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_admin` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `username` TEXT NOT NULL, `password_hash` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id_admin",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "username",
+            "columnName": "username",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passwordHash",
+            "columnName": "password_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id_admin"
+          ]
+        }
+      },
       {
         "tableName": "base_of_debt",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_base_of_debt` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_debtor` INTEGER NOT NULL, `id_product` INTEGER NOT NULL, `amount` INTEGER NOT NULL, `debt_date` INTEGER NOT NULL, `isEnable` INTEGER NOT NULL)",
@@ -424,7 +454,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '58c6b2339746270c57a0dc493703797f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7919713fa84e1d83c4a5a87eacbf96f8')"
     ]
   }
 }

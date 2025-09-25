@@ -1,7 +1,9 @@
 package com.dailybox.management.data.database
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import com.dailybox.management.data.dao.AdminDao
 import com.dailybox.management.data.dao.BaseOfDebtDao
@@ -38,9 +40,11 @@ import com.dailybox.management.util.Converters
         StockEntity::class,
         UnitEntity::class
     ],
-    version = 1
+    version = 1,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
+@ConstructedBy(AppDatabaseConstructor::class)
 abstract class DailyBoxDatabase : RoomDatabase() {
 
     abstract fun admin(): AdminDao
@@ -54,4 +58,9 @@ abstract class DailyBoxDatabase : RoomDatabase() {
     abstract fun stockDao(): StockDao
     abstract fun unitDao(): UnitDao
 
+}
+
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<DailyBoxDatabase> {
+    override fun initialize(): DailyBoxDatabase
 }

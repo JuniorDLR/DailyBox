@@ -1,9 +1,11 @@
 package com.dailybox.management.di
 
+import com.dailybox.management.data.database.CreateDatabase
 import com.dailybox.management.data.database.DailyBoxDatabase
 import org.koin.dsl.module
 
 val databaseModule = module {
+    single<DailyBoxDatabase> { CreateDatabase(get()).getDatabase() }
     single { get<DailyBoxDatabase>().admin() }
     single { get<DailyBoxDatabase>().baseOfDebt() }
     single { get<DailyBoxDatabase>().debtorDao() }

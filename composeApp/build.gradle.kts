@@ -93,7 +93,7 @@ android {
 dependencies {
     debugImplementation(compose.uiTooling)
 
-    // KSP por target
+    // KSP for Room compiler
     add("kspAndroid", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
     add("kspIosX64", libs.room.compiler)
@@ -104,7 +104,14 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-// Fix para dependencias implícitas entre KSP y Compose resource generation
+// KSP configuration for multiplatform
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")
+    arg("room.expandProjection", "true")
+}
+
+// Fix for implicit dependencies between KSP and Compose resource generation
 afterEvaluate {
     tasks.named("kspDebugKotlinAndroid") {
         dependsOn(
@@ -114,6 +121,31 @@ afterEvaluate {
             "generateExpectResourceCollectorsForCommonMain",
             "generateComposeResClass",
             "generateResourceAccessorsForCommonMain"
+        )
+    }
+    
+    // Add similar dependencies for iOS targets
+    tasks.named("kspKotlinIosArm64") {
+        dependsOn(
+            "generateResourceAccessorsForCommonMain",
+            "generateExpectResourceCollectorsForCommonMain",
+            "generateComposeResClass"
+        )
+    }
+    
+    tasks.named("kspKotlinIosX64") {
+        dependsOn(
+            "generateResourceAccessorsForCommonMain",
+            "generateExpectResourceCollectorsForCommonMain",
+            "generateComposeResClass"
+        )
+    }
+    
+    tasks.named("kspKotlinIosSimulatorArm64") {
+        dependsOn(
+            "generateResourceAccessorsForCommonMain",
+            "generateExpectResourceCollectorsForCommonMain",
+            "generateComposeResClass"
         )
     }
 }

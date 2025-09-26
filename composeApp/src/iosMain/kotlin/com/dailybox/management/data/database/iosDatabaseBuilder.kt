@@ -8,7 +8,6 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 fun iosDatabaseBuilder(): RoomDatabase.Builder<DailyBoxDatabase> {
-
     val dbFilePath = documentDirectory() + "/dailybox.db"
     return Room.databaseBuilder<DailyBoxDatabase>(
         name = dbFilePath

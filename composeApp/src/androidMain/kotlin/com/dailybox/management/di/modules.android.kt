@@ -10,6 +10,6 @@ import org.koin.dsl.module
 actual val platformModule = module {
 
     single<RoomDatabase.Builder<DailyBoxDatabase>> {
-        androidDatabaseBuilder(androidContext())
+        androidDatabaseBuilder(context = androidContext())
     }
 }

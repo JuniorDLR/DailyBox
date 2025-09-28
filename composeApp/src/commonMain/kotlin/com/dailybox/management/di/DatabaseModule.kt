@@ -1,7 +1,5 @@
 package com.dailybox.management.di
 
-
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.dailybox.management.data.database.DailyBoxDatabase
 import com.dailybox.management.data.database.DatabaseFactory
 import org.koin.dsl.module
@@ -10,7 +8,6 @@ import org.koin.dsl.module
 val databaseModule = module {
     single {
         get<DatabaseFactory>().create()
-            .setDriver(BundledSQLiteDriver())
             .build()
     }
     single { get<DailyBoxDatabase>().admin() }

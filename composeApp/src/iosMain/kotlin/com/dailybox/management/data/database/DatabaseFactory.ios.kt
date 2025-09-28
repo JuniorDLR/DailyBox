@@ -2,6 +2,7 @@ package com.dailybox.management.data.database
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
@@ -12,7 +13,7 @@ actual class DatabaseFactory {
         val dbFile = documentDirectory() + "/${DailyBoxDatabase.DB_NAME}"
         return Room.databaseBuilder<DailyBoxDatabase>(
             name = dbFile
-        )
+        ).setDriver(BundledSQLiteDriver())
     }
 
     @OptIn(ExperimentalForeignApi::class)

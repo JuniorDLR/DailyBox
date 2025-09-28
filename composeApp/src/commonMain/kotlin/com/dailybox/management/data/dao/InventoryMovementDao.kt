@@ -1,4 +1,4 @@
-package com.dailybox.management.data.dao.product
+package com.dailybox.management.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -18,15 +18,12 @@ interface InventoryMovementDao {
 
     @Transaction
     @Query("""
-    SELECT * 
-    FROM products p 
-    INNER JOIN inventory_movement i 
-    ON p.id_product = i.id_product 
-    WHERE p.name = :productName OR i.description = :description
+    SELECT * FROM products
+    WHERE name LIKE '%' || :searchTerm || '%'
+    OR id_product IN (
+        SELECT id_product FROM inventory_movement WHERE description LIKE '%' || :searchTerm || '%'
+    )
 """)
-    suspend fun searchByProductNameOrMovementDescription(
-        productName: String,
-        description: String
-    ): List<ProductWithMovements>
+    suspend fun searchProductsOrMovements(searchTerm: String): List<ProductWithMovements>
 
 }

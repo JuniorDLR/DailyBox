@@ -1,13 +1,13 @@
 package com.dailybox.management.presentation.authentication.login
 
 
-
 data class LoginUIState(
     val username: String = "",
     val password: String = "",
     val usernameError: String? = null,
     val passwordError: String? = null,
     val isError: Boolean = false,
+    val showRegister: Boolean = false,
     val loginProcessState: ProcessState = ProcessState.Idle
 )
 

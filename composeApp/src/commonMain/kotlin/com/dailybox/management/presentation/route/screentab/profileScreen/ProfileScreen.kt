@@ -18,29 +18,55 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
+import com.dailybox.management.presentation.route.screentab.profileScreen.data.ProfileUIState
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
+import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.ToastManager
+import org.koin.compose.getKoin
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ProfileScreen(modifier: Modifier = Modifier, windowSizeClass: WindowSizeClass) {
+fun ProfileScreen(
+    modifier: Modifier = Modifier,
+    windowSizeClass: WindowSizeClass,
+    profileViewModel: ProfileViewModel = koinViewModel(),
+    toastManager: ToastManager = getKoin().get()
+) {
     Box(modifier = modifier) {
-        ProfileBody(windowSizeClass = windowSizeClass,)
+        ProfileBody(
+            windowSizeClass = windowSizeClass,
+            profileViewModel = profileViewModel,
+            toastManager = toastManager
+        )
     }
 }
 
 @Composable
-fun ProfileBody(windowSizeClass: WindowSizeClass) {
+fun ProfileBody(
+    windowSizeClass: WindowSizeClass,
+    profileViewModel: ProfileViewModel,
+    toastManager: ToastManager
+) {
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val profileUIState by profileViewModel.profileUIState.collectAsState()
+    val isPasswordChangeSuccessful = profileUIState.isPasswordChangeSuccessful
+
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(all = designTokens.spacing.screenPadding),
@@ -48,10 +74,22 @@ fun ProfileBody(windowSizeClass: WindowSizeClass) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            ChangePasswordCard(designTokens = designTokens)
+            ChangePasswordCard(
+                designTokens = designTokens,
+                profileViewModel = profileViewModel,
+                profileUIState = profileUIState
+            )
         }
         item {
             Logout(designTokens = designTokens)
+        }
+    }
+    if (isPasswordChangeSuccessful) {
+        LaunchedEffect(isPasswordChangeSuccessful) {
+            toastManager.showToast(
+                message = "Contraseña cambiada exitosamente",
+                toastDurationType = ToastDurationType.SHORT
+            )
         }
     }
 }
@@ -98,7 +136,12 @@ fun Logout(designTokens: DesignTokens) {
 }
 
 @Composable
-fun ChangePasswordCard(designTokens: DesignTokens) {
+fun ChangePasswordCard(
+    designTokens: DesignTokens,
+    profileUIState: ProfileUIState,
+    profileViewModel: ProfileViewModel
+) {
+    val isLoading = profileUIState.profileProcessState == ProcessState.Loading
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
@@ -120,11 +163,16 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "",
+                    value = profileUIState.passwordFields.currentPassword,
                     text = "Contraseña Actual",
                     placeholder = "Ingrese su contraseña actual",
-                    onValueChange = { },
-                    designTokens = designTokens
+                    isLoading = isLoading,
+                    designTokens = designTokens,
+                    warningError = profileUIState.passwordFields.currentError,
+                    keyboardType = KeyboardType.Password,
+                    onValueChange = { currentPassword ->
+                        profileViewModel.onCurrentPassword(currentPassword = currentPassword)
+                    },
                 )
 
             )
@@ -133,11 +181,17 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "",
+                    value = profileUIState.passwordFields.newPassword,
                     text = "Nueva Contraseña",
                     placeholder = "Ingrese la nueva Contraseña",
-                    onValueChange = { },
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    isLoading = isLoading,
+                    warningError = profileUIState.passwordFields.newError,
+                    isPassword = true,
+                    keyboardType = KeyboardType.Password,
+                    onValueChange = { newPassword ->
+                        profileViewModel.onNewPassword(newPassword = newPassword)
+                    },
                 )
             )
 
@@ -145,19 +199,25 @@ fun ChangePasswordCard(designTokens: DesignTokens) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "",
+                    value = profileUIState.passwordFields.confirmPassword,
                     text = "Confirmar Nueva Contraseña",
                     placeholder = "Confirme la nueva Contraseña",
-                    onValueChange = { },
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    isLoading = isLoading,
+                    warningError = profileUIState.passwordFields.confirmError,
+                    isPassword = true,
+                    keyboardType = KeyboardType.Password,
+                    onValueChange = { confirmPassword ->
+                        profileViewModel.onConfirmPasswordChanged(confirmPassword = confirmPassword)
+                    },
                 )
 
             )
             ButtonSharedLS(
                 modifier = Modifier.fillMaxWidth(),
                 buttonText = "Cambiar Contraseña",
-                onClicked = {},
-                isLoading = false,
+                onClicked = profileViewModel::onChangePassword,
+                isLoading = isLoading,
                 designTokens = designTokens
             )
         }

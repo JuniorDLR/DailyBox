@@ -5,21 +5,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
+import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.backgroundField
 import com.dailybox.management.presentation.theme.borderField
 import com.dailybox.management.presentation.theme.splashBackground
@@ -40,8 +53,13 @@ fun CustomOutlinedTextField(
         isLoading,
         warningError,
         painter,
-        designTokens
+        designTokens,
+        isPassword
     ) = textFieldData
+
+    var passwordVisible by remember { mutableStateOf(false) }
+    val visualTransformation =
+        if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(mask = '*')
 
     Column(
         modifier = modifier,
@@ -62,14 +80,12 @@ fun CustomOutlinedTextField(
             minLines = 1,
             isError = warningError != null,
             value = value,
+            visualTransformation = visualTransformation,
+            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
+            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType ?: KeyboardType.Text
             ),
-            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
-            onValueChange = { newValue ->
-                onValueChange(newValue)
-            },
-            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
             supportingText = {
                 if (warningError != null) {
                     Text(
@@ -83,17 +99,18 @@ fun CustomOutlinedTextField(
                     )
                 }
             },
-            trailingIcon = if (painter != null) {
-                {
-                    SharedImage(
-                        background = Color.Transparent,
-                        painter = painter,
-                        tint = Color.Black.copy(alpha = 0.3f),
-                        isOnlyImage = true,
-                        designTokens = designTokens
-                    )
-                }
-            } else null,
+            trailingIcon = {
+                TypeOfTrailingIcon(
+                    painter = painter,
+                    designTokens = designTokens,
+                    passwordVisible = passwordVisible,
+                    isPassword = isPassword,
+                    onClick = { passwordVisible = !passwordVisible }
+                )
+            },
+            onValueChange = { newValue ->
+                onValueChange(newValue)
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = backgroundField,
@@ -108,3 +125,32 @@ fun CustomOutlinedTextField(
 
     }
 }
+
+@Composable
+fun TypeOfTrailingIcon(
+    painter: Painter?,
+    designTokens: DesignTokens,
+    passwordVisible: Boolean,
+    onClick: () -> Unit,
+    isPassword: Boolean
+) {
+    if (isPassword) {
+        val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+        val description = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+
+        IconButton(onClick = onClick) {
+            Icon(imageVector = image, contentDescription = description)
+        }
+    } else {
+        painter?.let {
+            SharedImage(
+                background = Color.Transparent,
+                painter = it,
+                tint = Color.Black.copy(alpha = 0.3f),
+                isOnlyImage = true,
+                designTokens = designTokens
+            )
+        }
+    }
+}
+

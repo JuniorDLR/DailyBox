@@ -18,6 +18,14 @@ class LoginViewModel(
     val loginUIState: StateFlow<LoginUIState> = _loginUIState
 
 
+    init {
+        viewModelScope.launch {
+            if (adminUseCase.getAdmin() != null) {
+                _loginUIState.update { it.copy(showRegister = true) }
+            }
+        }
+    }
+
     fun onUsernameChanged(username: String) {
         _loginUIState.update { it.copy(username = username, usernameError = null) }
     }

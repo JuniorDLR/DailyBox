@@ -84,7 +84,8 @@ fun LoginBody(
 ) {
     val loginUIState by loginViewModel.loginUIState.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val deviceConfiguration =
+        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
 
     when (deviceConfiguration) {
         DeviceConfiguration.MOBILE_PORTRAIT -> {
@@ -210,16 +211,18 @@ fun AuthFormContent(
                     designTokens = designTokens
                 )
             }
-            item {
-                RegisterOrLogInText(
-                    isLogin = true,
-                    onLoginClicked = {},
-                    onRegisterClicked = {
-                        if (!isLoading) {
-                            onRegisterClicked()
+            if (!loginUIState.showRegister) {
+                item {
+                    RegisterOrLogInText(
+                        isLogin = true,
+                        onLoginClicked = {},
+                        onRegisterClicked = {
+                            if (!isLoading) {
+                                onRegisterClicked()
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
             item {
                 Spacer(modifier = Modifier.height(32.dp))

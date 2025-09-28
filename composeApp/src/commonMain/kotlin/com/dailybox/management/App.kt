@@ -91,7 +91,7 @@ fun App() {
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass) }
             composable(route = AppScreen.ProfileScreen.route) {
                 ProfileScreen(
-                    windowSizeClass = windowSizeClass
+                    windowSizeClass = windowSizeClass,
                 )
             }
             composable(route = AppScreen.AddProduct.route) {

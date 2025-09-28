@@ -24,9 +24,13 @@ kotlin {
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "composeApp"
+            baseName = "ComposeApp"
             isStatic = true
         }
+    }
+
+    room {
+        schemaDirectory("$projectDir/schemas")
     }
 
     sourceSets {
@@ -61,6 +65,10 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+
+        dependencies {
+            ksp(libs.room.compiler)
+        }
     }
 }
 android {
@@ -92,60 +100,6 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
-
-    // KSP for Room compiler
-    add("kspAndroid", libs.room.compiler)
-    add("kspIosSimulatorArm64", libs.room.compiler)
-    add("kspIosX64", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
 }
 
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
-// KSP configuration for multiplatform
-ksp {
-    arg("room.incremental", "true")
-    arg("room.expandProjection", "true")
-}
-
-// Fix for implicit dependencies between KSP and Compose resource generation
-afterEvaluate {
-    tasks.named("kspDebugKotlinAndroid") {
-        dependsOn(
-            "generateResourceAccessorsForAndroidDebug",
-            "generateResourceAccessorsForAndroidMain", 
-            "generateActualResourceCollectorsForAndroidMain",
-            "generateExpectResourceCollectorsForCommonMain",
-            "generateComposeResClass",
-            "generateResourceAccessorsForCommonMain"
-        )
-    }
-    
-    // Add similar dependencies for iOS targets
-    tasks.named("kspKotlinIosArm64") {
-        dependsOn(
-            "generateResourceAccessorsForCommonMain",
-            "generateExpectResourceCollectorsForCommonMain",
-            "generateComposeResClass"
-        )
-    }
-    
-    tasks.named("kspKotlinIosX64") {
-        dependsOn(
-            "generateResourceAccessorsForCommonMain",
-            "generateExpectResourceCollectorsForCommonMain",
-            "generateComposeResClass"
-        )
-    }
-    
-    tasks.named("kspKotlinIosSimulatorArm64") {
-        dependsOn(
-            "generateResourceAccessorsForCommonMain",
-            "generateExpectResourceCollectorsForCommonMain",
-            "generateComposeResClass"
-        )
-    }
-}
 

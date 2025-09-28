@@ -1,6 +1,7 @@
 package com.dailybox.management.data.database
 
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
@@ -44,6 +45,7 @@ import com.dailybox.management.util.Converters
     exportSchema = true
 )
 @TypeConverters(Converters::class)
+@ConstructedBy(AppDatabaseConstructor::class)
 abstract class DailyBoxDatabase : RoomDatabase() {
 
     abstract fun admin(): AdminDao

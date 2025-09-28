@@ -12,7 +12,7 @@ androidx-testExt = "1.2.1"
 composeMultiplatform = "1.8.2"
 coreSplashscreen = "1.0.1"
 junit = "4.13.2"
-kotlin = "2.2.0"
+kotlin = "2.1.0"
 
 
 
@@ -21,10 +21,10 @@ kotlin = "2.2.0"
 koinCore = "4.1.0"
 chrisBanesMaterial3WindowSizeClassMultiplatform = "0.5.0"
 compose-material3 = "1.7.3"
-ksp = "2.2.20-2.0.3"
-room = "2.8.0"
-sqlite = "2.6.0"
-kotlinx-datetime = "0.7.1"
+ksp = "2.0.20-1.0.24"
+sqlite = "2.5.0-alpha11"
+room = "2.7.0-alpha11"
+kotlinx-datetime = "0.6.0"
 
 [libraries]
 

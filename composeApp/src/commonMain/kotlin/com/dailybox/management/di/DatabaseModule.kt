@@ -1,13 +1,18 @@
 package com.dailybox.management.di
 
-import androidx.room.RoomDatabase.Builder
+
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.dailybox.management.data.database.DailyBoxDatabase
+import com.dailybox.management.data.database.DatabaseFactory
 import org.koin.dsl.module
 
-expect fun createDatabase(builder: Builder<DailyBoxDatabase>): DailyBoxDatabase
 
 val databaseModule = module {
-    single<DailyBoxDatabase> { createDatabase(get()) }
+    single {
+        get<DatabaseFactory>().create()
+            .setDriver(BundledSQLiteDriver())
+            .build()
+    }
     single { get<DailyBoxDatabase>().admin() }
     single { get<DailyBoxDatabase>().baseOfDebt() }
     single { get<DailyBoxDatabase>().debtorDao() }

@@ -59,6 +59,10 @@ abstract class DailyBoxDatabase : RoomDatabase() {
     abstract fun stockDao(): StockDao
     abstract fun unitDao(): UnitDao
 
+    companion object {
+        const val DB_NAME = "dailybox_database.db"
+    }
+
 }
 
 @Suppress("KotlinNoActualForExpect")

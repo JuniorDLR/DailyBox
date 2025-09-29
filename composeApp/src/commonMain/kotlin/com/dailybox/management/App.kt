@@ -42,7 +42,14 @@ fun App() {
 
         LaunchedEffect(Unit) {
             mainViewModel.navigationEvents.collect { route ->
-                navController.navigate(route)
+                if (route == AppScreen.Login.route) {
+                    navController.navigate(route) {
+                        popUpTo(AppScreen.HomeScreen.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                } else {
+                    navController.navigate(route)
+                }
             }
         }
         NavHost(
@@ -90,9 +97,7 @@ fun App() {
             }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass) }
             composable(route = AppScreen.ProfileScreen.route) {
-                ProfileScreen(
-                    windowSizeClass = windowSizeClass,
-                )
+                ProfileScreen(windowSizeClass = windowSizeClass)
             }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen(
@@ -139,7 +144,7 @@ fun App() {
                 DetailSalesScreen(
                     windowSizeClass = windowSizeClass,
                     onBackClick = {
-
+                        navController.popBackStack()
                     }
                 )
             }

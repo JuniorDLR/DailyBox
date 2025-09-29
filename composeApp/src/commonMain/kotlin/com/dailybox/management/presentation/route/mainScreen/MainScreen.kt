@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
@@ -130,6 +132,21 @@ fun MainScreen(
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
+    val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(sessionState) {
+        when (sessionState) {
+            is SessionState.LoggedIn -> {
+                mainViewModel.navigateTo(route = AppScreen.HomeScreen.route)
+            }
+
+            is SessionState.LoggedOut -> {
+                mainViewModel.navigateTo(route = AppScreen.Login.route)
+            }
+
+            is SessionState.LoggedLoading -> {}
+        }
+    }
 
     val sampleTopSellingProducts = listOf(
         SoldProduct("Café Espresso", 1250),
@@ -352,7 +369,7 @@ fun ExpandedLayout(
                                             y = (-40).dp
                                         ),
 
-                                    ) {
+                                        ) {
                                         GetOptionByScreen(
                                             selectedTab = mainUIState.selectedTab,
                                             onItemClick = { option ->
@@ -584,7 +601,10 @@ fun MainContent(
             mainViewModel = mainViewModel, modifier = modifier, windowSizeClass = windowSizeClass
         )
 
-        PROFILE -> ProfileScreen(modifier = modifier, windowSizeClass = windowSizeClass)
+        PROFILE -> ProfileScreen(
+            modifier = modifier,
+            windowSizeClass = windowSizeClass
+        )
     }
 
 }

@@ -6,10 +6,7 @@ import org.koin.dsl.module
 
 
 val databaseModule = module {
-    single {
-        get<DatabaseFactory>().create()
-            .build()
-    }
+    single { get<DatabaseFactory>().create().build() }
     single { get<DailyBoxDatabase>().admin() }
     single { get<DailyBoxDatabase>().baseOfDebt() }
     single { get<DailyBoxDatabase>().debtorDao() }

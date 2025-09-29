@@ -3,6 +3,7 @@ package com.dailybox.management.presentation.authentication.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.user.usecase.AdminUseCase
+import com.dailybox.management.domain.user.usecase.SaveSessionUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +12,8 @@ import kotlinx.coroutines.launch
 
 
 class LoginViewModel(
-    val adminUseCase: AdminUseCase
+    private val adminUseCase: AdminUseCase,
+    private val saveSessionUseCase: SaveSessionUseCase
 ) : ViewModel() {
 
     private val _loginUIState = MutableStateFlow(value = LoginUIState())
@@ -77,6 +79,7 @@ class LoginViewModel(
             }
 
             if (admin != null && admin.userName == username && admin.passwordHash == password) {
+                saveSessionUseCase.invoke()
                 onNavigateToHome()
             } else {
                 _loginUIState.update {

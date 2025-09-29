@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.user.model.AdminModel
 import com.dailybox.management.domain.user.usecase.AdminUseCase
+import com.dailybox.management.domain.user.usecase.LogoutUseCase
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.profileScreen.data.ProfileUIState
 import kotlinx.coroutines.delay
@@ -14,7 +15,8 @@ import kotlinx.coroutines.launch
 
 
 class ProfileViewModel(
-    val adminUseCase: AdminUseCase
+    val adminUseCase: AdminUseCase,
+    private val logoutUseCase: LogoutUseCase,
 ) : ViewModel() {
 
     private val _profileUIState = MutableStateFlow(value = ProfileUIState())
@@ -114,7 +116,8 @@ class ProfileViewModel(
             }
 
 
-            val adminModel = AdminModel(id = id, userName = userName, passwordHash = confirmPassword)
+            val adminModel =
+                AdminModel(id = id, userName = userName, passwordHash = confirmPassword)
             adminUseCase.updateAdmin(adminModel = adminModel)
             cleanField()
         }
@@ -150,4 +153,20 @@ class ProfileViewModel(
             )
         }
     }
+
+    fun disableToast() {
+        _profileUIState.update { profileUIState ->
+            profileUIState.copy(
+                isPasswordChangeSuccessful = false
+            )
+        }
+    }
+
+    fun onLogoutClicked() {
+        viewModelScope.launch {
+            logoutUseCase.invoke()
+        }
+    }
+
+
 }

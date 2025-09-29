@@ -45,7 +45,7 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
     profileViewModel: ProfileViewModel = koinViewModel(),
-    toastManager: ToastManager = getKoin().get()
+    toastManager: ToastManager = getKoin().get(),
 ) {
     Box(modifier = modifier) {
         ProfileBody(
@@ -81,7 +81,9 @@ fun ProfileBody(
             )
         }
         item {
-            Logout(designTokens = designTokens)
+            Logout(designTokens = designTokens, onLogout = {
+                profileViewModel.onLogoutClicked()
+            })
         }
     }
     if (isPasswordChangeSuccessful) {
@@ -90,16 +92,20 @@ fun ProfileBody(
                 message = "Contraseña cambiada exitosamente",
                 toastDurationType = ToastDurationType.SHORT
             )
+            profileViewModel.disableToast()
         }
     }
 }
 
 @Composable
-fun Logout(designTokens: DesignTokens) {
+fun Logout(
+    designTokens: DesignTokens,
+    onLogout: () -> Unit
+) {
     SharedCardDesign(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {},
+            .clickable(onClick = onLogout),
         designTokens = designTokens
     ) {
         Row(

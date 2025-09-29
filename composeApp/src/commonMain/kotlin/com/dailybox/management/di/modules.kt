@@ -1,7 +1,11 @@
 package com.dailybox.management.di
 
 import com.dailybox.management.data.repository.AdminRepository
+import com.dailybox.management.data.repository.UserPreferencesRepository
 import com.dailybox.management.domain.user.usecase.AdminUseCase
+import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
+import com.dailybox.management.domain.user.usecase.LogoutUseCase
+import com.dailybox.management.domain.user.usecase.SaveSessionUseCase
 import com.dailybox.management.presentation.authentication.login.LoginViewModel
 import com.dailybox.management.presentation.authentication.signup.SigUpViewModel
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
@@ -30,10 +34,14 @@ val sharedModuleVM = module {
 }
 
 val useCaseModule = module {
-    factory { AdminUseCase(get()) }
+    factory<AdminUseCase> { AdminUseCase(adminRepository = get()) }
+    factory<LogoutUseCase> { LogoutUseCase(userPreferencesRepository = get()) }
+    factory<CheckUserSessionUseCase> { CheckUserSessionUseCase(userPreferencesRepository = get()) }
+    factory<SaveSessionUseCase> { SaveSessionUseCase(userPreferencesRepository = get()) }
 
 }
 
 val repositoryModule = module {
-    single<AdminRepository> { AdminRepository(get()) }
+    single<AdminRepository> { AdminRepository(adminDao = get()) }
+    single<UserPreferencesRepository> { UserPreferencesRepository(dataStore = get()) }
 }

@@ -61,6 +61,9 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
+            implementation(libs.datastore)
+            implementation(libs.datastore.preference)
+
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

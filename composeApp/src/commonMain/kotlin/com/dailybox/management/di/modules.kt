@@ -1,7 +1,9 @@
 package com.dailybox.management.di
 
 import com.dailybox.management.data.repository.AdminRepository
+import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.data.repository.UserPreferencesRepository
+import com.dailybox.management.domain.product.usecase.ProductUseCase
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
 import com.dailybox.management.domain.user.usecase.LogoutUseCase
@@ -38,10 +40,12 @@ val useCaseModule = module {
     factory<LogoutUseCase> { LogoutUseCase(userPreferencesRepository = get()) }
     factory<CheckUserSessionUseCase> { CheckUserSessionUseCase(userPreferencesRepository = get()) }
     factory<SaveSessionUseCase> { SaveSessionUseCase(userPreferencesRepository = get()) }
+    factory<ProductUseCase> { ProductUseCase(productRepository = get()) }
 
 }
 
 val repositoryModule = module {
     single<AdminRepository> { AdminRepository(adminDao = get()) }
     single<UserPreferencesRepository> { UserPreferencesRepository(dataStore = get()) }
+    single<ProductRepository> { ProductRepository(productDao = get()) }
 }

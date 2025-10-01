@@ -2,8 +2,7 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 
 sealed class TabData {
     data class WithProduct(
-        val productName: String,
-        val volume: String,
+        val productNameAndVolume: String,
         val unitPrice: String,
         val casePrice: String
     ) : TabData()

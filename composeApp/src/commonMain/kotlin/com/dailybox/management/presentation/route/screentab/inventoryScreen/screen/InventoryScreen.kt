@@ -21,14 +21,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
@@ -47,7 +45,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.ui.text.font.FontFamily
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockUIState
+import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.ActionButton
@@ -75,7 +73,7 @@ fun InventoryScreen(
     Box(modifier = modifier) {
         ProductsBody(
             inventoryViewModel = inventoryViewModel,
-            windowSizeClass  = windowSizeClass
+            windowSizeClass = windowSizeClass
 
         )
     }
@@ -87,62 +85,14 @@ fun ProductsBody(
     inventoryViewModel: InventoryViewModel
 ) {
     val productUIState by inventoryViewModel.productUIState.collectAsState()
+    val productWithUnits by inventoryViewModel.productWithUnits.collectAsState()
+
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
 
-
-    var query by rememberSaveable { mutableStateOf("") }
     var expandedProductName by remember { mutableStateOf<String?>(null) }
 
 
-    val allProducts = remember {
-        List(size = 100) {
-            ProductUIState(
-                productName = "Producto $it",
-                volume = "${(it % 5) + 1}L",
-                unitPrice = "$10.0",
-                casePrice = "$14.5"
-            )
-        }
-    }
-
-    val allStock = remember {
-        List(size = 100) {
-            StockUIState(
-                nameProduct = "Producto $it",
-                stockAmount = 5
-            )
-
-        }
-    }
-
-    val filteredStock = remember(
-        query,
-        allStock
-    ) {
-        if (query.isEmpty()) {
-            allStock
-        } else {
-            allStock.filter { product ->
-                product.nameProduct.contains(query, ignoreCase = true)
-
-            }
-        }
-    }
-
-    val filteredProducts = remember(
-        key1 = query,
-        key2 = allProducts
-    ) {
-        if (query.isEmpty()) {
-            allProducts
-        } else {
-            allProducts.filter { product ->
-                product.productName.contains(query, ignoreCase = true) ||
-                        product.volume.contains(query, ignoreCase = true)
-            }
-        }
-    }
 
     Column(
         modifier = Modifier
@@ -152,8 +102,8 @@ fun ProductsBody(
     ) {
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
-            query = query,
-            onQueryChange = { query = it },
+            query = "",
+            onQueryChange = { },
             designTokens = designTokens
         )
 
@@ -178,22 +128,23 @@ fun ProductsBody(
         when (selectedTab) {
             TabField.PRODUCT -> {
                 SharedList(
-                    items = filteredProducts,
-                    key = { it.productName },
-                    itemContent = { product ->
+                    items = productWithUnits,
+                    key = { it.product.idProduct },
+                    itemContent = { item ->
+                        val name = "${item.product.name}${item.product.measure}"
                         ProductCard(
                             designTokens = designTokens,
-                            item = product,
+                            item = item,
                             inventoryViewModel = inventoryViewModel,
-                            isExpanded = product.productName == expandedProductName,
+                            isExpanded = name == expandedProductName,
                             onDelete = {},
                             onEdit = {},
                             onToggleExpanded = {
                                 expandedProductName =
-                                    if (expandedProductName == product.productName) {
+                                    if (expandedProductName == name) {
                                         null
                                     } else {
-                                        product.productName
+                                        name
                                     }
 
                             }
@@ -204,18 +155,7 @@ fun ProductsBody(
             }
 
             TabField.STOCK -> {
-                SharedList(
-                    items = filteredStock,
-                    key = { it.nameProduct },
-                    itemContent = { stock ->
-                        StockCard(
-                            designTokens = designTokens,
-                            onAdjustStock = {
 
-                            }
-                        )
-                    }
-                )
 
             }
         }
@@ -290,7 +230,7 @@ fun StockCard(
 
 @Composable
 fun ProductCard(
-    item: ProductUIState,
+    item: ProductWithUnits,
     inventoryViewModel: InventoryViewModel,
     isExpanded: Boolean,
     onToggleExpanded: () -> Unit,
@@ -298,6 +238,12 @@ fun ProductCard(
     onDelete: () -> Unit,
     designTokens: DesignTokens
 ) {
+
+    val productNameAndVolume = "${item.product.name} ${item.product.measure}"
+
+    val casePrice = item.units.find { it.unitType == "Cajilla" }
+    val unitPrice = item.units.find { it.unitType == "Unidad" }
+
     SharedCard(
         isExpanded = isExpanded,
         content = {
@@ -312,10 +258,9 @@ fun ProductCard(
                 Spacer(modifier = Modifier.padding(horizontal = designTokens.spacing.horizontalSpacing))
                 SharedInfo(
                     item = TabData.WithProduct(
-                        productName = item.productName,
-                        volume = item.volume,
-                        unitPrice = item.unitPrice,
-                        casePrice = item.casePrice
+                        productNameAndVolume = productNameAndVolume,
+                        unitPrice = unitPrice?.sellingPrice.toString(),
+                        casePrice = casePrice?.sellingPrice.toString()
                     ), modifier = Modifier.weight(weight = 1f),
                     designTokens = designTokens
                 )

@@ -94,34 +94,29 @@ fun SharedInfo(
     modifier: Modifier,
     designTokens: DesignTokens
 ) {
+
     Column(
         modifier = modifier
     ) {
         when (item) {
+
             is TabData.WithProduct -> {
                 Text(
-                    text = item.productName,
+                    text = item.productNameAndVolume,
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
                     color = Color.Black
                 )
-                Text(
-                    text = item.volume,
-                    fontSize = designTokens.typography.supportingContentFontSize,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.SansSerif,
-                    color = Color.Gray
-                )
                 TypeDesign(
                     type = "1",
-                    price = "1.50",
+                    price = item.unitPrice,
                     designTokens = designTokens
 
                 )
                 TypeDesign(
                     type = "12",
-                    price = "15.00",
+                    price = item.casePrice,
                     designTokens = designTokens
                 )
             }
@@ -230,7 +225,7 @@ fun <T> SharedList(
 
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
         items(
@@ -315,7 +310,7 @@ fun HandledCustomScreen(
     onAdd: () -> Unit = {},
     showScrollToTopButton: Boolean = false,
     listSize: Int = 0,
-    ) {
+) {
 
     val listState = rememberLazyListState()
     val contentModifier = if (limitContentWidth) Modifier.widthIn(max = 540.dp) else Modifier

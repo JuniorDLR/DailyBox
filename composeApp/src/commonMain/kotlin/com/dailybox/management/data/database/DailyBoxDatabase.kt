@@ -15,7 +15,7 @@ import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.dao.product.SaleDao
 import com.dailybox.management.data.dao.product.SalesDetailDao
 import com.dailybox.management.data.dao.product.StockDao
-import com.dailybox.management.data.dao.product.UnitDao
+import com.dailybox.management.data.dao.UnitDao
 import com.dailybox.management.data.entities.AdminEntity
 import com.dailybox.management.data.entities.BaseOfDebtEntity
 import com.dailybox.management.data.entities.DebtorEntity

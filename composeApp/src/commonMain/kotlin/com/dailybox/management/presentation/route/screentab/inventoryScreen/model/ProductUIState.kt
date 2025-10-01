@@ -1,24 +1,27 @@
 package com.dailybox.management.presentation.route.screentab.inventoryScreen.model
 
+import com.dailybox.management.presentation.authentication.login.ProcessState
+
 data class ProductUIState(
-    val productName: String = "",
-    val productNameError: String? = null,
-    val volume: String = "",
-    val volumeError: String? = null,
-    val amountOfCase: String = "",
-    val amountOfCaseError: String? = null,
-    val unitPrice: String = "",
-    val unitPriceError: String? = null,
-    val casePrice: String = "",
-    val casePriceError: String? = null,
-    val productError: ProductError = ProductError.Pdl,
+    val productFields: ProductFields = ProductFields(),
+    val processState: ProcessState = ProcessState.Idle,
+    val isActionSuccessful: Boolean = false,
     val tab: TabField = TabField.PRODUCT
 )
 
-sealed class ProductError {
-    object Pdl : ProductError()
-    object Loading : ProductError()
-}
+data class ProductFields(
+    val productName: String = "",
+    val productNameError: String? = null,
+    val measure: String = "",
+    val measureError: String? = null,
+    val quantityUnits: String = "", //Cantidad por cajilla
+    val amountOfCaseError: String? = null,
+    val unitPrice: String = "", //Precio por unidad
+    val unitPriceError: String? = null,
+    val casePrice: String = "",//Precio por cajilla
+    val casePriceError: String? = null,
+)
+
 
 enum class ProductField {
     PRODUCT_NAME,
@@ -32,4 +35,3 @@ enum class TabField {
     PRODUCT,
     STOCK
 }
-

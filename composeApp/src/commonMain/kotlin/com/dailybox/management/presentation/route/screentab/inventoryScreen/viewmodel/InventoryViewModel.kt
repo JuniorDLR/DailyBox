@@ -2,20 +2,29 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.vie
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.domain.product.model.ProductModel
+import com.dailybox.management.domain.product.usecase.ProductUseCase
+import com.dailybox.management.domain.unit.model.UnitModel
+import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ChipMovement
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.MovementUIState
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class InventoryViewModel : ViewModel() {
+
+class InventoryViewModel(
+    private val productUseCase: ProductUseCase
+) : ViewModel() {
 
     private val _productUIState = MutableStateFlow(value = ProductUIState())
     val productUIState: StateFlow<ProductUIState> = _productUIState
@@ -23,45 +32,63 @@ class InventoryViewModel : ViewModel() {
     private val _movementUIState = MutableStateFlow(value = MovementUIState())
     val movementUIState: StateFlow<MovementUIState> = _movementUIState
 
+
+    val productWithUnits: StateFlow<List<ProductWithUnits>> =
+        productUseCase.getProductWithUnits().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            initialValue = emptyList()
+        )
+
     fun onFieldValueChange(field: ProductField, value: String) {
 
         _productUIState.update { currentState ->
             when (field) {
                 PRODUCT_NAME ->
                     currentState.copy(
-                        productName = value,
-                        productNameError = null
+                        productFields = currentState.productFields.copy(
+                            productName = value,
+                            productNameError = null
+                        )
                     )
 
                 VOLUME ->
                     currentState.copy(
-                        volume = value,
-                        volumeError = null
+                        productFields = currentState.productFields.copy(
+                            measure = value,
+                            measureError = null
+                        )
                     )
 
                 AMOUNT_OF_CASE ->
                     currentState.copy(
-                        amountOfCase = value,
-                        amountOfCaseError = null
+                        productFields = currentState.productFields.copy(
+                            quantityUnits = value,
+                            amountOfCaseError = null
+                        )
                     )
 
                 UNIT_PRICE ->
                     currentState.copy(
-                        unitPrice = value,
-                        unitPriceError = null
+                        productFields = currentState.productFields.copy(
+                            unitPrice = value,
+                            unitPriceError = null
+                        )
                     )
 
                 CASE_PRICE ->
                     currentState.copy(
-                        casePrice = value,
-                        casePriceError = null
+                        productFields = currentState.productFields.copy(
+                            casePrice = value,
+                            casePriceError = null
+                        )
                     )
             }
         }
 
     }
 
-    fun selectChipMovement(chipMovement: ChipMovement){
+    fun selectChipMovement(chipMovement: ChipMovement) {
         _movementUIState.update { movementUIState ->
             movementUIState.copy(selectedChipMovement = chipMovement)
         }
@@ -78,9 +105,16 @@ class InventoryViewModel : ViewModel() {
 
     fun savedProduct(onSuccess: () -> Unit) {
         viewModelScope.launch {
-            val currentState = _productUIState.value
 
-            handleLoading(isLoading = ProductError.Loading)
+            val currentState = _productUIState.value
+            val productName = currentState.productFields.productName
+            val measure = currentState.productFields.measure
+            val quantityUnits = currentState.productFields.quantityUnits
+            val unitPrice = currentState.productFields.unitPrice
+            val casePrice = currentState.productFields.casePrice
+            val unitsToInsert = mutableListOf<UnitModel>()
+
+            handleProcess(isLoading = ProcessState.Loading)
             delay(timeMillis = 2000)
 
             var newProductNameError: String? = null
@@ -91,45 +125,45 @@ class InventoryViewModel : ViewModel() {
 
             var hasError = false
 
-            if (currentState.productName.isBlank()) {
+            if (productName.isBlank()) {
                 newProductNameError = "Debes de ingresar un producto."
                 hasError = true
             }
 
-            if (currentState.volume.isBlank()) {
+            if (measure.isBlank()) {
                 newVolumeError = "Debes de ingresar una medida."
                 hasError = true
             }
 
-            if (currentState.amountOfCase.isBlank()) {
+            if (quantityUnits.isBlank()) {
                 newAmountOfCaseError = "Debes de ingresar la cantidad por cajilla."
                 hasError = true
-            } else if (currentState.amountOfCase.toIntOrNull() == null) {
+            } else if (quantityUnits.toIntOrNull() == null) {
                 newAmountOfCaseError = "La cantidad debe ser un número entero."
                 hasError = true
-            } else if (currentState.amountOfCase.toInt() <= 0) {
+            } else if (quantityUnits.toInt() <= 0) {
                 newAmountOfCaseError = "La cantidad debe ser mayor a cero."
                 hasError = true
             }
 
-            if (currentState.unitPrice.isBlank()) {
+            if (unitPrice.isBlank()) {
                 newUnitPriceError = "Debes de ingresar un precio por unidad."
                 hasError = true
-            } else if (currentState.unitPrice.toDoubleOrNull() == null) {
+            } else if (unitPrice.toDoubleOrNull() == null) {
                 newUnitPriceError = "El precio por unidad debe ser un número."
                 hasError = true
-            } else if (currentState.unitPrice.toDouble() <= 0.0) {
+            } else if (unitPrice.toDouble() <= 0.0) {
                 newUnitPriceError = "El precio por unidad debe ser mayor a cero."
                 hasError = true
             }
 
-            if (currentState.casePrice.isBlank()) {
+            if (casePrice.isBlank()) {
                 newCasePriceError = "Debes de ingresar un precio por cajilla."
                 hasError = true
-            } else if (currentState.casePrice.toDoubleOrNull() == null) {
+            } else if (casePrice.toDoubleOrNull() == null) {
                 newCasePriceError = "El precio por cajilla debe ser un número."
                 hasError = true
-            } else if (currentState.casePrice.toDouble() <= 0.0) {
+            } else if (casePrice.toDouble() <= 0.0) {
                 newCasePriceError = "El precio por cajilla debe ser mayor a cero."
                 hasError = true
             }
@@ -137,49 +171,113 @@ class InventoryViewModel : ViewModel() {
             if (hasError) {
                 _productUIState.update { productUIState ->
                     productUIState.copy(
-                        productNameError = newProductNameError,
-                        volumeError = newVolumeError,
-                        amountOfCaseError = newAmountOfCaseError,
-                        unitPriceError = newUnitPriceError,
-                        casePriceError = newCasePriceError,
-                        productError = ProductError.Pdl
+                        productFields = productUIState.productFields.copy(
+                            productNameError = newProductNameError,
+                            measureError = newVolumeError,
+                            amountOfCaseError = newAmountOfCaseError,
+                            unitPriceError = newUnitPriceError,
+                            casePriceError = newCasePriceError,
+                        ), processState = ProcessState.Idle
                     )
                 }
                 return@launch
             }
 
+            // Intentamos convertir las cadenas de texto a números (Double)
+            val parsedUnitPrice = unitPrice.toDoubleOrNull()
+            val parsedCasePrice = casePrice.toDoubleOrNull()
 
-            val parsedAmountOfCase = currentState.amountOfCase.toInt()
-            val parsedUnitPrice = currentState.unitPrice.toDouble()
-            val parsedCasePrice = currentState.casePrice.toDouble()
+            // Definimos la validez: es válido si NO es null Y es mayor a cero
+            val isUnitPriceValid = parsedUnitPrice != null && parsedUnitPrice > 0.0
+            val isCasePriceValid = parsedCasePrice != null && parsedCasePrice > 0.0
 
-            handleLoading(isLoading = ProductError.Pdl)
-            onSuccess()
+
+            if (isUnitPriceValid) {
+                unitsToInsert.add(
+                    UnitModel(
+                        idUnit = 0,
+                        idProduct = 0,
+                        unitType = "Unidad",
+                        quantityUnits = 1,
+                        sellingPrice = parsedUnitPrice
+                    )
+                )
+            }
+
+            if (isCasePriceValid) {
+                unitsToInsert.add(
+                    UnitModel(
+                        idUnit = 0,
+                        idProduct = 0,
+                        unitType = "Cajilla",
+                        quantityUnits = quantityUnits.toInt(),
+                        sellingPrice = parsedCasePrice
+                    )
+                )
+            }
+            try {
+                val productModel = ProductModel(
+                    idProduct = 0,
+                    name = productName,
+                    measure = measure
+                )
+                productUseCase.insertProductWithUnits(
+                    productModel = productModel,
+                    unitModel = unitsToInsert
+                )
+                setFieldNull()
+                handleProcess(
+                    isLoading = ProcessState.Idle,
+                    isActionSuccessful = true
+                )
+                onSuccess()
+            } catch (e: Exception) {
+                _productUIState.update { productUIState ->
+                    productUIState.copy(
+                        processState = ProcessState.Idle,
+                        productFields = productUIState.productFields.copy(
+                            productNameError = "Campo duplicado en la base de datos",
+                            measureError = "Campo duplicado en la base de datos",
+                        )
+                    )
+                }
+            }
         }
     }
 
-    fun handleLoading(isLoading: ProductError) {
+    fun handleProcess(
+        isLoading: ProcessState,
+        isActionSuccessful: Boolean = false
+    ) {
         _productUIState.update { productUIState ->
             productUIState.copy(
-                productError = isLoading
+                processState = isLoading,
+                isActionSuccessful = isActionSuccessful,
+                productFields = productUIState.productFields.copy(
+                    productNameError = null,
+                    measureError = null,
+                )
             )
         }
     }
 
     fun setFieldNull() {
-        _productUIState.update {
-            it.copy(
-                productName = "",
-                productNameError = null,
-                volume = "",
-                volumeError = null,
-                amountOfCase = "",
-                amountOfCaseError = null,
-                unitPrice = "",
-                unitPriceError = null,
-                casePrice = "",
-                casePriceError = null,
-                productError = ProductError.Pdl,
+        _productUIState.update { productUIState ->
+            productUIState.copy(
+                productFields = productUIState.productFields.copy(
+                    productName = "",
+                    productNameError = null,
+                    measure = "",
+                    measureError = null,
+                    quantityUnits = "",
+                    amountOfCaseError = null,
+                    unitPrice = "",
+                    unitPriceError = null,
+                    casePrice = "",
+                    casePriceError = null,
+                ),
+                processState = ProcessState.Idle,
+                isActionSuccessful = false,
                 tab = TabField.PRODUCT
 
             )

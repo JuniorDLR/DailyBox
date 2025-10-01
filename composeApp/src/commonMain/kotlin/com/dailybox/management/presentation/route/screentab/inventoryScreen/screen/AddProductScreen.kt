@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,8 +30,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductError
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
@@ -41,13 +42,17 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.splashBackground
+import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.ToastManager
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dollar
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AddProductScreen(
+    toastManager: ToastManager = getKoin().get(),
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass
@@ -57,6 +62,7 @@ fun AddProductScreen(
             windowSizeClass = windowSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick,
+            toastManager = toastManager
         )
     }
 }
@@ -65,12 +71,14 @@ fun AddProductScreen(
 fun AddProductBody(
     inventoryViewModel: InventoryViewModel,
     onBackClick: () -> Unit,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    toastManager: ToastManager
 ) {
 
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val isLoading = productUIState.productError == ProductError.Loading
+    val isLoading = productUIState.processState == ProcessState.Loading
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val isPasswordChangeSuccessful = productUIState.isActionSuccessful
 
 
     HandledCustomScreen(
@@ -81,13 +89,23 @@ fun AddProductBody(
                     inventoryViewModel = inventoryViewModel,
                     productUIState = productUIState,
                     isLoading = isLoading,
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onBackClick = onBackClick
                 )
             }
         },
         onBackClick = onBackClick,
         designTokens = designTokens,
     )
+
+    if (isPasswordChangeSuccessful) {
+        LaunchedEffect(isPasswordChangeSuccessful) {
+            toastManager.showToast(
+                message = "Producto agregado exitosamente.",
+                toastDurationType = ToastDurationType.SHORT
+            )
+        }
+    }
 
 }
 
@@ -96,7 +114,8 @@ fun CardProductDesign(
     productUIState: ProductUIState,
     isLoading: Boolean,
     inventoryViewModel: InventoryViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    onBackClick: () -> Unit
 ) {
 
     val roundedCornerShape =
@@ -130,7 +149,8 @@ fun CardProductDesign(
                 inventoryViewModel = inventoryViewModel,
                 productUIState = productUIState,
                 isLoading = isLoading,
-                designTokens = designTokens
+                designTokens = designTokens,
+                onBackClick = onBackClick
             )
 
         }
@@ -144,7 +164,8 @@ fun CardBody(
     productUIState: ProductUIState,
     isLoading: Boolean,
     inventoryViewModel: InventoryViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    onBackClick: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -154,7 +175,7 @@ fun CardBody(
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
                 modifier = Modifier.fillMaxWidth(),
-                value = productUIState.productName,
+                value = productUIState.productFields.productName,
                 text = "Nombre del Producto",
                 isLoading = isLoading,
                 placeholder = "Eje: Coca cola ",
@@ -164,7 +185,7 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.productNameError,
+                warningError = productUIState.productFields.productNameError,
                 designTokens = designTokens
             )
         )
@@ -174,7 +195,7 @@ fun CardBody(
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
                 modifier = Modifier.fillMaxWidth(),
-                value = productUIState.volume,
+                value = productUIState.productFields.measure,
                 isLoading = isLoading,
                 text = "Medida (ej: 250ml, 1L)",
                 placeholder = "Eje:1L",
@@ -184,7 +205,7 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.volumeError,
+                warningError = productUIState.productFields.measureError,
                 designTokens = designTokens
             )
         )
@@ -194,7 +215,7 @@ fun CardBody(
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
                 modifier = Modifier.fillMaxWidth(),
-                value = productUIState.amountOfCase,
+                value = productUIState.productFields.quantityUnits,
                 isLoading = isLoading,
                 keyboardType = KeyboardType.Number,
                 text = "Cantidad de Unidades por Cajilla",
@@ -205,7 +226,7 @@ fun CardBody(
                         value = newValue
                     )
                 },
-                warningError = productUIState.amountOfCaseError,
+                warningError = productUIState.productFields.amountOfCaseError,
                 designTokens = designTokens
             )
         )
@@ -268,7 +289,7 @@ fun CardBody(
                 CustomOutlinedTextField(
                     textFieldData = TextFieldData(
                         modifier = Modifier.fillMaxWidth(),
-                        value = productUIState.unitPrice,
+                        value = productUIState.productFields.unitPrice,
                         text = "Precio por unidad ($)",
                         isLoading = isLoading,
                         placeholder = "0.00",
@@ -279,7 +300,7 @@ fun CardBody(
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.unitPriceError,
+                        warningError = productUIState.productFields.unitPriceError,
                         designTokens = designTokens
                     )
                 )
@@ -287,7 +308,7 @@ fun CardBody(
                 CustomOutlinedTextField(
                     textFieldData = TextFieldData(
                         modifier = Modifier.fillMaxWidth(),
-                        value = productUIState.casePrice,
+                        value = productUIState.productFields.casePrice,
                         text = "Precio por cajilla ($)",
                         isLoading = isLoading,
                         placeholder = "0.00",
@@ -298,7 +319,7 @@ fun CardBody(
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.casePriceError,
+                        warningError = productUIState.productFields.casePriceError,
                         designTokens = designTokens
                     )
                 )
@@ -312,9 +333,11 @@ fun CardBody(
             modifier = Modifier.fillMaxWidth(),
             buttonText = "Guardar Producto",
             onClicked = {
-                inventoryViewModel.savedProduct {}
+                inventoryViewModel.savedProduct {
+                    onBackClick()
+                }
             },
-            isLoading = productUIState.productError == ProductError.Loading,
+            isLoading = productUIState.processState == ProcessState.Loading,
             designTokens = designTokens
         )
     }

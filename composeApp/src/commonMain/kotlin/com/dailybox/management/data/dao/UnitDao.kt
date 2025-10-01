@@ -1,4 +1,4 @@
-package com.dailybox.management.data.dao.product
+package com.dailybox.management.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -12,7 +12,8 @@ import com.dailybox.management.data.entities.UnitEntity
 interface UnitDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun addUnit(unitEntity: UnitEntity)
+    suspend fun addUnit(unitEntity: UnitEntity): Long
+
 
     @Update(onConflict = OnConflictStrategy.ABORT)
     suspend fun updateUnit(unitEntity: UnitEntity)
@@ -20,6 +21,8 @@ interface UnitDao {
     @Delete
     suspend fun deleteUnit(unitEntity: UnitEntity)
 
-    @Query(value="DELETE FROM units WHERE id_unit=:idUnit")
-    suspend fun deleteUnitById(idUnit:Long)
+    @Query(value = "DELETE FROM units WHERE id_unit=:idUnit")
+    suspend fun deleteUnitById(idUnit: Long)
+
+
 }

@@ -59,7 +59,9 @@ fun CustomOutlinedTextField(
 
     var passwordVisible by remember { mutableStateOf(false) }
     val visualTransformation =
-        if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(mask = '*')
+        if (!passwordVisible) VisualTransformation.None else PasswordVisualTransformation(
+            mask = '*'
+        )
 
     Column(
         modifier = modifier,
@@ -135,8 +137,8 @@ fun TypeOfTrailingIcon(
     isPassword: Boolean
 ) {
     if (isPassword) {
-        val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-        val description = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+        val image = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility
+        val description = if (passwordVisible) "Mostrar contraseña" else "Ocultar contraseña"
 
         IconButton(onClick = onClick) {
             Icon(imageVector = image, contentDescription = description)

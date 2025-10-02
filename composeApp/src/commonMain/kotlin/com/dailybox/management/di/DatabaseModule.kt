@@ -17,5 +17,6 @@ val databaseModule = module {
     single { get<DailyBoxDatabase>().salesDetailDao() }
     single { get<DailyBoxDatabase>().stockDao() }
     single { get<DailyBoxDatabase>().unitDao() }
+    single { get<DailyBoxDatabase>().inventoryDao() }
 
 }

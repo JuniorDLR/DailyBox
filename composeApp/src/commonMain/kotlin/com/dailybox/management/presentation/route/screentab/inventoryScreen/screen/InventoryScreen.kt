@@ -85,7 +85,7 @@ fun ProductsBody(
     inventoryViewModel: InventoryViewModel
 ) {
     val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val productWithUnits by inventoryViewModel.productWithUnits.collectAsState()
+    val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
@@ -102,8 +102,10 @@ fun ProductsBody(
     ) {
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
-            query = "",
-            onQueryChange = { },
+            query = productUIState.searchByName,
+            onQueryChange = { name ->
+                inventoryViewModel.onFieldSearchChange(name = name)
+            },
             designTokens = designTokens
         )
 
@@ -128,7 +130,7 @@ fun ProductsBody(
         when (selectedTab) {
             TabField.PRODUCT -> {
                 SharedList(
-                    items = productWithUnits,
+                    items =  productWithUnits,
                     key = { it.product.idProduct },
                     itemContent = { item ->
                         val name = "${item.product.name}${item.product.measure}"

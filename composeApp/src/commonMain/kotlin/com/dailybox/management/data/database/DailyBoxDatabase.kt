@@ -8,6 +8,7 @@ import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import com.dailybox.management.data.dao.AdminDao
 import com.dailybox.management.data.dao.BaseOfDebtDao
+import com.dailybox.management.data.dao.InventoryDao
 import com.dailybox.management.data.dao.product.DebtorDao
 import com.dailybox.management.data.dao.product.ExpenseDao
 import com.dailybox.management.data.dao.InventoryMovementDao
@@ -58,6 +59,8 @@ abstract class DailyBoxDatabase : RoomDatabase() {
     abstract fun salesDetailDao(): SalesDetailDao
     abstract fun stockDao(): StockDao
     abstract fun unitDao(): UnitDao
+
+    abstract fun inventoryDao(): InventoryDao
 
     companion object {
         const val DB_NAME = "dailybox_database.db"

@@ -26,4 +26,6 @@ interface InventoryMovementDao {
 """)
     suspend fun searchProductsOrMovements(searchTerm: String): List<ProductWithMovements>
 
+
+
 }

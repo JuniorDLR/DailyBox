@@ -3,6 +3,7 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 import com.dailybox.management.presentation.authentication.login.ProcessState
 
 data class ProductUIState(
+    val searchByName: String = "",
     val productFields: ProductFields = ProductFields(),
     val processState: ProcessState = ProcessState.Idle,
     val isActionSuccessful: Boolean = false,

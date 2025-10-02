@@ -9,8 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
-import com.dailybox.management.data.relations.ProductWithUnits
-import kotlinx.coroutines.flow.Flow
+
 
 @Dao
 interface ProductDao {
@@ -43,10 +42,4 @@ interface ProductDao {
 
         insertUnits(units = unitsWithForeignKey)
     }
-
-    @Transaction
-    @Query("SELECT * FROM products")
-    fun getProductWithUnit(): Flow<List<ProductWithUnits>>
-
-
 }

@@ -3,6 +3,7 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.vie
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.domain.inventory.InventoryUseCase
 import com.dailybox.management.domain.product.model.ProductModel
 import com.dailybox.management.domain.product.usecase.ProductUseCase
 import com.dailybox.management.domain.unit.model.UnitModel
@@ -14,16 +15,20 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 
 class InventoryViewModel(
-    private val productUseCase: ProductUseCase
+    private val productUseCase: ProductUseCase,
+    private val inventoryUseCase: InventoryUseCase
 ) : ViewModel() {
 
     private val _productUIState = MutableStateFlow(value = ProductUIState())
@@ -32,13 +37,31 @@ class InventoryViewModel(
     private val _movementUIState = MutableStateFlow(value = MovementUIState())
     val movementUIState: StateFlow<MovementUIState> = _movementUIState
 
+    private val allProducts: Flow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
 
-    val productWithUnits: StateFlow<List<ProductWithUnits>> =
-        productUseCase.getProductWithUnits().stateIn(
+    val filteredProducts: StateFlow<List<ProductWithUnits>> =
+        combine(
+            allProducts,
+            productUIState.map { it.searchByName }
+        ) { products, q ->
+            val query = q.trim()
+            if (query.isBlank()) {
+                products
+            } else {
+                products.filter {
+                    val searchableText = listOf(
+                        it.product.name,
+                        it.product.measure
+                    ).joinToString(" ")
+                    searchableText.contains(query, ignoreCase = true)
+                }
+            }
+        }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
 
     fun onFieldValueChange(field: ProductField, value: String) {
 
@@ -281,6 +304,15 @@ class InventoryViewModel(
                 tab = TabField.PRODUCT
 
             )
+        }
+    }
+
+    fun onFieldSearchChange(name: String) {
+        _productUIState.update { productUIState ->
+            productUIState.copy(
+                searchByName = name
+            )
+
         }
     }
 }

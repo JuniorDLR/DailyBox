@@ -81,7 +81,7 @@ fun InventoryMovementBody(
     windowSizeClass: WindowSizeClass
 ) {
 
-    val movementUIState by inventoryViewModel.movementUIState.collectAsState()
+    val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     HandledCustomScreen(
@@ -90,7 +90,7 @@ fun InventoryMovementBody(
             item {
                 RecordMovement(
                     designTokens = designTokens,
-                    movementUIState = movementUIState,
+                    movementUIState = inventoryUIState.movementUiState,
                     inventoryViewModel = inventoryViewModel
                 )
             }

@@ -2,6 +2,8 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 
 
 data class StockUIState(
-    val nameProduct: String,
-    val stockAmount: Int
+    val searchByName: String = "",
+    val nameProduct: String = "",
+    val stockAmount: Int = 0,
+    val uiState: UiState = UiState.LOADING
 )

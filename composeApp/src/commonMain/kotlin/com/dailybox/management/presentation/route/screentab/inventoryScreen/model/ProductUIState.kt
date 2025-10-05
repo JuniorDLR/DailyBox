@@ -42,9 +42,3 @@ enum class TabField {
     STOCK
 }
 
-enum class UiState {
-    LOADING,
-    EMPTY,
-    SUCCESS,
-    ERROR
-}

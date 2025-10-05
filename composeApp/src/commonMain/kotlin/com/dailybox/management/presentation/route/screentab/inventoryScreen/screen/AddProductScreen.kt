@@ -47,10 +47,8 @@ import com.dailybox.management.util.ToastDurationType
 import com.dailybox.management.util.ToastManager
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dollar
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AddProductScreen(
@@ -80,13 +78,14 @@ fun AddProductBody(
     idProduct: UpdateProductRoute? = null
 ) {
 
-    val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val isLoading = productUIState.processState == ProcessState.Loading
-    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val isUpdate = productUIState.isUpdate
-    val isActionSuccessful = productUIState.isActionSuccessful
+    val productUIState by inventoryViewModel.inventoryUIState.collectAsState()
 
-    LaunchedEffect(productUIState.isUpdate, idProduct) {
+    val isLoading = productUIState.productUIState.processState == ProcessState.Loading
+    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val isUpdate = productUIState.productUIState.isUpdate
+    val isActionSuccessful = productUIState.productUIState.isActionSuccessful
+
+    LaunchedEffect(productUIState.productUIState.isUpdate, idProduct) {
         if (isUpdate && idProduct != null) {
             inventoryViewModel.restoreToField(idProduct = idProduct.idProduct)
 
@@ -100,7 +99,7 @@ fun AddProductBody(
             item {
                 CardProductDesign(
                     inventoryViewModel = inventoryViewModel,
-                    productUIState = productUIState,
+                    productUIState = productUIState.productUIState,
                     isLoading = isLoading,
                     designTokens = designTokens,
                     onBackClick = onBackClick

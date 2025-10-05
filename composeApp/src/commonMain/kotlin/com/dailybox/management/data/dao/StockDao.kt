@@ -1,4 +1,4 @@
-package com.dailybox.management.data.dao.product
+package com.dailybox.management.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete

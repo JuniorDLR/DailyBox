@@ -61,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
@@ -130,7 +129,7 @@ fun MainScreen(
 
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
-    val productUIState by inventoryViewModel.productUIState.collectAsState()
+    val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
     val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
     /*
@@ -177,7 +176,7 @@ fun MainScreen(
         CompactLayout(
             mainViewModel = mainViewModel,
             mainUIState = mainUIState,
-            productUIState = productUIState,
+            productUIState = inventoryUIState.productUIState,
             windowSizeClass = windowSizeClass,
             scrollBehavior = scrollBehavior,
             debtViewModel = debtViewModel,
@@ -189,7 +188,7 @@ fun MainScreen(
         ExpandedLayout(
             mainViewModel = mainViewModel,
             mainUIState = mainUIState,
-            productUIState = productUIState,
+            productUIState = inventoryUIState.productUIState,
             debtViewModel = debtViewModel,
             windowSizeClass = windowSizeClass,
             onTabSelected = mainViewModel::onTabSelected,

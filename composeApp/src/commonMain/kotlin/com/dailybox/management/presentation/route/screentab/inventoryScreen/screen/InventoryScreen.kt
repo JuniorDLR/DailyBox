@@ -32,14 +32,12 @@ import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.drink
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -47,13 +45,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
@@ -73,11 +64,7 @@ import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import dailybox.composeapp.generated.resources.ic_cart
-import dailybox.composeapp.generated.resources.ic_dashboard
-import dailybox.composeapp.generated.resources.ic_dollar
 import dailybox.composeapp.generated.resources.ic_warehouse
-import org.jetbrains.compose.resources.DrawableResource
-import org.koin.core.component.getScopeId
 
 
 @Composable
@@ -89,7 +76,7 @@ fun InventoryScreen(
 ) {
 
     Box(modifier = modifier) {
-        ProductsBody(
+        InventoryBody(
             inventoryViewModel = inventoryViewModel,
             windowSizeClass = windowSizeClass,
             mainViewModel = mainViewModel
@@ -98,17 +85,26 @@ fun InventoryScreen(
 }
 
 @Composable
-fun ProductsBody(
+fun InventoryBody(
     windowSizeClass: WindowSizeClass,
     inventoryViewModel: InventoryViewModel,
     mainViewModel: MainViewModel,
 ) {
-    val productUIState by inventoryViewModel.productUIState.collectAsState()
-    val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
 
+    //Product
+    val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
+    val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
+    var expandedProductName by remember { mutableStateOf<String?>(null) }
+    val productUIState = inventoryUIState.productUIState
+
+
+    //General
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
-    var expandedProductName by remember { mutableStateOf<String?>(null) }
+
+
+    //Stock
+
 
     Column(
         modifier = Modifier
@@ -155,16 +151,22 @@ fun ProductsBody(
             }
 
             TabField.STOCK -> {
-                StockContent()
+                StockContent(
+                    designTokens = designTokens
+                )
             }
         }
     }
 }
 
 @Composable
-fun StockContent() {
+private fun StockContent(
+    designTokens: DesignTokens,
+
+    ) {
 
 }
+
 
 @Composable
 private fun ProductContent(

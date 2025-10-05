@@ -123,7 +123,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(
     debtViewModel: DebtViewModel = koinViewModel(),
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel
 ) {
@@ -133,21 +133,24 @@ fun MainScreen(
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
     val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
+    /*
+    *
+    *
+    *
+        LaunchedEffect(sessionState) {
+            when (sessionState) {
+                is SessionState.LoggedIn -> {
+                    mainViewModel.navigateTo(route = AppScreen.HomeScreen.route)
+                }
 
-    LaunchedEffect(sessionState) {
-        when (sessionState) {
-            is SessionState.LoggedIn -> {
-                mainViewModel.navigateTo(route = AppScreen.HomeScreen.route)
+                is SessionState.LoggedOut -> {
+                    mainViewModel.navigateTo(route = AppScreen.Login.route)
+                }
+
+                is SessionState.LoggedLoading -> {}
             }
-
-            is SessionState.LoggedOut -> {
-                mainViewModel.navigateTo(route = AppScreen.Login.route)
-            }
-
-            is SessionState.LoggedLoading -> {}
         }
-    }
-
+    */
     val sampleTopSellingProducts = listOf(
         SoldProduct("Café Espresso", 1250),
         SoldProduct("Croissant de Almendra", 980),
@@ -179,6 +182,7 @@ fun MainScreen(
             scrollBehavior = scrollBehavior,
             debtViewModel = debtViewModel,
             onTabSelected = mainViewModel::onTabSelected,
+            inventoryViewModel = inventoryViewModel,
             navigateTo = mainViewModel::navigateTo,
         )
     } else {
@@ -189,6 +193,7 @@ fun MainScreen(
             debtViewModel = debtViewModel,
             windowSizeClass = windowSizeClass,
             onTabSelected = mainViewModel::onTabSelected,
+            inventoryViewModel = inventoryViewModel,
             navigationTo = mainViewModel::navigateTo,
         )
     }
@@ -230,7 +235,8 @@ fun CompactLayout(
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit,
     navigateTo: (String) -> Unit,
-    debtViewModel: DebtViewModel
+    debtViewModel: DebtViewModel,
+    inventoryViewModel: InventoryViewModel
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
@@ -287,6 +293,7 @@ fun CompactLayout(
             windowSizeClass = windowSizeClass,
             selectedTab = mainUIState.selectedTab,
             mainViewModel = mainViewModel,
+            inventoryViewModel = inventoryViewModel,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -305,7 +312,8 @@ fun ExpandedLayout(
     windowSizeClass: WindowSizeClass,
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit,
-    navigationTo: (String) -> Unit
+    navigationTo: (String) -> Unit,
+    inventoryViewModel: InventoryViewModel
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
@@ -322,6 +330,7 @@ fun ExpandedLayout(
     ) {
         Row(modifier = Modifier.fillMaxSize()) {
             MainContent(
+                inventoryViewModel = inventoryViewModel,
                 selectedTab = mainUIState.selectedTab,
                 mainViewModel = mainViewModel,
                 windowSizeClass = windowSizeClass,
@@ -587,11 +596,18 @@ fun MainContent(
     selectedTab: MainTab,
     modifier: Modifier,
     windowSizeClass: WindowSizeClass,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
+    inventoryViewModel: InventoryViewModel
 ) {
     when (selectedTab) {
         DASHBOARD -> DashboardScreen(modifier = modifier, windowSizeClass = windowSizeClass)
-        INVENTORY -> InventoryScreen(modifier = modifier, windowSizeClass = windowSizeClass)
+        INVENTORY -> InventoryScreen(
+            modifier = modifier,
+            windowSizeClass = windowSizeClass,
+            mainViewModel = mainViewModel,
+            inventoryViewModel = inventoryViewModel
+        )
+
         SALES -> SalesScreen(
             modifier = modifier, windowSizeClass = windowSizeClass, mainViewModel = mainViewModel
         )

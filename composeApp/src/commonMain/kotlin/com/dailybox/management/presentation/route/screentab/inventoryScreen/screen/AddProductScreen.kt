@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
+import com.dailybox.management.presentation.route.model.UpdateProductRoute
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
@@ -46,6 +47,7 @@ import com.dailybox.management.util.ToastDurationType
 import com.dailybox.management.util.ToastManager
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dollar
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
@@ -53,16 +55,18 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AddProductScreen(
     toastManager: ToastManager = getKoin().get(),
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel,
     onBackClick: () -> Unit,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    productId: UpdateProductRoute? = null
 ) {
     Box(modifier = Modifier) {
         AddProductBody(
             windowSizeClass = windowSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick,
-            toastManager = toastManager
+            toastManager = toastManager,
+            idProduct = productId
         )
     }
 }
@@ -72,17 +76,26 @@ fun AddProductBody(
     inventoryViewModel: InventoryViewModel,
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    toastManager: ToastManager
+    toastManager: ToastManager,
+    idProduct: UpdateProductRoute? = null
 ) {
 
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val isLoading = productUIState.processState == ProcessState.Loading
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val isPasswordChangeSuccessful = productUIState.isActionSuccessful
+    val isUpdate = productUIState.isUpdate
+    val isActionSuccessful = productUIState.isActionSuccessful
+
+    LaunchedEffect(productUIState.isUpdate, idProduct) {
+        if (isUpdate && idProduct != null) {
+            inventoryViewModel.restoreToField(idProduct = idProduct.idProduct)
+
+        }
+    }
 
 
     HandledCustomScreen(
-        title = "Agregar producto",
+        title = if (isUpdate) "Editar producto" else "Agregar productos",
         content = {
             item {
                 CardProductDesign(
@@ -94,18 +107,20 @@ fun AddProductBody(
                 )
             }
         },
-        onBackClick = onBackClick,
+        onBackClick = {
+            inventoryViewModel.setFieldNull()
+            onBackClick()
+        },
         designTokens = designTokens,
     )
 
-    if (isPasswordChangeSuccessful) {
-        LaunchedEffect(isPasswordChangeSuccessful) {
-            toastManager.showToast(
-                message = "Producto agregado exitosamente.",
-                toastDurationType = ToastDurationType.SHORT
-            )
-        }
+    if (isActionSuccessful) {
+        toastManager.showToast(
+            message = if (isUpdate && idProduct != null) "Producto actualizado" else "Producto agregado",
+            toastDurationType = ToastDurationType.SHORT
+        )
     }
+
 
 }
 
@@ -167,6 +182,7 @@ fun CardBody(
     designTokens: DesignTokens,
     onBackClick: () -> Unit
 ) {
+    val buttonText = if (productUIState.isUpdate) "Editar producto" else "Agregar producto"
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
@@ -331,11 +347,14 @@ fun CardBody(
 
         ButtonSharedLS(
             modifier = Modifier.fillMaxWidth(),
-            buttonText = "Guardar Producto",
+            buttonText = buttonText,
             onClicked = {
-                inventoryViewModel.savedProduct {
-                    onBackClick()
-                }
+                inventoryViewModel.savedProduct(
+                    isUpdate = productUIState.isUpdate,
+                    onSuccess = {
+                        onBackClick()
+                    }
+                )
             },
             isLoading = productUIState.processState == ProcessState.Loading,
             designTokens = designTokens

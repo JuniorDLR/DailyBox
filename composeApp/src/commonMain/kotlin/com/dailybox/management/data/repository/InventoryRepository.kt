@@ -8,4 +8,6 @@ class InventoryRepository(
     private val inventoryDao: InventoryDao
 ) {
     fun getProductWithUnits(): Flow<List<ProductWithUnits>> = inventoryDao.getProductWithUnit()
+    suspend fun getProductById(idProduct: Long): ProductWithUnits? =
+        inventoryDao.getProductById(idProduct = idProduct)
 }

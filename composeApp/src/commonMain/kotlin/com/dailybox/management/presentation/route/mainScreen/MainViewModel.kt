@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 
-
 class MainViewModel(
     checkUserSessionUseCase: CheckUserSessionUseCase,
 ) : ViewModel() {
@@ -26,8 +25,8 @@ class MainViewModel(
 
     private val _mainViewModel = MutableStateFlow(value = MainUIState())
     val mainViewModel: StateFlow<MainUIState> = _mainViewModel.asStateFlow()
-    private val _navigationEvents = MutableSharedFlow<String>()
-    val navigationEvents: SharedFlow<String> = _navigationEvents.asSharedFlow()
+    private val _navigationEvents = MutableSharedFlow<Any>()
+    val navigationEvents: SharedFlow<Any> = _navigationEvents.asSharedFlow()
 
     private val _visibleDialog = MutableStateFlow<ScreenAction?>(value = null)
     val visibleDialog: StateFlow<ScreenAction?> = _visibleDialog.asStateFlow()
@@ -52,11 +51,9 @@ class MainViewModel(
     }
 
 
-    fun navigateTo(route: String) {
-        if (currentRoute == route) return
-        currentRoute = route
+    fun navigateTo(route: Any) {
         viewModelScope.launch {
-            _navigationEvents.emit(value =route)
+            _navigationEvents.emit(value = route)
         }
     }
 }

@@ -39,15 +39,28 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.UpdateProductRoute
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.ActionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedCard
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedCardHeader
@@ -60,21 +73,26 @@ import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import dailybox.composeapp.generated.resources.ic_cart
+import dailybox.composeapp.generated.resources.ic_dashboard
+import dailybox.composeapp.generated.resources.ic_dollar
 import dailybox.composeapp.generated.resources.ic_warehouse
+import org.jetbrains.compose.resources.DrawableResource
+import org.koin.core.component.getScopeId
 
 
 @Composable
 fun InventoryScreen(
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel,
+    mainViewModel: MainViewModel,
     modifier: Modifier = Modifier,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
 ) {
 
     Box(modifier = modifier) {
         ProductsBody(
             inventoryViewModel = inventoryViewModel,
-            windowSizeClass = windowSizeClass
-
+            windowSizeClass = windowSizeClass,
+            mainViewModel = mainViewModel
         )
     }
 }
@@ -82,17 +100,15 @@ fun InventoryScreen(
 @Composable
 fun ProductsBody(
     windowSizeClass: WindowSizeClass,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    mainViewModel: MainViewModel,
 ) {
     val productUIState by inventoryViewModel.productUIState.collectAsState()
     val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
-
     var expandedProductName by remember { mutableStateOf<String?>(null) }
-
-
 
     Column(
         modifier = Modifier
@@ -103,9 +119,7 @@ fun ProductsBody(
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
             query = productUIState.searchByName,
-            onQueryChange = { name ->
-                inventoryViewModel.onFieldSearchChange(name = name)
-            },
+            onQueryChange = { name -> inventoryViewModel.onFieldSearchChange(name) },
             designTokens = designTokens
         )
 
@@ -115,13 +129,13 @@ fun ProductsBody(
         ) {
             TabShared(
                 selected = selectedTab == TabField.PRODUCT,
-                onClick = { inventoryViewModel.selectContentTab(tabField = TabField.PRODUCT) },
+                onClick = { inventoryViewModel.selectContentTab(TabField.PRODUCT) },
                 text = "Productos",
                 designTokens = designTokens
             )
             TabShared(
                 selected = selectedTab == TabField.STOCK,
-                onClick = { inventoryViewModel.selectContentTab(tabField = TabField.STOCK) },
+                onClick = { inventoryViewModel.selectContentTab(TabField.STOCK) },
                 text = "Stocks",
                 designTokens = designTokens
             )
@@ -129,40 +143,114 @@ fun ProductsBody(
 
         when (selectedTab) {
             TabField.PRODUCT -> {
-                SharedList(
-                    items =  productWithUnits,
-                    key = { it.product.idProduct },
-                    itemContent = { item ->
-                        val name = "${item.product.name}${item.product.measure}"
-                        ProductCard(
-                            designTokens = designTokens,
-                            item = item,
-                            inventoryViewModel = inventoryViewModel,
-                            isExpanded = name == expandedProductName,
-                            onDelete = {},
-                            onEdit = {},
-                            onToggleExpanded = {
-                                expandedProductName =
-                                    if (expandedProductName == name) {
-                                        null
-                                    } else {
-                                        name
-                                    }
-
-                            }
-                        )
-
-                    }
+                ProductContent(
+                    uiState = productUIState.uiState,
+                    designTokens = designTokens,
+                    productWithUnits = productWithUnits,
+                    expandedProductName = expandedProductName,
+                    onExpandChange = { expandedProductName = it },
+                    inventoryViewModel = inventoryViewModel,
+                    mainViewModel = mainViewModel
                 )
             }
 
             TabField.STOCK -> {
-
-
+                StockContent()
             }
         }
-
     }
+}
+
+@Composable
+fun StockContent() {
+
+}
+
+@Composable
+private fun ProductContent(
+    uiState: UiState,
+    designTokens: DesignTokens,
+    productWithUnits: List<ProductWithUnits>,
+    expandedProductName: String?,
+    onExpandChange: (String?) -> Unit,
+    inventoryViewModel: InventoryViewModel,
+    mainViewModel: MainViewModel
+) {
+    when (uiState) {
+        UiState.LOADING -> LoadingContent()
+        UiState.EMPTY -> EmptyContent(designTokens)
+        UiState.SUCCESS -> SuccessContent(
+            productWithUnits = productWithUnits,
+            designTokens = designTokens,
+            expandedProductName = expandedProductName,
+            onExpandChange = onExpandChange,
+            inventoryViewModel = inventoryViewModel,
+            mainViewModel = mainViewModel
+        )
+
+        UiState.ERROR -> ErrorContent(designTokens)
+    }
+}
+
+@Composable
+private fun LoadingContent() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun EmptyContent(designTokens: DesignTokens) {
+    EmptyFilter(
+        title = "No hay productos registrados aun.",
+        designTokens = designTokens
+    )
+}
+
+@Composable
+private fun SuccessContent(
+    productWithUnits: List<ProductWithUnits>,
+    designTokens: DesignTokens,
+    expandedProductName: String?,
+    onExpandChange: (String?) -> Unit,
+    inventoryViewModel: InventoryViewModel,
+    mainViewModel: MainViewModel
+) {
+    SharedList(
+        items = productWithUnits,
+        key = { it.product.idProduct },
+        itemContent = { item ->
+            val name = "${item.product.name}${item.product.measure}"
+
+            ProductCard(
+                designTokens = designTokens,
+                item = item,
+                inventoryViewModel = inventoryViewModel,
+                isExpanded = name == expandedProductName,
+                onDelete = {},
+                onEdit = {
+                    inventoryViewModel.enableUpdate(isUpdate = true)
+                    mainViewModel.navigateTo(
+                        route = UpdateProductRoute(idProduct = item.product.idProduct)
+                    )
+                },
+                onToggleExpanded = {
+                    onExpandChange(if (expandedProductName == name) null else name)
+                }
+            )
+        }
+    )
+}
+
+@Composable
+private fun ErrorContent(designTokens: DesignTokens) {
+    EmptyFilter(
+        title = "Ocurrió un error al cargar los productos.",
+        designTokens = designTokens
+    )
 }
 
 

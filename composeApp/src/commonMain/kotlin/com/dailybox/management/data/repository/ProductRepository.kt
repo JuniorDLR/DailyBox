@@ -18,8 +18,16 @@ class ProductRepository(
         )
     }
 
-    suspend fun updateProduct(productEntity: ProductEntity) {
-        productDao.updateProduct(productEntity = productEntity)
+    suspend fun updateProductWithUnits(
+        productId: Long,
+        productEntity: ProductEntity,
+        units: List<UnitEntity>
+    ) {
+        productDao.updateProductWithUnits(
+            productId = productId,
+            productEntity = productEntity,
+            units = units
+        )
     }
 
 }

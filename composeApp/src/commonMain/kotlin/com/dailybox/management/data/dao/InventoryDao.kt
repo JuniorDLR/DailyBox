@@ -13,5 +13,8 @@ interface InventoryDao {
     @Query("SELECT * FROM products")
     fun getProductWithUnit(): Flow<List<ProductWithUnits>>
 
+    @Query("SELECT * FROM products WHERE id_product = :idProduct")
+    suspend fun getProductById(idProduct: Long): ProductWithUnits?
+
 
 }

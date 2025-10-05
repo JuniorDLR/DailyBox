@@ -3,11 +3,16 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 import com.dailybox.management.presentation.authentication.login.ProcessState
 
 data class ProductUIState(
+    val idProduct: Long? = null,
+    val idUnitForUnity: Long? = null,
+    val idUnitForCase: Long? = null,
     val searchByName: String = "",
     val productFields: ProductFields = ProductFields(),
     val processState: ProcessState = ProcessState.Idle,
     val isActionSuccessful: Boolean = false,
-    val tab: TabField = TabField.PRODUCT
+    val isUpdate: Boolean = false,
+    val tab: TabField = TabField.PRODUCT,
+    val uiState: UiState = UiState.LOADING
 )
 
 data class ProductFields(
@@ -35,4 +40,11 @@ enum class ProductField {
 enum class TabField {
     PRODUCT,
     STOCK
+}
+
+enum class UiState {
+    LOADING,
+    EMPTY,
+    SUCCESS,
+    ERROR
 }

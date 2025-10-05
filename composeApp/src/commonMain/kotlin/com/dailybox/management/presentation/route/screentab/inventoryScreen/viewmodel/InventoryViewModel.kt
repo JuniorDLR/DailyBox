@@ -14,6 +14,7 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +62,25 @@ class InventoryViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    init {
+        viewModelScope.launch {
+            _productUIState.update { it.copy(uiState = UiState.LOADING) }
+            delay(2000)
+
+            allProducts.collect { products ->
+                if (products.isEmpty()) {
+                    _productUIState.update { currentState ->
+                        currentState.copy(uiState = UiState.EMPTY)
+                    }
+                } else {
+                    _productUIState.update { currentState ->
+                        currentState.copy(uiState = UiState.SUCCESS)
+                    }
+                }
+            }
+        }
+    }
 
 
     fun onFieldValueChange(field: ProductField, value: String) {
@@ -126,9 +146,15 @@ class InventoryViewModel(
     }
 
 
-    fun savedProduct(onSuccess: () -> Unit) {
+    fun savedProduct(
+        isUpdate: Boolean,
+        onSuccess: () -> Unit
+    ) {
         viewModelScope.launch {
 
+            val idProduct = _productUIState.value.idProduct
+            val idUnitForUnity = _productUIState.value.idUnitForUnity
+            val idUnitForCase = _productUIState.value.idUnitForCase
             val currentState = _productUIState.value
             val productName = currentState.productFields.productName
             val measure = currentState.productFields.measure
@@ -214,46 +240,83 @@ class InventoryViewModel(
             val isUnitPriceValid = parsedUnitPrice != null && parsedUnitPrice > 0.0
             val isCasePriceValid = parsedCasePrice != null && parsedCasePrice > 0.0
 
-
-            if (isUnitPriceValid) {
-                unitsToInsert.add(
-                    UnitModel(
-                        idUnit = 0,
-                        idProduct = 0,
-                        unitType = "Unidad",
-                        quantityUnits = 1,
-                        sellingPrice = parsedUnitPrice
+            if (isUpdate && idProduct != null) {
+                if (isUnitPriceValid) {
+                    unitsToInsert.add(
+                        UnitModel(
+                            idUnit = idUnitForUnity ?: 0,
+                            idProduct = idProduct,
+                            unitType = "Unidad",
+                            quantityUnits = 1,
+                            sellingPrice = parsedUnitPrice
+                        )
                     )
-                )
-            }
-
-            if (isCasePriceValid) {
-                unitsToInsert.add(
-                    UnitModel(
-                        idUnit = 0,
-                        idProduct = 0,
-                        unitType = "Cajilla",
-                        quantityUnits = quantityUnits.toInt(),
-                        sellingPrice = parsedCasePrice
+                }
+                if (isCasePriceValid) {
+                    unitsToInsert.add(
+                        UnitModel(
+                            idUnit = idUnitForCase ?: 0,
+                            idProduct = idProduct,
+                            unitType = "Cajilla",
+                            quantityUnits = quantityUnits.toInt(),
+                            sellingPrice = parsedCasePrice
+                        )
                     )
-                )
+                }
+            } else {
+
+                if (isUnitPriceValid) {
+                    unitsToInsert.add(
+                        UnitModel(
+                            idUnit = 0,
+                            idProduct = 0,
+                            unitType = "Unidad",
+                            quantityUnits = 1,
+                            sellingPrice = parsedUnitPrice
+                        )
+                    )
+                }
+
+                if (isCasePriceValid) {
+                    unitsToInsert.add(
+                        UnitModel(
+                            idUnit = 0,
+                            idProduct = 0,
+                            unitType = "Cajilla",
+                            quantityUnits = quantityUnits.toInt(),
+                            sellingPrice = parsedCasePrice
+                        )
+                    )
+                }
             }
             try {
                 val productModel = ProductModel(
-                    idProduct = 0,
+                    idProduct = idProduct ?: 0,
                     name = productName,
                     measure = measure
                 )
-                productUseCase.insertProductWithUnits(
-                    productModel = productModel,
-                    unitModel = unitsToInsert
-                )
-                setFieldNull()
-                handleProcess(
-                    isLoading = ProcessState.Idle,
-                    isActionSuccessful = true
-                )
-                onSuccess()
+                if (_productUIState.value.isUpdate) {
+                    productUseCase.updateProductWithUnits(
+                        productId = idProduct ?: 0,
+                        productModel = productModel,
+                        units = unitsToInsert
+
+                    )
+                } else {
+                    productUseCase.insertProductWithUnits(
+                        productModel = productModel,
+                        unitModel = unitsToInsert
+                    )
+                }
+                successFlag(isActionSuccessful = true)   // Mostrar que la acción fue exitosa
+                delay(timeMillis = 2000)                 // Mantener visible el estado de éxito
+                successFlag(isActionSuccessful = false)  // Ocultar el mensaje de éxito
+                handleProcess(isLoading = ProcessState.Idle) // Terminar el estado de carga
+                unitsToInsert.clear()                    // Limpiar lista de unidades
+                setFieldNull()                           // Resetear campos
+                onSuccess()                              // Llamar callback de éxito final
+
+
             } catch (e: Exception) {
                 _productUIState.update { productUIState ->
                     productUIState.copy(
@@ -268,17 +331,34 @@ class InventoryViewModel(
         }
     }
 
+    fun successFlag(isActionSuccessful: Boolean) {
+        _productUIState.update { productUIState ->
+            productUIState.copy(
+                isActionSuccessful = isActionSuccessful
+            )
+        }
+    }
+
+    fun enableUpdate(isUpdate: Boolean) {
+        _productUIState.update { productUIState ->
+            productUIState.copy(
+                isUpdate = isUpdate
+            )
+        }
+    }
+
     fun handleProcess(
-        isLoading: ProcessState,
-        isActionSuccessful: Boolean = false
+        isLoading: ProcessState = ProcessState.Idle,
     ) {
         _productUIState.update { productUIState ->
             productUIState.copy(
                 processState = isLoading,
-                isActionSuccessful = isActionSuccessful,
                 productFields = productUIState.productFields.copy(
                     productNameError = null,
                     measureError = null,
+                    amountOfCaseError = null,
+                    unitPriceError = null,
+                    casePriceError = null,
                 )
             )
         }
@@ -300,7 +380,6 @@ class InventoryViewModel(
                     casePriceError = null,
                 ),
                 processState = ProcessState.Idle,
-                isActionSuccessful = false,
                 tab = TabField.PRODUCT
 
             )
@@ -313,6 +392,30 @@ class InventoryViewModel(
                 searchByName = name
             )
 
+        }
+    }
+
+    fun restoreToField(idProduct: Long) {
+        viewModelScope.launch {
+            inventoryUseCase.getProductById(idProduct = idProduct)?.let { productWithUnits ->
+                val unitData = productWithUnits.units.find { u -> u.unitType == "Unidad" }
+                val caseData = productWithUnits.units.find { u -> u.unitType == "Cajilla" }
+
+                _productUIState.update { productUIState ->
+                    productUIState.copy(
+                        idUnitForUnity = unitData?.idUnit,
+                        idUnitForCase = caseData?.idUnit,
+                        idProduct = idProduct,
+                        productFields = productUIState.productFields.copy(
+                            productName = productWithUnits.product.name,
+                            measure = productWithUnits.product.measure,
+                            quantityUnits = caseData?.quantityUnits?.toString() ?: "0",
+                            unitPrice = unitData?.sellingPrice?.toString() ?: "0.0",
+                            casePrice = caseData?.sellingPrice?.toString() ?: "0.0",
+                        )
+                    )
+                }
+            }
         }
     }
 }

@@ -27,6 +27,7 @@ room = "2.7.0-alpha11"
 kotlinx-datetime = "0.6.0"
 datastore = "1.1.7"
 
+
 [libraries]
 
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -66,3 +67,6 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "room" }
+serealization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+
+

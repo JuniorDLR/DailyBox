@@ -9,4 +9,6 @@ class InventoryUseCase(
 ) {
 
     fun getProductWithUnits(): Flow<List<ProductWithUnits>> = inventoryRepository.getProductWithUnits()
+    suspend fun getProductById(idProduct: Long): ProductWithUnits? =
+        inventoryRepository.getProductById(idProduct = idProduct)
 }

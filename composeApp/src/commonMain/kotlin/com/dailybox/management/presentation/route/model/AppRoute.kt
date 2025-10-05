@@ -1,5 +1,7 @@
 package com.dailybox.management.presentation.route.model
 
+import kotlinx.serialization.Serializable
+
 
 sealed class AppScreen(val route: String) {
     object Login : AppScreen(route = "Login")
@@ -22,5 +24,8 @@ sealed class AppScreen(val route: String) {
 
 
 }
+
+@Serializable
+data class UpdateProductRoute(val idProduct: Long)
 
 

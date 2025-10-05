@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.dailybox.management.presentation.authentication.login.LoginScreen
 import com.dailybox.management.presentation.authentication.signup.SignUpScreen
@@ -24,6 +25,8 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.scre
 import com.dailybox.management.presentation.route.screentab.salesScreen.AddSalesScreen
 import com.dailybox.management.presentation.route.screentab.salesScreen.DetailSalesScreen
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.UpdateProductRoute
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.ReceiptScreen
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -36,22 +39,32 @@ fun App() {
 
         //https://developer.android.com/develop/ui/compose/components/menu?hl=es-419
         val mainViewModel: MainViewModel = koinViewModel()
+        val inventoryViewModel: InventoryViewModel = koinViewModel()
         val windowSizeClass = calculateWindowSizeClass()
         val navController = rememberNavController()
 
 
         LaunchedEffect(Unit) {
             mainViewModel.navigationEvents.collect { route ->
-                if (route == AppScreen.Login.route) {
-                    navController.navigate(route) {
-                        popUpTo(AppScreen.HomeScreen.route) { inclusive = true }
-                        launchSingleTop = true
+                when (route) {
+                    is String -> {
+                        if (route == AppScreen.Login.route) {
+                            navController.navigate(route) {
+                                popUpTo(AppScreen.HomeScreen.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        } else {
+                            navController.navigate(route)
+                        }
                     }
-                } else {
-                    navController.navigate(route)
+
+                    else -> {
+                        navController.navigate(route)
+                    }
                 }
             }
         }
+
         NavHost(
             navController = navController,
             startDestination = AppScreen.HomeScreen.route
@@ -83,12 +96,21 @@ fun App() {
             }
 
             composable(route = AppScreen.HomeScreen.route) {
-                MainScreen(windowSizeClass = windowSizeClass, mainViewModel = mainViewModel)
+                MainScreen(
+                    windowSizeClass = windowSizeClass,
+                    mainViewModel = mainViewModel,
+                    inventoryViewModel = inventoryViewModel
+                )
             }
             composable(route = AppScreen.DebtScreen.route) {
                 DebtScreen(mainViewModel = mainViewModel, windowSizeClass = windowSizeClass)
             }
-            composable(route = AppScreen.InventoryScreen.route) { InventoryScreen(windowSizeClass = windowSizeClass) }
+            composable(route = AppScreen.InventoryScreen.route) {
+                InventoryScreen(
+                    windowSizeClass = windowSizeClass, mainViewModel = mainViewModel,
+                    inventoryViewModel = inventoryViewModel
+                )
+            }
             composable(route = AppScreen.SalesScreen.route) {
                 SalesScreen(
                     windowSizeClass = windowSizeClass,
@@ -101,10 +123,9 @@ fun App() {
             }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen(
+                    onBackClick = { navController.popBackStack() },
                     windowSizeClass = windowSizeClass,
-                    onBackClick = {
-                        navController.popBackStack()
-                    },
+                    inventoryViewModel = inventoryViewModel
                 )
             }
             composable(route = AppScreen.AddStockScreen.route) {
@@ -155,6 +176,18 @@ fun App() {
                         navController.popBackStack()
                     },
                     windowSizeClass = windowSizeClass
+                )
+            }
+
+            composable<UpdateProductRoute> { backStackEntry ->
+                val productId: UpdateProductRoute = backStackEntry.toRoute()
+                AddProductScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    windowSizeClass = windowSizeClass,
+                    productId = productId,
+                    inventoryViewModel = inventoryViewModel
                 )
             }
         }

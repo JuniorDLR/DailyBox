@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.serealization)
     alias(libs.plugins.room)
 
 }
@@ -63,6 +64,7 @@ kotlin {
             implementation(libs.sqlite.bundled)
             implementation(libs.datastore)
             implementation(libs.datastore.preference)
+
 
         }
         commonTest.dependencies {

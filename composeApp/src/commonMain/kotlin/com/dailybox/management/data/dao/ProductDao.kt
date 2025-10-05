@@ -23,11 +23,28 @@ interface ProductDao {
     @Update(onConflict = OnConflictStrategy.ABORT)
     suspend fun updateProduct(productEntity: ProductEntity)
 
+    @Update(onConflict = OnConflictStrategy.ABORT)
+    suspend fun updateUnits(units: List<UnitEntity>)
+
     @Delete
     suspend fun deleteProduct(productEntity: ProductEntity)
 
     @Query("DELETE FROM products WHERE id_product =:idProduct")
     suspend fun deleteProductById(idProduct: Long)
+
+    @Transaction
+    suspend fun updateProductWithUnits(
+        productId: Long,
+        productEntity: ProductEntity,
+        units: List<UnitEntity>
+    ) {
+        updateProduct(productEntity = productEntity)
+
+        val unitsWithForeignKey = units.map { unitEntity ->
+            unitEntity.copy(idProduct = productId)
+        }
+        updateUnits(units = unitsWithForeignKey)
+    }
 
     @Transaction
     suspend fun insertProductWithUnits(

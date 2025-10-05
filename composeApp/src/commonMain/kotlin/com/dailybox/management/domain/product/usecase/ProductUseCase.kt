@@ -1,6 +1,5 @@
 package com.dailybox.management.domain.product.usecase
 
-import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.domain.product.model.ProductModel
 import com.dailybox.management.domain.product.model.toEntity
@@ -16,8 +15,16 @@ class ProductUseCase(
             units = unitModel.map { it.toEntity() })
     }
 
-    suspend fun updateProduct(productEntity: ProductEntity) {
-        productRepository.updateProduct(productEntity = productEntity)
+    suspend fun updateProductWithUnits(
+        productId: Long,
+        productModel: ProductModel,
+        units: List<UnitModel>
+    ) {
+        productRepository.updateProductWithUnits(
+            productId = productId,
+            productEntity = productModel.toEntity(),
+            units = units.map { it.toEntity() }
+        )
     }
 
 

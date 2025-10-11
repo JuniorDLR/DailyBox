@@ -21,5 +21,9 @@ interface InventoryDao {
     @Query("SELECT * FROM products WHERE id_product = :idProduct")
     suspend fun getProductById(idProduct: Long): ProductWithUnits?
 
+    @Transaction
+    @Query("SELECT * FROM products WHERE id_product = (SELECT id_product FROM stocks WHERE id_stock = :idStock)")
+    suspend fun getStockById(idStock: Long): ProductWithStock?
+
 
 }

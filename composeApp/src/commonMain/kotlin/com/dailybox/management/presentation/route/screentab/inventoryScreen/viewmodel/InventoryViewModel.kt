@@ -7,12 +7,16 @@ import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.InventoryUseCase
 import com.dailybox.management.domain.product.model.ProductModel
 import com.dailybox.management.domain.product.usecase.ProductUseCase
+import com.dailybox.management.domain.stock.StockUseCase
+import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.unit.model.UnitModel
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ChipMovement
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import kotlinx.coroutines.delay
@@ -29,7 +33,8 @@ import kotlinx.coroutines.launch
 
 class InventoryViewModel(
     private val productUseCase: ProductUseCase,
-    private val inventoryUseCase: InventoryUseCase
+    private val inventoryUseCase: InventoryUseCase,
+    private val stockUseCase: StockUseCase
 ) : ViewModel() {
 
     private val _inventoryUIState = MutableStateFlow(value = InventoryUIState())
@@ -40,52 +45,46 @@ class InventoryViewModel(
     private val allStock: Flow<List<ProductWithStock>> = inventoryUseCase.getProductWithStocks()
 
 
-    val filteredStocks: StateFlow<List<ProductWithStock>> =
-        combine(
-            flow = allStock,
-            flow2 = inventoryUIState.map { it.stockUiState.searchByName }
-        ) { stocks, q ->
-            val query = q.trim()
-            if (query.isBlank()) {
-                stocks
-            } else {
-                stocks.filter { filterStock ->
-                    val searchableText = listOf(
-                        filterStock.product.name,
-                        filterStock.stock.map { it.quantityUnitPerBox }
-                    ).joinToString(separator = " ")
-                    searchableText.contains(other = query, ignoreCase = false)
-                }
+    val filteredStocks: StateFlow<List<ProductWithStock>> = combine(
+        flow = allStock,
+        flow2 = inventoryUIState.map { it.stockUiState.onResultClick }) { stocks, q ->
+        val query = q.trim()
+        if (query.isBlank()) {
+            stocks
+        } else {
+            stocks.filter { filterStock ->
+                val searchableText = listOf(
+                    filterStock.product.name,
+                ).joinToString(separator = " ")
+                searchableText.contains(other = query, ignoreCase = false)
             }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-            initialValue = emptyList()
-        )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+        initialValue = emptyList()
+    )
 
 
-    val filteredProducts: StateFlow<List<ProductWithUnits>> =
-        combine(
-            flow = allProducts,
-            flow2 = inventoryUIState.map { it.productUIState.searchByName }
-        ) { products, q ->
-            val query = q.trim()
-            if (query.isBlank()) {
-                products
-            } else {
-                products.filter {
-                    val searchableText = listOf(
-                        it.product.name,
-                        it.product.measure
-                    ).joinToString(separator = " ")
-                    searchableText.contains(other = query, ignoreCase = true)
-                }
+    val filteredProducts: StateFlow<List<ProductWithUnits>> = combine(
+        flow = allProducts,
+        flow2 = inventoryUIState.map { it.productUIState.searchByName }) { products, q ->
+        val query = q.trim()
+        if (query.isBlank()) {
+            products
+        } else {
+            products.filter {
+                val searchableText = listOf(
+                    it.product.name, it.product.measure
+                ).joinToString(separator = " ")
+                searchableText.contains(other = query, ignoreCase = true)
             }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
 
     init {
         viewModelScope.launch {
@@ -93,11 +92,9 @@ class InventoryViewModel(
                 inventoryUIState.copy(
                     productUIState = inventoryUIState.productUIState.copy(
                         uiState = UiState.LOADING
-                    ),
-                    stockUiState = inventoryUIState.stockUiState.copy(
+                    ), stockUiState = inventoryUIState.stockUiState.copy(
                         uiState = UiState.LOADING
-                    ),
-                    movementUiState = inventoryUIState.movementUiState.copy(
+                    ), movementUiState = inventoryUIState.movementUiState.copy(
                         uiState = UiState.LOADING
                     )
                 )
@@ -147,60 +144,84 @@ class InventoryViewModel(
     }
 
 
-    fun onFieldValueChange(field: ProductField, value: String) {
+    fun onFieldValueStockChanged(field: StockField, value: String) {
+        _inventoryUIState.update { currentState ->
+            when (field) {
+                StockField.TOTAL_PURCHASE -> currentState.copy(
+                    stockUiState = currentState.stockUiState.copy(
+                        stockFields = currentState.stockUiState.stockFields.copy(
+                            totalPurchasePrice = value
+                        )
+                    )
+                )
+
+                StockField.AMOUNT_PURCHASE -> {
+                    currentState.copy(
+                        stockUiState = currentState.stockUiState.copy(
+                            stockFields = currentState.stockUiState.stockFields.copy(
+                                quantityUnitPerBox = value
+                            )
+                        )
+                    )
+                }
+
+                StockField.ID_PRODUCT -> {
+                    currentState.copy(
+                        stockUiState = currentState.stockUiState.copy(
+                            idProduct = value.toLong()
+                        )
+                    )
+                }
+            }
+
+        }
+
+    }
+
+    fun onFieldValueProductChange(field: ProductField, value: String) {
 
         _inventoryUIState.update { currentState ->
             when (field) {
-                PRODUCT_NAME ->
-                    currentState.copy(
-                        productUIState = currentState.productUIState.copy(
-                            productFields = currentState.productUIState.productFields.copy(
-                                productName = value,
-                                productNameError = null
-                            )
+                PRODUCT_NAME -> currentState.copy(
+                    productUIState = currentState.productUIState.copy(
+                        productFields = currentState.productUIState.productFields.copy(
+                            productName = value, productNameError = null
                         )
                     )
+                )
 
-                VOLUME ->
-                    currentState.copy(
-                        productUIState = currentState.productUIState.copy(
-                            productFields = currentState.productUIState.productFields.copy(
-                                measure = value,
-                                measureError = null
-                            )
+                VOLUME -> currentState.copy(
+                    productUIState = currentState.productUIState.copy(
+                        productFields = currentState.productUIState.productFields.copy(
+                            measure = value, measureError = null
                         )
                     )
+                )
 
-                AMOUNT_OF_CASE ->
-                    currentState.copy(
-                        productUIState = currentState.productUIState.copy(
-                            productFields = currentState.productUIState.productFields.copy(
-                                quantityUnits = value,
-                                amountOfCaseError = null
-                            )
+                AMOUNT_OF_CASE -> currentState.copy(
+                    productUIState = currentState.productUIState.copy(
+                        productFields = currentState.productUIState.productFields.copy(
+                            quantityUnits = value, amountOfCaseError = null
                         )
                     )
+                )
 
 
-                UNIT_PRICE ->
-                    currentState.copy(
-                        productUIState = currentState.productUIState.copy(
-                            productFields = currentState.productUIState.productFields.copy(
-                                unitPrice = value,
-                                unitPriceError = null
-                            )
+                UNIT_PRICE -> currentState.copy(
+                    productUIState = currentState.productUIState.copy(
+                        productFields = currentState.productUIState.productFields.copy(
+                            unitPrice = value, unitPriceError = null
                         )
                     )
+                )
 
-                CASE_PRICE ->
-                    currentState.copy(
-                        productUIState = currentState.productUIState.copy(
-                            productFields = currentState.productUIState.productFields.copy(
-                                casePrice = value,
-                                casePriceError = null
-                            )
+                CASE_PRICE -> currentState.copy(
+                    productUIState = currentState.productUIState.copy(
+                        productFields = currentState.productUIState.productFields.copy(
+                            casePrice = value, casePriceError = null
                         )
                     )
+                )
             }
         }
 
@@ -228,8 +249,7 @@ class InventoryViewModel(
 
 
     fun savedProduct(
-        isUpdate: Boolean,
-        onSuccess: () -> Unit
+        isUpdate: Boolean, onSuccess: () -> Unit
     ) {
         viewModelScope.launch {
             val currentState = _inventoryUIState.value.productUIState
@@ -245,7 +265,9 @@ class InventoryViewModel(
             val casePrice = currentState.productFields.casePrice
             val unitsToInsert = mutableListOf<UnitModel>()
 
-            handleProcess(isLoading = ProcessState.Loading)
+            handleProcess(
+                isLoading = ProcessState.Loading, field = HandleProcessField.PRODUCT
+            )
             delay(timeMillis = 2000)
 
             var newProductNameError: String? = null
@@ -376,8 +398,8 @@ class InventoryViewModel(
             try {
                 val productModel = ProductModel(
                     idProduct = idProduct ?: 0,
-                    name = productName,
-                    measure = measure
+                    name = productName.trim().lowercase(),
+                    measure = measure.trim().lowercase()
                 )
                 if (isUpdate) {
                     productUseCase.updateProductWithUnits(
@@ -388,14 +410,15 @@ class InventoryViewModel(
                     )
                 } else {
                     productUseCase.insertProductWithUnits(
-                        productModel = productModel,
-                        unitModel = unitsToInsert
+                        productModel = productModel, unitModel = unitsToInsert
                     )
                 }
                 successFlag(isActionSuccessful = true)   // Mostrar que la acción fue exitosa
                 delay(timeMillis = 2000)                 // Mantener visible el estado de éxito
                 successFlag(isActionSuccessful = false)  // Ocultar el mensaje de éxito
-                handleProcess(isLoading = ProcessState.Idle) // Terminar el estado de carga
+                handleProcess(
+                    isLoading = ProcessState.Idle, field = HandleProcessField.PRODUCT
+                )                                        // Terminar el estado de carga
                 unitsToInsert.clear()                    // Limpiar lista de unidades
                 setFieldNull()                           // Resetear campos
                 onSuccess()                              // Llamar callback de éxito final
@@ -439,22 +462,45 @@ class InventoryViewModel(
     }
 
     fun handleProcess(
+        field: HandleProcessField,
         isLoading: ProcessState = ProcessState.Idle,
     ) {
-        _inventoryUIState.update { inventoryUIState ->
-            inventoryUIState.copy(
-                productUIState = inventoryUIState.productUIState.copy(
-                    processState = isLoading,
-                    productFields = inventoryUIState.productUIState.productFields.copy(
-                        productNameError = null,
-                        measureError = null,
-                        amountOfCaseError = null,
-                        unitPriceError = null,
-                        casePriceError = null,
+        when (field) {
+            HandleProcessField.NONE -> {}
+            HandleProcessField.PRODUCT -> {
+                _inventoryUIState.update { inventoryUIState ->
+                    inventoryUIState.copy(
+                        productUIState = inventoryUIState.productUIState.copy(
+                            processState = isLoading,
+                            productFields = inventoryUIState.productUIState.productFields.copy(
+                                productNameError = null,
+                                measureError = null,
+                                amountOfCaseError = null,
+                                unitPriceError = null,
+                                casePriceError = null,
+                            )
+                        )
                     )
-                )
-            )
+                }
+            }
+
+            HandleProcessField.STOCK -> {
+                _inventoryUIState.update { inventoryUIState ->
+                    inventoryUIState.copy(
+                        stockUiState = inventoryUIState.stockUiState.copy(
+                            processState = isLoading,
+                            stockFields = inventoryUIState.stockUiState.stockFields.copy(
+                                idProductError = null,
+                                quantityUnitPerBoxError = null,
+                                totalPurchasePriceError = null,
+                                purchaseDateError = null
+                            )
+                        )
+                    )
+                }
+            }
         }
+
     }
 
     fun setFieldNull() {
@@ -472,24 +518,53 @@ class InventoryViewModel(
                         unitPriceError = null,
                         casePrice = "",
                         casePriceError = null,
-                    ),
-                    processState = ProcessState.Idle,
-                    tab = TabField.PRODUCT
+                    ), processState = ProcessState.Idle, tab = TabField.PRODUCT
+                ),
+                stockUiState = inventoryUIState.stockUiState.copy(
+                    stockFields = inventoryUIState.stockUiState.stockFields.copy(
+                        idProductError = null,
+                        quantityUnitPerBox = "",
+                        quantityUnitPerBoxError = null,
+                        totalPurchasePrice = "",
+                        totalPurchasePriceError = null,
+                        generalError = null
+                    )
                 )
             )
         }
     }
 
-    fun onFieldSearchChange(name: String) {
-        _inventoryUIState.update { inventoryUIState ->
-            inventoryUIState.copy(
-                productUIState = inventoryUIState.productUIState.copy(
-                    searchByName = name
-                )
-            )
+    fun onFieldSearchChange(name: String, isClick: Boolean = false) {
+        viewModelScope.launch {
 
+            var idProduct: Long? = null
+            var stockAvailable: Int = 0
+
+            if (isClick) {
+                val searchByName = name.trim()
+                val nameSub = searchByName.substringBeforeLast(" ").trim().lowercase()
+                val measureSub = searchByName.substringAfterLast(" ").trim().lowercase()
+
+                idProduct = stockUseCase.getIdProductById(name = nameSub, measure = measureSub)
+
+                if (idProduct != null) {
+                    stockAvailable = stockUseCase.getTotalStockForProduct(idProduct) ?: 0
+                }
+            }
+
+            _inventoryUIState.update { inventoryUIState ->
+                inventoryUIState.copy(
+                    stockUiState = inventoryUIState.stockUiState.copy(
+                        idProduct = idProduct,
+                        onResultClick = name,
+                        stockAvailable = stockAvailable
+                    )
+                )
+
+            }
         }
     }
+
 
     fun restoreToField(idProduct: Long) {
         viewModelScope.launch {
@@ -513,6 +588,94 @@ class InventoryViewModel(
                         )
                     )
                 }
+            }
+        }
+    }
+
+
+    fun addStock(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            val currentState = _inventoryUIState.value.stockUiState
+            val searchByName = currentState.onResultClick.trim()
+
+
+            val name = searchByName.substringBeforeLast(" ").trim().lowercase()
+            val measure = searchByName.substringAfterLast(" ").trim().lowercase()
+
+
+            val idProduct = stockUseCase.getIdProductById(name = name, measure = measure)
+
+            handleProcess(isLoading = ProcessState.Loading, field = HandleProcessField.STOCK)
+            delay(timeMillis = 2000)
+
+
+            val quantityError =
+                if (currentState.stockFields.quantityUnitPerBox.isBlank()) "Campo vacío" else null
+            val priceError =
+                if (currentState.stockFields.totalPurchasePrice.isBlank()) "Campo vacío" else null
+            val productError = if (idProduct == null) "Debes seleccionar un producto" else null
+
+            val hasError = listOfNotNull(quantityError, priceError, productError).isNotEmpty()
+
+            if (hasError) {
+                _inventoryUIState.update {
+                    it.copy(
+                        stockUiState = it.stockUiState.copy(
+                            stockFields = it.stockUiState.stockFields.copy(
+                                quantityUnitPerBoxError = quantityError,
+                                totalPurchasePriceError = priceError,
+                                idProductError = productError
+                            ),
+                            processState = ProcessState.Idle
+                        )
+                    )
+                }
+                return@launch
+            }
+
+
+            val quantity = currentState.stockFields.quantityUnitPerBox.toIntOrNull()
+            val price = currentState.stockFields.totalPurchasePrice.toDoubleOrNull()
+
+            if (quantity == null || price == null) {
+                _inventoryUIState.update {
+                    it.copy(
+                        stockUiState = it.stockUiState.copy(
+                            stockFields = it.stockUiState.stockFields.copy(
+                                quantityUnitPerBoxError = if (quantity == null) "Valor numérico inválido" else null,
+                                totalPurchasePriceError = if (price == null) "Valor numérico inválido" else null
+                            )
+                        )
+                    )
+                }
+                return@launch
+            }
+
+
+            try {
+                val stockModel = StockModel(
+                    idStock = 0,
+                    idProduct = idProduct!!,
+                    quantityUnitPerBox = quantity,
+                    purchaseDate = currentState.stockFields.purchaseDate,
+                    totalPurchasePrice = price
+                )
+                stockUseCase.insertProductWithStock(stockModel = stockModel)
+                setFieldNull()
+                onSuccess()
+
+            } catch (e: Exception) {
+                _inventoryUIState.update {
+                    it.copy(
+                        stockUiState = it.stockUiState.copy(
+                            stockFields = it.stockUiState.stockFields.copy(
+                                generalError = "Error al guardar el stock. Intenta nuevamente."
+                            )
+                        )
+                    )
+                }
+            } finally {
+                handleProcess(isLoading = ProcessState.Idle, field = HandleProcessField.STOCK)
             }
         }
     }

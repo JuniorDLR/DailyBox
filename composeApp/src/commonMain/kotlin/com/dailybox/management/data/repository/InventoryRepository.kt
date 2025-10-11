@@ -12,4 +12,7 @@ class InventoryRepository(
     fun getProductWithStocks(): Flow<List<ProductWithStock>> = inventoryDao.getProductWithStocks()
     suspend fun getProductById(idProduct: Long): ProductWithUnits? =
         inventoryDao.getProductById(idProduct = idProduct)
+
+    suspend fun getStockById(idStock: Long): ProductWithStock? =
+        inventoryDao.getStockById(idStock = idStock)
 }

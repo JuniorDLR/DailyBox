@@ -3,9 +3,11 @@ package com.dailybox.management.di
 import com.dailybox.management.data.repository.AdminRepository
 import com.dailybox.management.data.repository.InventoryRepository
 import com.dailybox.management.data.repository.ProductRepository
+import com.dailybox.management.data.repository.StockRepository
 import com.dailybox.management.data.repository.UserPreferencesRepository
 import com.dailybox.management.domain.inventory.InventoryUseCase
 import com.dailybox.management.domain.product.usecase.ProductUseCase
+import com.dailybox.management.domain.stock.StockUseCase
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
 import com.dailybox.management.domain.user.usecase.LogoutUseCase
@@ -44,6 +46,7 @@ val useCaseModule = module {
     factory<SaveSessionUseCase> { SaveSessionUseCase(userPreferencesRepository = get()) }
     factory<ProductUseCase> { ProductUseCase(productRepository = get()) }
     factory<InventoryUseCase> { InventoryUseCase(inventoryRepository = get()) }
+    factory<StockUseCase> { StockUseCase(stockRepository = get()) }
 
 }
 
@@ -52,4 +55,5 @@ val repositoryModule = module {
     single<UserPreferencesRepository> { UserPreferencesRepository(dataStore = get()) }
     single<ProductRepository> { ProductRepository(productDao = get()) }
     single<InventoryRepository> { InventoryRepository(inventoryDao = get()) }
+    single<StockRepository> { StockRepository(stockDao = get()) }
 }

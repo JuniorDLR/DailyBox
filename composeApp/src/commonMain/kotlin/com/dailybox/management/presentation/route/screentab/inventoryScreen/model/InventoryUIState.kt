@@ -13,3 +13,9 @@ enum class UiState {
     ERROR
 }
 
+enum class HandleProcessField {
+    NONE,
+    PRODUCT,
+    STOCK
+}
+

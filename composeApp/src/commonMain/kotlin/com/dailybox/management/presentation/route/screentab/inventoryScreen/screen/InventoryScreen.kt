@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.ui.text.font.FontFamily
+import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
@@ -91,19 +92,18 @@ fun InventoryBody(
     mainViewModel: MainViewModel,
 ) {
 
-    //Product
+
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
+    val productWithStocks by inventoryViewModel.filteredStocks.collectAsState()
     var expandedProductName by remember { mutableStateOf<String?>(null) }
+
     val productUIState = inventoryUIState.productUIState
+    val stockUIState = inventoryUIState.stockUiState
 
-
-    //General
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = productUIState.tab
 
-
-    //Stock
 
 
     Column(
@@ -152,7 +152,12 @@ fun InventoryBody(
 
             TabField.STOCK -> {
                 StockContent(
-                    designTokens = designTokens
+                    uiState = stockUIState.uiState,
+                    productWithStocks = productWithStocks,
+                    designTokens = designTokens,
+                    inventoryViewModel = inventoryViewModel,
+                    mainViewModel = mainViewModel
+
                 )
             }
         }
@@ -162,9 +167,56 @@ fun InventoryBody(
 @Composable
 private fun StockContent(
     designTokens: DesignTokens,
+    productWithStocks: List<ProductWithStock>,
+    uiState: UiState,
+    mainViewModel: MainViewModel,
+    inventoryViewModel: InventoryViewModel
+) {
+    when (uiState) {
+        UiState.LOADING -> LoadingContent()
+        UiState.EMPTY -> EmptyContent(
+            designTokens = designTokens,
+            title = "No hay stock registrados aun."
+        )
 
-    ) {
+        UiState.SUCCESS -> {
+            SuccessStockContent(
+                productWithStocks = productWithStocks,
+                mainViewModel = mainViewModel,
+                inventoryViewModel = inventoryViewModel,
+                designTokens = designTokens
+            )
+        }
 
+        UiState.ERROR -> ErrorContent(
+            title = "Ocurrió un error al cargar los stocks.",
+            designTokens = designTokens
+        )
+    }
+
+}
+
+@Composable
+fun SuccessStockContent(
+    productWithStocks: List<ProductWithStock>,
+    mainViewModel: MainViewModel,
+    inventoryViewModel: InventoryViewModel,
+    designTokens: DesignTokens
+) {
+    SharedList(
+        items = productWithStocks,
+        key = { it.product.idProduct },
+        itemContent = { item ->
+            val name = "${item.product.name} ${item.product.measure}"
+            StockCard(
+                onAdjustStock = {},
+                designTokens = designTokens,
+                name = name,
+                stockAvailable = item.stock.sumOf { it.quantityUnitPerBox }
+
+            )
+        }
+    )
 }
 
 
@@ -180,8 +232,12 @@ private fun ProductContent(
 ) {
     when (uiState) {
         UiState.LOADING -> LoadingContent()
-        UiState.EMPTY -> EmptyContent(designTokens)
-        UiState.SUCCESS -> SuccessContent(
+        UiState.EMPTY -> EmptyContent(
+            designTokens = designTokens,
+            title = "No hay productos registrados aun."
+        )
+
+        UiState.SUCCESS -> SuccessProductContent(
             productWithUnits = productWithUnits,
             designTokens = designTokens,
             expandedProductName = expandedProductName,
@@ -190,7 +246,10 @@ private fun ProductContent(
             mainViewModel = mainViewModel
         )
 
-        UiState.ERROR -> ErrorContent(designTokens)
+        UiState.ERROR -> ErrorContent(
+            title = "Ocurrió un error al cargar los productos.",
+            designTokens = designTokens
+        )
     }
 }
 
@@ -205,15 +264,18 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun EmptyContent(designTokens: DesignTokens) {
+private fun EmptyContent(
+    title: String,
+    designTokens: DesignTokens
+) {
     EmptyFilter(
-        title = "No hay productos registrados aun.",
+        title = title,
         designTokens = designTokens
     )
 }
 
 @Composable
-private fun SuccessContent(
+private fun SuccessProductContent(
     productWithUnits: List<ProductWithUnits>,
     designTokens: DesignTokens,
     expandedProductName: String?,
@@ -248,9 +310,12 @@ private fun SuccessContent(
 }
 
 @Composable
-private fun ErrorContent(designTokens: DesignTokens) {
+private fun ErrorContent(
+    title: String,
+    designTokens: DesignTokens
+) {
     EmptyFilter(
-        title = "Ocurrió un error al cargar los productos.",
+        title = title,
         designTokens = designTokens
     )
 }
@@ -258,6 +323,8 @@ private fun ErrorContent(designTokens: DesignTokens) {
 
 @Composable
 fun StockCard(
+    name: String,
+    stockAvailable: Int,
     onAdjustStock: () -> Unit,
     designTokens: DesignTokens
 ) {
@@ -276,8 +343,8 @@ fun StockCard(
                 Spacer(modifier = Modifier.padding(horizontal = designTokens.spacing.horizontalSpacing))
                 SharedInfo(
                     item = TabData.WithStock(
-                        name = "Café Americano",
-                        stockAvailable = 4
+                        name = name,
+                        stockAvailable = stockAvailable
                     ),
                     modifier = Modifier.weight(weight = 1f),
                     designTokens = designTokens

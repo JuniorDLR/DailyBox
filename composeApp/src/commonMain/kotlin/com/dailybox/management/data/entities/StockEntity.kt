@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDateTime
 
-@Entity(tableName = "stock")
+@Entity(tableName = "stocks")
 data class StockEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id_stock") val id: Long = 0,

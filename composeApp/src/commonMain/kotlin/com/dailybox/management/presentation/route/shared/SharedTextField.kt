@@ -54,7 +54,8 @@ fun CustomOutlinedTextField(
         warningError,
         painter,
         designTokens,
-        isPassword
+        isPassword,
+        readOnly
     ) = textFieldData
 
     var passwordVisible by remember { mutableStateOf(false) }
@@ -80,6 +81,7 @@ fun CustomOutlinedTextField(
             singleLine = true,
             maxLines = 1,
             minLines = 1,
+            readOnly = readOnly,
             isError = warningError != null,
             value = value,
             visualTransformation = visualTransformation,
@@ -119,8 +121,8 @@ fun CustomOutlinedTextField(
                 errorBorderColor = MaterialTheme.colorScheme.error,
                 unfocusedTextColor = Color.Gray,
                 focusedTextColor = Color.Black,
-                unfocusedBorderColor = borderField,
-                focusedBorderColor = splashBackground
+                unfocusedBorderColor = if (!readOnly) borderField else Color.Transparent,
+                focusedBorderColor = if (!readOnly) splashBackground else Color.Transparent
             )
         )
 

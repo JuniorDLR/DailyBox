@@ -16,17 +16,25 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
+import com.dailybox.management.presentation.route.shared.DropdownSearchBar
 import com.dailybox.management.presentation.route.shared.SearchCustomShared
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.theme.DesignTokens
@@ -50,6 +58,9 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.stacked
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -75,12 +86,24 @@ fun AddStockBody(
     inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass
 ) {
+    val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
+    val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
+    val filteredStocks by inventoryViewModel.filteredStocks.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val stockAvailable = inventoryUIState.stockUiState.stockAvailable
+
     HandledCustomScreen(
         title = "Agregar Stock",
         content = {
             item {
-                CardStockDesign(designTokens = designTokens)
+                CardStockDesign(
+                    onBackClick = onBackClick,
+                    filteredProducts = filteredProducts,
+                    inventoryViewModel = inventoryViewModel,
+                    inventoryUIState = inventoryUIState,
+                    designTokens = designTokens,
+                    stockAvailable = stockAvailable
+                )
             }
         },
         onBackClick = onBackClick,
@@ -89,7 +112,16 @@ fun AddStockBody(
 }
 
 @Composable
-fun CardStockDesign(designTokens: DesignTokens) {
+fun CardStockDesign(
+    designTokens: DesignTokens,
+    inventoryUIState: InventoryUIState,
+    inventoryViewModel: InventoryViewModel,
+    filteredProducts: List<ProductWithUnits>,
+    onBackClick: () -> Unit,
+    stockAvailable: Int
+) {
+    val isLoading = inventoryUIState.stockUiState.processState == ProcessState.Loading
+
 
     val roundedCornerShape =
         RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
@@ -119,15 +151,56 @@ fun CardStockDesign(designTokens: DesignTokens) {
             SearchCustomShared(
                 title = "Producto",
                 designTokens = designTokens,
+                isFilterRealTime = true,
+                customizableSearchBar = {
+                    DropdownSearchBar(
+                        query = inventoryUIState.stockUiState.onResultClick,
+                        onQueryChange = { newQuery ->
+                            inventoryViewModel.onFieldSearchChange(name = newQuery)
+                        },
+                        searchResults = filteredProducts,
+                        onResultClick = { result ->
+                            inventoryViewModel.onFieldSearchChange(name = result, isClick = true)
+                        },
+                        onClearClick = {
+                            inventoryViewModel.onFieldSearchChange(name = "")
+                        },
+                        designTokens = designTokens,
+                        warningError = inventoryUIState.stockUiState.stockFields.idProductError,
+                        isLoading = isLoading
+                    )
+                }
             )
-            SectionStockAndMovements(designTokens)
-            MovementType(designTokens)
-            SectionAmountCase(designTokens)
-            TotalPrice(designTokens)
+            SectionStockAndMovements(
+                stockAvailable = stockAvailable,
+                inventoryUIState = inventoryUIState,
+                designTokens = designTokens
+            )
+            MovementType(
+                designTokens = designTokens
+            )
+            SectionAmountCase(
+                isLoading = isLoading,
+                inventoryUIState = inventoryUIState,
+                inventoryViewModel = inventoryViewModel,
+                designTokens = designTokens
+            )
+            TotalPrice(
+                isLoading = isLoading,
+                inventoryUIState = inventoryUIState,
+                inventoryViewModel = inventoryViewModel,
+                designTokens = designTokens
+            )
             SectionButton(
                 isTwoButton = false,
+                isLoading = isLoading,
                 designTokens = designTokens,
-                buttonText = "Guardar Stock"
+                buttonText = "Guardar Stock",
+                onConfirm = {
+                    inventoryViewModel.addStock {
+                        onBackClick()
+                    }
+                }
             )
         }
     }
@@ -136,23 +209,42 @@ fun CardStockDesign(designTokens: DesignTokens) {
 
 
 @Composable
-fun TotalPrice(designTokens: DesignTokens) {
+fun TotalPrice(
+    designTokens: DesignTokens,
+    inventoryUIState: InventoryUIState,
+    inventoryViewModel: InventoryViewModel,
+    isLoading: Boolean
+) {
+
+
     CustomOutlinedTextField(
         textFieldData = TextFieldData(
             modifier = Modifier.fillMaxWidth(),
-            value = "",
+            value = inventoryUIState.stockUiState.stockFields.totalPurchasePrice,
             text = "Precio compra total ($)",
             placeholder = "0.00",
-            onValueChange = {},
-            isLoading = false,
-            warningError = null,
-            designTokens = designTokens
+            onValueChange = {
+                inventoryViewModel.onFieldValueStockChanged(
+                    field = StockField.TOTAL_PURCHASE,
+                    value = it
+                )
+            },
+            isLoading = isLoading,
+            warningError = inventoryUIState.stockUiState.stockFields.totalPurchasePriceError,
+            designTokens = designTokens,
+            keyboardType = KeyboardType.Decimal
         )
     )
 }
 
 @Composable
-fun SectionAmountCase(designTokens: DesignTokens) {
+fun SectionAmountCase(
+    designTokens: DesignTokens,
+    inventoryUIState: InventoryUIState,
+    inventoryViewModel: InventoryViewModel,
+    isLoading: Boolean
+) {
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,13 +253,19 @@ fun SectionAmountCase(designTokens: DesignTokens) {
         CustomOutlinedTextField(
             textFieldData = TextFieldData(
                 modifier = Modifier.weight(weight = 1f),
-                value = "",
+                value = inventoryUIState.stockUiState.stockFields.quantityUnitPerBox,
                 text = "Cantidad comprada",
                 placeholder = "Ej: 5",
-                onValueChange = {},
-                isLoading = false,
-                warningError = null,
-                designTokens = designTokens
+                onValueChange = {
+                    inventoryViewModel.onFieldValueStockChanged(
+                        field = StockField.AMOUNT_PURCHASE,
+                        value = it
+                    )
+                },
+                isLoading = isLoading,
+                warningError = inventoryUIState.stockUiState.stockFields.quantityUnitPerBoxError,
+                designTokens = designTokens,
+                keyboardType = KeyboardType.Number
             )
         )
         CustomOutlinedTextField(
@@ -177,7 +275,8 @@ fun SectionAmountCase(designTokens: DesignTokens) {
                 text = "Unidad comprada",
                 placeholder = "Cajilla",
                 onValueChange = {},
-                isLoading = true,
+                isLoading = false,
+                readOnly = true,
                 warningError = null,
                 designTokens = designTokens
             )
@@ -187,7 +286,19 @@ fun SectionAmountCase(designTokens: DesignTokens) {
 }
 
 @Composable
-fun SectionStockAndMovements(designTokens: DesignTokens) {
+fun SectionStockAndMovements(
+    stockAvailable: Int,
+    designTokens: DesignTokens,
+    inventoryUIState: InventoryUIState
+) {
+    val date = Clock.System.now()
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+
+
+    val fechaFormateada = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+            "${date.monthNumber.toString().padStart(2, '0')}/" +
+            "${date.year}"
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -206,7 +317,7 @@ fun SectionStockAndMovements(designTokens: DesignTokens) {
         ) {
             SectionSM(
                 title = "Stock Disponible",
-                description = "0",
+                description = if (stockAvailable > 0) stockAvailable.toString() else "Esperando producto...",
                 lastItem = "Unidades",
                 painter = painterResource(resource = Res.drawable.stacked),
                 textColor = textStockAccent,
@@ -218,7 +329,7 @@ fun SectionStockAndMovements(designTokens: DesignTokens) {
             )
             SectionSM(
                 title = "Fecha de movimiento",
-                description = "16/08/2025",
+                description = fechaFormateada,
                 lastItem = "Hoy",
                 painter = painterResource(resource = Res.drawable.calendar),
                 textColor = textDateAccent,
@@ -253,7 +364,7 @@ fun MovementType(designTokens: DesignTokens) {
 @Composable
 fun SectionSM(
     title: String,
-    description: String,
+    description: Any,
     lastItem: String?,
     painter: Painter,
     textColor: Color,
@@ -304,7 +415,7 @@ fun SectionSM(
                     fontFamily = FontFamily.SansSerif
                 )
                 Text(
-                    text = description,
+                    text = description.toString(),
                     color = Color.Gray,
                     fontWeight = FontWeight.Medium,
                     fontSize = designTokens.typography.supportingContentFontSize,

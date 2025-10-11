@@ -195,7 +195,7 @@ fun CardBody(
                 isLoading = isLoading,
                 placeholder = "Eje: Coca cola ",
                 onValueChange = { newValue ->
-                    inventoryViewModel.onFieldValueChange(
+                    inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.PRODUCT_NAME,
                         value = newValue
                     )
@@ -215,7 +215,7 @@ fun CardBody(
                 text = "Medida (ej: 250ml, 1L)",
                 placeholder = "Eje:1L",
                 onValueChange = { newValue ->
-                    inventoryViewModel.onFieldValueChange(
+                    inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.VOLUME,
                         value = newValue
                     )
@@ -236,7 +236,7 @@ fun CardBody(
                 text = "Cantidad de Unidades por Cajilla",
                 placeholder = "Eje: 12",
                 onValueChange = { newValue ->
-                    inventoryViewModel.onFieldValueChange(
+                    inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.AMOUNT_OF_CASE,
                         value = newValue
                     )
@@ -310,7 +310,7 @@ fun CardBody(
                         placeholder = "0.00",
                         keyboardType = KeyboardType.Number,
                         onValueChange = { newValue ->
-                            inventoryViewModel.onFieldValueChange(
+                            inventoryViewModel.onFieldValueProductChange(
                                 field = ProductField.UNIT_PRICE,
                                 value = newValue
                             )
@@ -329,7 +329,7 @@ fun CardBody(
                         placeholder = "0.00",
                         keyboardType = KeyboardType.Number,
                         onValueChange = { newValue ->
-                            inventoryViewModel.onFieldValueChange(
+                            inventoryViewModel.onFieldValueProductChange(
                                 field = ProductField.CASE_PRICE,
                                 value = newValue
                             )

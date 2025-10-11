@@ -16,5 +16,6 @@ data class TextFieldData(
     val warningError: String? = null,
     val trailingIcon: Painter? = null,
     val designTokens: DesignTokens,
-    val isPassword: Boolean = false
+    val isPassword: Boolean = false,
+    val readOnly: Boolean = false,
 )

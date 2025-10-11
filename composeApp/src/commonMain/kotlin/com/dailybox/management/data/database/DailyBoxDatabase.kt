@@ -9,8 +9,8 @@ import androidx.room.TypeConverters
 import com.dailybox.management.data.dao.AdminDao
 import com.dailybox.management.data.dao.BaseOfDebtDao
 import com.dailybox.management.data.dao.InventoryDao
-import com.dailybox.management.data.dao.product.DebtorDao
-import com.dailybox.management.data.dao.product.ExpenseDao
+import com.dailybox.management.data.dao.DebtorDao
+import com.dailybox.management.data.dao.ExpenseDao
 import com.dailybox.management.data.dao.InventoryMovementDao
 import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.dao.product.SaleDao

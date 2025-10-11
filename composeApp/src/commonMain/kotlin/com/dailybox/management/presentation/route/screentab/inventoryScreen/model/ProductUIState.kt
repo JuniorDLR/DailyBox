@@ -6,7 +6,6 @@ data class ProductUIState(
     val idProduct: Long? = null,
     val idUnitForUnity: Long? = null,
     val idUnitForCase: Long? = null,
-    val searchByName: String = "",
     val productFields: ProductFields = ProductFields(),
     val processState: ProcessState = ProcessState.Idle,
     val isActionSuccessful: Boolean = false,

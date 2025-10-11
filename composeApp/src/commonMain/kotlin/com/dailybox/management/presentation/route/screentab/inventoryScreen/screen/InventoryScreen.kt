@@ -94,8 +94,8 @@ fun InventoryBody(
 
 
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
-    val productWithUnits by inventoryViewModel.filteredProducts.collectAsState()
-    val productWithStocks by inventoryViewModel.filteredStocks.collectAsState()
+    val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
+    val filteredStocks by inventoryViewModel.filteredStocks.collectAsState()
     var expandedProductName by remember { mutableStateOf<String?>(null) }
 
     val productUIState = inventoryUIState.productUIState
@@ -114,7 +114,7 @@ fun InventoryBody(
     ) {
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
-            query = productUIState.searchByName,
+            query = inventoryUIState.searchByName,
             onQueryChange = { name -> inventoryViewModel.onFieldSearchChange(name) },
             designTokens = designTokens
         )
@@ -142,7 +142,7 @@ fun InventoryBody(
                 ProductContent(
                     uiState = productUIState.uiState,
                     designTokens = designTokens,
-                    productWithUnits = productWithUnits,
+                    filteredProducts = filteredProducts,
                     expandedProductName = expandedProductName,
                     onExpandChange = { expandedProductName = it },
                     inventoryViewModel = inventoryViewModel,
@@ -153,7 +153,7 @@ fun InventoryBody(
             TabField.STOCK -> {
                 StockContent(
                     uiState = stockUIState.uiState,
-                    productWithStocks = productWithStocks,
+                    filteredStocks = filteredStocks,
                     designTokens = designTokens,
                     inventoryViewModel = inventoryViewModel,
                     mainViewModel = mainViewModel
@@ -167,7 +167,7 @@ fun InventoryBody(
 @Composable
 private fun StockContent(
     designTokens: DesignTokens,
-    productWithStocks: List<ProductWithStock>,
+    filteredStocks: List<ProductWithStock>,
     uiState: UiState,
     mainViewModel: MainViewModel,
     inventoryViewModel: InventoryViewModel
@@ -181,7 +181,7 @@ private fun StockContent(
 
         UiState.SUCCESS -> {
             SuccessStockContent(
-                productWithStocks = productWithStocks,
+                filteredStocks = filteredStocks,
                 mainViewModel = mainViewModel,
                 inventoryViewModel = inventoryViewModel,
                 designTokens = designTokens
@@ -198,13 +198,13 @@ private fun StockContent(
 
 @Composable
 fun SuccessStockContent(
-    productWithStocks: List<ProductWithStock>,
+    filteredStocks: List<ProductWithStock>,
     mainViewModel: MainViewModel,
     inventoryViewModel: InventoryViewModel,
     designTokens: DesignTokens
 ) {
     SharedList(
-        items = productWithStocks,
+        items = filteredStocks,
         key = { it.product.idProduct },
         itemContent = { item ->
             val name = "${item.product.name} ${item.product.measure}"
@@ -224,7 +224,7 @@ fun SuccessStockContent(
 private fun ProductContent(
     uiState: UiState,
     designTokens: DesignTokens,
-    productWithUnits: List<ProductWithUnits>,
+    filteredProducts: List<ProductWithUnits>,
     expandedProductName: String?,
     onExpandChange: (String?) -> Unit,
     inventoryViewModel: InventoryViewModel,
@@ -238,7 +238,7 @@ private fun ProductContent(
         )
 
         UiState.SUCCESS -> SuccessProductContent(
-            productWithUnits = productWithUnits,
+            filteredProducts = filteredProducts,
             designTokens = designTokens,
             expandedProductName = expandedProductName,
             onExpandChange = onExpandChange,
@@ -276,7 +276,7 @@ private fun EmptyContent(
 
 @Composable
 private fun SuccessProductContent(
-    productWithUnits: List<ProductWithUnits>,
+    filteredProducts: List<ProductWithUnits>,
     designTokens: DesignTokens,
     expandedProductName: String?,
     onExpandChange: (String?) -> Unit,
@@ -284,7 +284,7 @@ private fun SuccessProductContent(
     mainViewModel: MainViewModel
 ) {
     SharedList(
-        items = productWithUnits,
+        items = filteredProducts,
         key = { it.product.idProduct },
         itemContent = { item ->
             val name = "${item.product.name}${item.product.measure}"

@@ -47,7 +47,7 @@ class InventoryViewModel(
 
     val filteredStocks: StateFlow<List<ProductWithStock>> = combine(
         flow = allStock,
-        flow2 = inventoryUIState.map { it.stockUiState.onResultClick }) { stocks, q ->
+        flow2 = inventoryUIState.map { it.searchByName }) { stocks, q ->
         val query = q.trim()
         if (query.isBlank()) {
             stocks
@@ -55,6 +55,7 @@ class InventoryViewModel(
             stocks.filter { filterStock ->
                 val searchableText = listOf(
                     filterStock.product.name,
+                    filterStock.product.measure
                 ).joinToString(separator = " ")
                 searchableText.contains(other = query, ignoreCase = false)
             }
@@ -68,7 +69,7 @@ class InventoryViewModel(
 
     val filteredProducts: StateFlow<List<ProductWithUnits>> = combine(
         flow = allProducts,
-        flow2 = inventoryUIState.map { it.productUIState.searchByName }) { products, q ->
+        flow2 = inventoryUIState.map { it.searchByName }) { products, q ->
         val query = q.trim()
         if (query.isBlank()) {
             products
@@ -538,7 +539,7 @@ class InventoryViewModel(
         viewModelScope.launch {
 
             var idProduct: Long? = null
-            var stockAvailable: Int = 0
+            var stockAvailable = 0
 
             if (isClick) {
                 val searchByName = name.trim()
@@ -554,6 +555,7 @@ class InventoryViewModel(
 
             _inventoryUIState.update { inventoryUIState ->
                 inventoryUIState.copy(
+                    searchByName = name,
                     stockUiState = inventoryUIState.stockUiState.copy(
                         idProduct = idProduct,
                         onResultClick = name,
@@ -596,11 +598,11 @@ class InventoryViewModel(
     fun addStock(onSuccess: () -> Unit) {
         viewModelScope.launch {
             val currentState = _inventoryUIState.value.stockUiState
-            val searchByName = currentState.onResultClick.trim()
+            val onResultClick = currentState.onResultClick.trim()
 
 
-            val name = searchByName.substringBeforeLast(" ").trim().lowercase()
-            val measure = searchByName.substringAfterLast(" ").trim().lowercase()
+            val name = onResultClick.substringBeforeLast(" ").trim().lowercase()
+            val measure = onResultClick.substringAfterLast(" ").trim().lowercase()
 
 
             val idProduct = stockUseCase.getIdProductById(name = name, measure = measure)

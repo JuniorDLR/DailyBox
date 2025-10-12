@@ -353,7 +353,7 @@ fun CardBody(
             modifier = Modifier.fillMaxWidth(),
             buttonText = buttonText,
             onClicked = {
-                inventoryViewModel.savedProduct { onBackClick() }
+                inventoryViewModel.upsertProduct { onBackClick() }
             },
             isLoading = productUIState.processState == ProcessState.Loading,
             designTokens = designTokens

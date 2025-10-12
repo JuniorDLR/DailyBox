@@ -17,6 +17,7 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductFields
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
@@ -262,201 +263,156 @@ class InventoryViewModel(
     }
 
 
-    fun savedProduct(
-        onSuccess: () -> Unit
-    ) {
+    fun upsertProduct(onSuccess: () -> Unit) {
         viewModelScope.launch {
-            val currentState = _inventoryUIState.value.productUIState
+            val current = _inventoryUIState.value.productUIState
 
-            val idProduct = currentState.idProduct
-            val isUpdate = currentState.isUpdate
-            val idUnitForUnity = currentState.idUnitForUnity
-            val idUnitForCase = currentState.idUnitForCase
-            val productName = currentState.productFields.productName
-            val measure = currentState.productFields.measure
-            val quantityUnits = currentState.productFields.quantityUnits
-            val unitPrice = currentState.productFields.unitPrice
-            val casePrice = currentState.productFields.casePrice
-            val unitsToInsert = mutableListOf<UnitModel>()
-
-            handleProcess(
-                isLoading = ProcessState.Loading, field = HandleProcessField.PRODUCT
-            )
+            handleProcess(field = HandleProcessField.PRODUCT, isLoading = ProcessState.Loading)
             delay(timeMillis = 2000)
 
-            var newProductNameError: String? = null
-            var newVolumeError: String? = null
-            var newAmountOfCaseError: String? = null
-            var newUnitPriceError: String? = null
-            var newCasePriceError: String? = null
+            val validationErrors = validateProductFields(current.productFields)
 
-
-            var hasError = false
-
-            if (productName.isBlank()) {
-                newProductNameError = "Debes de ingresar un producto."
-                hasError = true
-            }
-
-            if (measure.isBlank()) {
-                newVolumeError = "Debes de ingresar una medida."
-                hasError = true
-            }
-
-            if (quantityUnits.isBlank()) {
-                newAmountOfCaseError = "Debes de ingresar la cantidad por cajilla."
-                hasError = true
-            } else if (quantityUnits.toIntOrNull() == null) {
-                newAmountOfCaseError = "La cantidad debe ser un número entero."
-                hasError = true
-            } else if (quantityUnits.toInt() <= 0) {
-                newAmountOfCaseError = "La cantidad debe ser mayor a cero."
-                hasError = true
-            }
-
-            if (unitPrice.isBlank()) {
-                newUnitPriceError = "Debes de ingresar un precio por unidad."
-                hasError = true
-            } else if (unitPrice.toDoubleOrNull() == null) {
-                newUnitPriceError = "El precio por unidad debe ser un número."
-                hasError = true
-            } else if (unitPrice.toDouble() <= 0.0) {
-                newUnitPriceError = "El precio por unidad debe ser mayor a cero."
-                hasError = true
-            }
-
-            if (casePrice.isBlank()) {
-                newCasePriceError = "Debes de ingresar un precio por cajilla."
-                hasError = true
-            } else if (casePrice.toDoubleOrNull() == null) {
-                newCasePriceError = "El precio por cajilla debe ser un número."
-                hasError = true
-            } else if (casePrice.toDouble() <= 0.0) {
-                newCasePriceError = "El precio por cajilla debe ser mayor a cero."
-                hasError = true
-            }
-
-            if (hasError) {
-                _inventoryUIState.update { inventoryUIState ->
-                    inventoryUIState.copy(
-                        productUIState = inventoryUIState.productUIState.copy(
-                            productFields = inventoryUIState.productUIState.productFields.copy(
-                                productNameError = newProductNameError,
-                                measureError = newVolumeError,
-                                amountOfCaseError = newAmountOfCaseError,
-                                unitPriceError = newUnitPriceError,
-                                casePriceError = newCasePriceError,
-                            ), processState = ProcessState.Idle
+            if (validationErrors.any { it.value != null }) {
+                _inventoryUIState.update { state ->
+                    state.copy(
+                        productUIState = state.productUIState.copy(
+                            productFields = state.productUIState.productFields.copy(
+                                productNameError = validationErrors[PRODUCT_NAME],
+                                measureError = validationErrors[VOLUME],
+                                amountOfCaseError = validationErrors[AMOUNT_OF_CASE],
+                                unitPriceError = validationErrors[UNIT_PRICE],
+                                casePriceError = validationErrors[CASE_PRICE],
+                            ),
+                            processState = ProcessState.Idle
                         )
                     )
                 }
                 return@launch
             }
 
-            // Intentamos convertir las cadenas de texto a números (Double)
-            val parsedUnitPrice = unitPrice.toDoubleOrNull()
-            val parsedCasePrice = casePrice.toDoubleOrNull()
 
-            // Definimos la validez: es válido si NO es null Y es mayor a cero
-            val isUnitPriceValid = parsedUnitPrice != null && parsedUnitPrice > 0.0
-            val isCasePriceValid = parsedCasePrice != null && parsedCasePrice > 0.0
+            val quantityUnits = current.productFields.quantityUnits.toInt()
+            val parsedUnitPrice = current.productFields.unitPrice.toDouble()
+            val parsedCasePrice = current.productFields.casePrice.toDouble()
 
-            if (isUpdate && idProduct != null) {
-                if (isUnitPriceValid) {
-                    unitsToInsert.add(
-                        UnitModel(
-                            idUnit = idUnitForUnity ?: 0,
-                            idProduct = idProduct,
-                            unitType = "Unidad",
-                            quantityUnits = 1,
-                            sellingPrice = parsedUnitPrice
+
+            val unitsToInsert = mutableListOf<UnitModel>().apply {
+                if (parsedUnitPrice > 0)
+                    add(
+                        createUnit(
+                            idUnit = current.idUnitForUnity,
+                            idProduct = current.idProduct,
+                            type = "Unidad",
+                            quantity = 1,
+                            price = parsedUnitPrice
                         )
                     )
-                }
-                if (isCasePriceValid) {
-                    unitsToInsert.add(
-                        UnitModel(
-                            idUnit = idUnitForCase ?: 0,
-                            idProduct = idProduct,
-                            unitType = "Cajilla",
-                            quantityUnits = quantityUnits.toInt(),
-                            sellingPrice = parsedCasePrice
-                        )
-                    )
-                }
-            } else {
 
-                if (isUnitPriceValid) {
-                    unitsToInsert.add(
-                        UnitModel(
-                            idUnit = 0,
-                            idProduct = 0,
-                            unitType = "Unidad",
-                            quantityUnits = 1,
-                            sellingPrice = parsedUnitPrice
-                        )
+                if (parsedCasePrice > 0) add(
+                    createUnit(
+                        idUnit = current.idUnitForCase,
+                        idProduct = current.idProduct,
+                        type = "Cajilla",
+                        quantity = quantityUnits,
+                        price = parsedCasePrice
                     )
-                }
-
-                if (isCasePriceValid) {
-                    unitsToInsert.add(
-                        UnitModel(
-                            idUnit = 0,
-                            idProduct = 0,
-                            unitType = "Cajilla",
-                            quantityUnits = quantityUnits.toInt(),
-                            sellingPrice = parsedCasePrice
-                        )
-                    )
-                }
+                )
             }
-
 
             try {
                 val productModel = ProductModel(
-                    idProduct = idProduct ?: 0,
-                    name = productName.trim().lowercase(),
-                    measure = measure.trim().lowercase()
+                    idProduct = current.idProduct ?: 0,
+                    name = current.productFields.productName.trim().lowercase(),
+                    measure = current.productFields.measure.trim().lowercase()
                 )
-                if (isUpdate) {
+
+                if (current.isUpdate && current.idProduct != null) {
                     productUseCase.updateProductWithUnits(
-                        productId = idProduct ?: 0,
+                        productId = current.idProduct,
                         productModel = productModel,
                         units = unitsToInsert
-
                     )
                 } else {
                     productUseCase.insertProductWithUnits(
-                        productModel = productModel, unitModel = unitsToInsert
+                        productModel = productModel,
+                        unitModel = unitsToInsert
                     )
                 }
-                successFlag(isActionSuccessful = true)   // Mostrar que la acción fue exitosa
-                delay(timeMillis = 2000)                 // Mantener visible el estado de éxito
-                successFlag(isActionSuccessful = false)  // Ocultar el mensaje de éxito
-                handleProcess(
-                    isLoading = ProcessState.Idle, field = HandleProcessField.PRODUCT
-                )                                        // Terminar el estado de carga
-                unitsToInsert.clear()                    // Limpiar lista de unidades
-                setFieldNull(tab = TabField.PRODUCT)     // Resetear campos
-                onSuccess()                              // Llamar callback de éxito final
-
-
+                showTemporarySuccess()
+                unitsToInsert.clear()
+                setFieldNull(TabField.PRODUCT)
+                onSuccess()
             } catch (e: Exception) {
-                _inventoryUIState.update { inventoryUIState ->
-                    inventoryUIState.copy(
-                        productUIState = inventoryUIState.productUIState.copy(
+                _inventoryUIState.update { state ->
+                    state.copy(
+                        productUIState = state.productUIState.copy(
                             processState = ProcessState.Idle,
-                            productFields = inventoryUIState.productUIState.productFields.copy(
+                            productFields = state.productUIState.productFields.copy(
                                 productNameError = "Campo duplicado en la base de datos",
-                                measureError = "Campo duplicado en la base de datos",
+                                measureError = "Campo duplicado en la base de datos"
                             )
-
                         )
                     )
                 }
             }
         }
     }
+
+    private fun showTemporarySuccess(durationMillis: Long = 2000) {
+        viewModelScope.launch {
+            _inventoryUIState.update { state ->
+                state.copy(productUIState = state.productUIState.copy(isActionSuccessful = true))
+            }
+            delay(timeMillis = durationMillis)
+            _inventoryUIState.update { state ->
+                state.copy(productUIState = state.productUIState.copy(isActionSuccessful = false))
+            }
+        }
+    }
+
+    private fun validateProductFields(fields: ProductFields): Map<ProductField, String?> {
+
+        val errors = mutableMapOf<ProductField, String?>()
+
+        errors[PRODUCT_NAME] = fields.productName.takeIf { it.isBlank() }?.let { "Debes ingresar un producto." }
+        errors[VOLUME] = fields.measure.takeIf { it.isBlank() }?.let { "Debes ingresar una medida." }
+
+        errors[AMOUNT_OF_CASE] = when {
+            fields.quantityUnits.isBlank() -> "Debes ingresar la cantidad por cajilla."
+            fields.quantityUnits.toIntOrNull() == null -> "La cantidad debe ser un número entero."
+            fields.quantityUnits.toInt() <= 0 -> "La cantidad debe ser mayor a cero."
+            else -> null
+        }
+        errors[UNIT_PRICE] = when {
+            fields.unitPrice.isBlank() -> "Debes ingresar un precio por unidad."
+            fields.unitPrice.toDoubleOrNull() == null -> "El precio por unidad debe ser un número."
+            fields.unitPrice.toDouble() <= 0.0 -> "El precio por unidad debe ser mayor a cero."
+            else -> null
+        }
+        errors[CASE_PRICE] = when {
+            fields.casePrice.isBlank() -> "Debes ingresar un precio por cajilla."
+            fields.casePrice.toDoubleOrNull() == null -> "El precio por cajilla debe ser un número."
+            fields.casePrice.toDouble() <= 0.0 -> "El precio por cajilla debe ser mayor a cero."
+            else -> null
+        }
+
+        return errors
+    }
+
+
+    private fun createUnit(
+        idUnit: Long?,
+        idProduct: Long?,
+        type: String,
+        quantity: Int,
+        price: Double
+    ) = UnitModel(
+        idUnit = idUnit ?: 0,
+        idProduct = idProduct ?: 0,
+        unitType = type,
+        quantityUnits = quantity,
+        sellingPrice = price
+    )
 
     fun successFlag(isActionSuccessful: Boolean) {
         _inventoryUIState.update { inventoryUIState ->
@@ -562,7 +518,7 @@ class InventoryViewModel(
                         generalError = null,
                         adjustDescriptionError = null,
                         adjustDescription = ""
-                    )
+                    ), processState = ProcessState.Idle
                 )
             )
         }

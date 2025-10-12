@@ -157,7 +157,8 @@ class InventoryViewModel(
                 StockField.TOTAL_PURCHASE -> currentState.copy(
                     stockUiState = currentState.stockUiState.copy(
                         stockFields = currentState.stockUiState.stockFields.copy(
-                            totalPurchasePrice = value
+                            totalPurchasePrice = value,
+                            totalPurchasePriceError = null
                         )
                     )
                 )
@@ -166,7 +167,8 @@ class InventoryViewModel(
                     currentState.copy(
                         stockUiState = currentState.stockUiState.copy(
                             stockFields = currentState.stockUiState.stockFields.copy(
-                                quantityUnitPerBox = value
+                                quantityUnitPerBox = value,
+                                quantityUnitPerBoxError = null
                             )
                         )
                     )
@@ -176,7 +178,7 @@ class InventoryViewModel(
                     currentState.copy(
                         stockUiState = currentState.stockUiState.copy(
                             idProduct = value.toLong()
-                        )
+                        ),
                     )
                 }
 
@@ -184,7 +186,8 @@ class InventoryViewModel(
                     currentState.copy(
                         stockUiState = currentState.stockUiState.copy(
                             stockFields = currentState.stockUiState.stockFields.copy(
-                                adjustDescription = value
+                                adjustDescription = value,
+                                adjustDescriptionError = null
                             )
                         )
                     )
@@ -202,7 +205,8 @@ class InventoryViewModel(
                 PRODUCT_NAME -> currentState.copy(
                     productUIState = currentState.productUIState.copy(
                         productFields = currentState.productUIState.productFields.copy(
-                            productName = value, productNameError = null
+                            productName = value,
+                            productNameError = null
                         )
                     )
                 )
@@ -210,7 +214,8 @@ class InventoryViewModel(
                 VOLUME -> currentState.copy(
                     productUIState = currentState.productUIState.copy(
                         productFields = currentState.productUIState.productFields.copy(
-                            measure = value, measureError = null
+                            measure = value,
+                            measureError = null
                         )
                     )
                 )
@@ -218,7 +223,8 @@ class InventoryViewModel(
                 AMOUNT_OF_CASE -> currentState.copy(
                     productUIState = currentState.productUIState.copy(
                         productFields = currentState.productUIState.productFields.copy(
-                            quantityUnits = value, amountOfCaseError = null
+                            quantityUnits = value,
+                            amountOfCaseError = null
                         )
                     )
                 )
@@ -227,7 +233,8 @@ class InventoryViewModel(
                 UNIT_PRICE -> currentState.copy(
                     productUIState = currentState.productUIState.copy(
                         productFields = currentState.productUIState.productFields.copy(
-                            unitPrice = value, unitPriceError = null
+                            unitPrice = value,
+                            unitPriceError = null
                         )
                     )
                 )
@@ -235,7 +242,8 @@ class InventoryViewModel(
                 CASE_PRICE -> currentState.copy(
                     productUIState = currentState.productUIState.copy(
                         productFields = currentState.productUIState.productFields.copy(
-                            casePrice = value, casePriceError = null
+                            casePrice = value,
+                            casePriceError = null
                         )
                     )
                 )
@@ -374,8 +382,10 @@ class InventoryViewModel(
 
         val errors = mutableMapOf<ProductField, String?>()
 
-        errors[PRODUCT_NAME] = fields.productName.takeIf { it.isBlank() }?.let { "Debes ingresar un producto." }
-        errors[VOLUME] = fields.measure.takeIf { it.isBlank() }?.let { "Debes ingresar una medida." }
+        errors[PRODUCT_NAME] =
+            fields.productName.takeIf { it.isBlank() }?.let { "Debes ingresar un producto." }
+        errors[VOLUME] =
+            fields.measure.takeIf { it.isBlank() }?.let { "Debes ingresar una medida." }
 
         errors[AMOUNT_OF_CASE] = when {
             fields.quantityUnits.isBlank() -> "Debes ingresar la cantidad por cajilla."
@@ -413,16 +423,6 @@ class InventoryViewModel(
         quantityUnits = quantity,
         sellingPrice = price
     )
-
-    fun successFlag(isActionSuccessful: Boolean) {
-        _inventoryUIState.update { inventoryUIState ->
-            inventoryUIState.copy(
-                productUIState = inventoryUIState.productUIState.copy(
-                    isActionSuccessful = isActionSuccessful
-                )
-            )
-        }
-    }
 
     fun enableUpdate(isUpdate: Boolean, field: HandleProcessField) {
         _inventoryUIState.update { inventoryUIState ->
@@ -548,7 +548,11 @@ class InventoryViewModel(
                     stockUiState = inventoryUIState.stockUiState.copy(
                         idProduct = idProduct,
                         onResultClick = name,
-                        stockAvailable = stockAvailable
+                        stockAvailable = stockAvailable,
+                        stockFields = inventoryUIState.stockUiState.stockFields.copy(
+                            idProductError = if (idProduct == null) "Debes seleccionar un producto" else null
+
+                        )
                     )
                 )
 
@@ -631,7 +635,7 @@ class InventoryViewModel(
     }
 
 
-    fun addStock(onSuccess: () -> Unit) {
+    fun upsertStock(onSuccess: () -> Unit) {
         viewModelScope.launch {
 
 
@@ -652,7 +656,7 @@ class InventoryViewModel(
                 ?: Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
             handleProcess(isLoading = ProcessState.Loading, field = HandleProcessField.STOCK)
-            delay(2000)
+            delay(timeMillis = 2000)
 
             val quantityError = if (quantityUnitPerBox.isBlank()) "Campo vacío" else null
             val priceError = if (totalPurchasePrice.isBlank()) "Campo vacío" else null
@@ -689,7 +693,6 @@ class InventoryViewModel(
             val idStockValue = if (isUpdate) {
                 idStock
                     ?: return@launch showGeneralError(generalError = "Error: el ID del stock no existe para actualizar.")
-
             } else 0
 
 
@@ -716,14 +719,14 @@ class InventoryViewModel(
 
                 if (isUpdate) {
                     inventoryUseCase.updateStockAndInsertInventoryMovement(
-                        stockModel,
-                        inventoryMovementEntity
+                        stockEntity = stockModel,
+                        inventoryMovementEntity = inventoryMovementEntity
                     )
                 } else {
                     stockUseCase.insertProductWithStock(stockModel)
                 }
 
-
+                showTemporarySuccess()
                 setFieldNull(tab = TabField.STOCK)
                 onSuccess()
 

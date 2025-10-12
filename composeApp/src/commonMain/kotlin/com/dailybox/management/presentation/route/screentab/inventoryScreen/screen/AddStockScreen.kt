@@ -233,7 +233,7 @@ fun CardStockDesign(
                 designTokens = designTokens,
                 buttonText = buttonText,
                 onConfirm = {
-                    inventoryViewModel.addStock(
+                    inventoryViewModel.upsertStock(
                         onSuccess = {
                             inventoryViewModel.setFieldNull(tab = TabField.STOCK)
                             onBackClick()

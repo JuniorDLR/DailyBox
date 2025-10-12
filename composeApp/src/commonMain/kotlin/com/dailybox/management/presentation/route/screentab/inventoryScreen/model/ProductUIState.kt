@@ -10,7 +10,6 @@ data class ProductUIState(
     val processState: ProcessState = ProcessState.Idle,
     val isActionSuccessful: Boolean = false,
     val isUpdate: Boolean = false,
-    val tab: TabField = TabField.PRODUCT,
     val uiState: UiState = UiState.LOADING
 )
 

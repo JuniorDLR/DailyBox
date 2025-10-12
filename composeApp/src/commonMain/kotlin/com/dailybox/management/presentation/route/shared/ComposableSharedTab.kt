@@ -67,11 +67,11 @@ import com.dailybox.management.presentation.route.mainScreen.InventoryOption
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
 import com.dailybox.management.presentation.route.model.MainTab.*
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.mainScreen.ScreenAction
 import com.dailybox.management.presentation.route.model.AppScreen
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.borderCard
@@ -180,12 +180,12 @@ fun SharedExtendedFab(
 fun MainFabForTab(
     selectedTab: MainTab,
     onAdd: () -> Unit,
-    productUIState: ProductUIState,
+    inventoryUIState: InventoryUIState,
     designTokens: DesignTokens,
     isRail: Boolean = false
 ) {
     val productNameTab =
-        if (productUIState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
+        if (inventoryUIState.tab == TabField.PRODUCT) "Agregar productos" else "Agregar stock"
     when (selectedTab) {
         INVENTORY -> SharedExtendedFab(
             text = productNameTab,

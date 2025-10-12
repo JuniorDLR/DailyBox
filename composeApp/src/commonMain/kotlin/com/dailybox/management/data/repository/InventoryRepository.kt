@@ -1,6 +1,8 @@
 package com.dailybox.management.data.repository
 
 import com.dailybox.management.data.dao.InventoryDao
+import com.dailybox.management.data.entities.InventoryMovementEntity
+import com.dailybox.management.data.entities.StockEntity
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import kotlinx.coroutines.flow.Flow
@@ -15,4 +17,13 @@ class InventoryRepository(
 
     suspend fun getStockById(idStock: Long): ProductWithStock? =
         inventoryDao.getStockById(idStock = idStock)
+
+    suspend fun updateStockAndInsertInventoryMovement(
+        stockEntity: StockEntity,
+        inventoryMovementEntity: InventoryMovementEntity
+    ) = inventoryDao.updateStockAndInsertInventoryMovement(
+        stockEntity = stockEntity,
+        inventoryMovementEntity = inventoryMovementEntity
+    )
+
 }

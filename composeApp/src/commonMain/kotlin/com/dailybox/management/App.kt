@@ -25,6 +25,7 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.scre
 import com.dailybox.management.presentation.route.screentab.salesScreen.AddSalesScreen
 import com.dailybox.management.presentation.route.screentab.salesScreen.DetailSalesScreen
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.AdjustStockRoute
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.ReceiptScreen
@@ -130,10 +131,10 @@ fun App() {
             }
             composable(route = AppScreen.AddStockScreen.route) {
                 AddStockScreen(
-                    windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()
                     },
+                    windowSizeClass = windowSizeClass,
                 )
             }
             composable(route = AppScreen.AddSalesScreen.route) {
@@ -189,6 +190,19 @@ fun App() {
                     productId = productId,
                     inventoryViewModel = inventoryViewModel
                 )
+            }
+
+            composable<AdjustStockRoute> { backStackEntry ->
+                val idStock: AdjustStockRoute = backStackEntry.toRoute()
+                AddStockScreen(
+                    idStock = idStock,
+                    inventoryViewModel = inventoryViewModel,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    windowSizeClass = windowSizeClass
+                )
+
             }
         }
     }

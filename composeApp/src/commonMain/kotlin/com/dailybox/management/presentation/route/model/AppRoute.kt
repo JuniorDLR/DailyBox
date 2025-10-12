@@ -28,4 +28,7 @@ sealed class AppScreen(val route: String) {
 @Serializable
 data class UpdateProductRoute(val idProduct: Long)
 
+@Serializable
+data class AdjustStockRoute(val idStock: Long)
+
 

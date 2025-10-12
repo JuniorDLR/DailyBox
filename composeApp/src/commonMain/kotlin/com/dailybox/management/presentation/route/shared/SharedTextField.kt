@@ -3,6 +3,8 @@ package com.dailybox.management.presentation.route.shared
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -55,7 +57,8 @@ fun CustomOutlinedTextField(
         painter,
         designTokens,
         isPassword,
-        readOnly
+        readOnly,
+        isDescription
     ) = textFieldData
 
     var passwordVisible by remember { mutableStateOf(false) }
@@ -77,15 +80,23 @@ fun CustomOutlinedTextField(
         )
         OutlinedTextField(
             enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            maxLines = 1,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(height = if (isDescription) 150.dp else 70.dp),
+            singleLine = !isDescription,
             minLines = 1,
             readOnly = readOnly,
             isError = warningError != null,
             value = value,
             visualTransformation = visualTransformation,
-            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
+            placeholder = {
+                Text(
+                    modifier = Modifier
+                        .offset(y = (-6).dp),
+                    text = placeholder,
+                    color = Color.Gray.copy(alpha = 0.8f)
+                )
+            },
             shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType ?: KeyboardType.Text
@@ -125,6 +136,16 @@ fun CustomOutlinedTextField(
                 focusedBorderColor = if (!readOnly) splashBackground else Color.Transparent
             )
         )
+
+        if (isDescription) {
+            Text(
+                text = "Describa la razón por la cual se realiza este ajuste de inventario",
+                fontSize = designTokens.typography.textSmall,
+                color = Color.Gray,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Medium,
+            )
+        }
 
 
     }

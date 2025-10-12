@@ -18,4 +18,5 @@ data class TextFieldData(
     val designTokens: DesignTokens,
     val isPassword: Boolean = false,
     val readOnly: Boolean = false,
+    val isDescription: Boolean = false,
 )

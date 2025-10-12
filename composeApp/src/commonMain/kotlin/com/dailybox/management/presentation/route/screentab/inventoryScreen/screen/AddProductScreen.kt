@@ -33,8 +33,10 @@ import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
@@ -78,16 +80,19 @@ fun AddProductBody(
     idProduct: UpdateProductRoute? = null
 ) {
 
-    val productUIState by inventoryViewModel.inventoryUIState.collectAsState()
+    val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
 
-    val isLoading = productUIState.productUIState.processState == ProcessState.Loading
+    val isLoading = inventoryUIState.productUIState.processState == ProcessState.Loading
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val isUpdate = productUIState.productUIState.isUpdate
-    val isActionSuccessful = productUIState.productUIState.isActionSuccessful
+    val isUpdate = inventoryUIState.productUIState.isUpdate
+    val isActionSuccessful = inventoryUIState.productUIState.isActionSuccessful
 
-    LaunchedEffect(productUIState.productUIState.isUpdate, idProduct) {
+    LaunchedEffect(isUpdate, idProduct) {
         if (isUpdate && idProduct != null) {
-            inventoryViewModel.restoreToField(idProduct = idProduct.idProduct)
+            inventoryViewModel.restoreToField(
+                idInventory = idProduct.idProduct,
+                field = HandleProcessField.PRODUCT
+            )
 
         }
     }
@@ -99,7 +104,7 @@ fun AddProductBody(
             item {
                 CardProductDesign(
                     inventoryViewModel = inventoryViewModel,
-                    productUIState = productUIState.productUIState,
+                    productUIState = inventoryUIState.productUIState,
                     isLoading = isLoading,
                     designTokens = designTokens,
                     onBackClick = onBackClick
@@ -107,7 +112,7 @@ fun AddProductBody(
             }
         },
         onBackClick = {
-            inventoryViewModel.setFieldNull()
+            inventoryViewModel.setFieldNull(tab = TabField.PRODUCT)
             onBackClick()
         },
         designTokens = designTokens,
@@ -348,12 +353,7 @@ fun CardBody(
             modifier = Modifier.fillMaxWidth(),
             buttonText = buttonText,
             onClicked = {
-                inventoryViewModel.savedProduct(
-                    isUpdate = productUIState.isUpdate,
-                    onSuccess = {
-                        onBackClick()
-                    }
-                )
+                inventoryViewModel.savedProduct { onBackClick() }
             },
             isLoading = productUIState.processState == ProcessState.Loading,
             designTokens = designTokens

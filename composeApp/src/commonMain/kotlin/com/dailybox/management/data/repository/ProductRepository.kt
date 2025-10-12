@@ -3,6 +3,7 @@ package com.dailybox.management.data.repository
 import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
+import com.dailybox.management.domain.stock.model.ProductNameMeasure
 
 class ProductRepository(
     private val productDao: ProductDao
@@ -17,6 +18,9 @@ class ProductRepository(
             units = units
         )
     }
+
+    suspend fun getProductNameById(idProduct: Long): ProductNameMeasure =
+        productDao.getProductNameById(idProduct = idProduct)
 
     suspend fun updateProductWithUnits(
         productId: Long,

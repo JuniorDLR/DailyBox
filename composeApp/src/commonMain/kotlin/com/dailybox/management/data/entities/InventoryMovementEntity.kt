@@ -13,7 +13,7 @@ data class InventoryMovementEntity(
     @ColumnInfo(name = "id_product")
     val idProduct: Long,
     @ColumnInfo(name = "id_sale")
-    val idSale: Long,
+    val idSale: Long? = null,
     @ColumnInfo(name = "movement_type")
     val movementType: String,
     @ColumnInfo(name = "amount")

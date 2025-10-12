@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c77aab36c5919beeaa22afd124663ecd",
+    "identityHash": "9e8bd5fa1086c867828211d6993a0a2b",
     "entities": [
       {
         "tableName": "admin",
@@ -166,7 +166,7 @@
       },
       {
         "tableName": "inventory_movement",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_inventory_movement` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_product` INTEGER NOT NULL, `id_sale` INTEGER NOT NULL, `movement_type` TEXT NOT NULL, `amount` INTEGER NOT NULL, `movement_date` INTEGER NOT NULL, `total` REAL NOT NULL, `description` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_inventory_movement` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_product` INTEGER NOT NULL, `id_sale` INTEGER, `movement_type` TEXT NOT NULL, `amount` INTEGER NOT NULL, `movement_date` INTEGER NOT NULL, `total` REAL NOT NULL, `description` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -183,8 +183,7 @@
           {
             "fieldPath": "idSale",
             "columnName": "id_sale",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "movementType",
@@ -372,7 +371,7 @@
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_stock` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_product` INTEGER NOT NULL, `quantity_unit_per_box` INTEGER NOT NULL, `purchase_date` INTEGER NOT NULL, `total_purchase_price` REAL NOT NULL)",
         "fields": [
           {
-            "fieldPath": "id",
+            "fieldPath": "idStock",
             "columnName": "id_stock",
             "affinity": "INTEGER",
             "notNull": true
@@ -454,7 +453,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c77aab36c5919beeaa22afd124663ecd')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9e8bd5fa1086c867828211d6993a0a2b')"
     ]
   }
 }

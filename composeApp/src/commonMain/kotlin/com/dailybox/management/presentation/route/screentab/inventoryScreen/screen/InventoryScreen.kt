@@ -49,7 +49,9 @@ import androidx.compose.ui.text.font.FontFamily
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.AdjustStockRoute
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
@@ -102,7 +104,7 @@ fun InventoryBody(
     val stockUIState = inventoryUIState.stockUiState
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val selectedTab = productUIState.tab
+    val selectedTab = inventoryUIState.tab
 
 
 
@@ -209,7 +211,13 @@ fun SuccessStockContent(
         itemContent = { item ->
             val name = "${item.product.name} ${item.product.measure}"
             StockCard(
-                onAdjustStock = {},
+                onAdjustStock = {
+                    inventoryViewModel.enableUpdate(
+                        isUpdate = true,
+                        field = HandleProcessField.STOCK
+                    )
+                    mainViewModel.navigateTo(route = AdjustStockRoute(idStock = item.stock.first().idStock))
+                },
                 designTokens = designTokens,
                 name = name,
                 stockAvailable = item.stock.sumOf { it.quantityUnitPerBox }
@@ -296,10 +304,11 @@ private fun SuccessProductContent(
                 isExpanded = name == expandedProductName,
                 onDelete = {},
                 onEdit = {
-                    inventoryViewModel.enableUpdate(isUpdate = true)
-                    mainViewModel.navigateTo(
-                        route = UpdateProductRoute(idProduct = item.product.idProduct)
+                    inventoryViewModel.enableUpdate(
+                        isUpdate = true,
+                        field = HandleProcessField.PRODUCT
                     )
+                    mainViewModel.navigateTo(route = UpdateProductRoute(idProduct = item.product.idProduct))
                 },
                 onToggleExpanded = {
                     onExpandChange(if (expandedProductName == name) null else name)

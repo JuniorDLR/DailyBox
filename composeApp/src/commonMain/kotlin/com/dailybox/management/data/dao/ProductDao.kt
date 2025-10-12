@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
+import com.dailybox.management.domain.stock.model.ProductNameMeasure
 
 
 @Dao
@@ -59,4 +60,7 @@ interface ProductDao {
 
         insertUnits(units = unitsWithForeignKey)
     }
+
+    @Query("SELECT name, measure FROM products WHERE id_product=:idProduct")
+    suspend fun getProductNameById(idProduct: Long): ProductNameMeasure
 }

@@ -2,6 +2,7 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 
 data class InventoryUIState(
     val searchByName: String = "",
+    val tab: TabField = TabField.PRODUCT,
     val productUIState: ProductUIState = ProductUIState(),
     val movementUiState: MovementUIState = MovementUIState(),
     val stockUiState: StockUIState = StockUIState()

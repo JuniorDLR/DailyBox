@@ -197,7 +197,7 @@ fun StatePaid(designTokens: DesignTokens) {
         backgroundIcon = Color.Transparent,
         backgroundContainer = Color.White,
         borderContainer = Color.LightGray,
-        designTokens = designTokens
+        designTokens = designTokens,
     )
 }
 
@@ -368,7 +368,7 @@ fun DateSales(designTokens: DesignTokens) {
                 backgroundIcon = Color.Transparent,
                 backgroundContainer = Color.White,
                 borderContainer = Color.LightGray,
-                designTokens = designTokens
+                designTokens = designTokens,
             )
         }
     }

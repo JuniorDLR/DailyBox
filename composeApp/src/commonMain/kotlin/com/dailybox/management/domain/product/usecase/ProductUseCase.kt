@@ -3,6 +3,7 @@ package com.dailybox.management.domain.product.usecase
 import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.domain.product.model.ProductModel
 import com.dailybox.management.domain.product.model.toEntity
+import com.dailybox.management.domain.stock.model.ProductNameMeasure
 import com.dailybox.management.domain.unit.model.UnitModel
 import com.dailybox.management.domain.unit.model.toEntity
 
@@ -14,6 +15,10 @@ class ProductUseCase(
             productEntity = productModel.toEntity(),
             units = unitModel.map { it.toEntity() })
     }
+
+
+    suspend fun getProductNameById(idProduct: Long): ProductNameMeasure =
+        productRepository.getProductNameById(idProduct = idProduct)
 
     suspend fun updateProductWithUnits(
         productId: Long,

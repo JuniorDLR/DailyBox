@@ -194,7 +194,8 @@ fun DropdownSearchBar(
     onClearClick: () -> Unit,
     designTokens: DesignTokens,
     warningError: String?,
-    isLoading: Boolean
+    isLoading: Boolean,
+    isReadOnly: Boolean
 ) {
     var isDropdownVisible by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -213,8 +214,10 @@ fun DropdownSearchBar(
                 enabled = !isLoading,
                 value = query,
                 onValueChange = {
-                    onQueryChange(it)
-                    isDropdownVisible = it.isNotEmpty()
+                    if (!isReadOnly) {
+                        onQueryChange(it)
+                        isDropdownVisible = it.isNotEmpty()
+                    }
                 },
                 placeholder = { Text(text = "Buscar producto...") },
                 modifier = Modifier.fillMaxWidth()
@@ -226,13 +229,15 @@ fun DropdownSearchBar(
                     Icon(Icons.Default.Search, contentDescription = "Search Icon")
                 },
                 trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = {
-                            onClearClick()
-                            isDropdownVisible = false
-                            focusManager.clearFocus()
-                        }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                    if (!isReadOnly) {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = {
+                                onClearClick()
+                                isDropdownVisible = false
+                                focusManager.clearFocus()
+                            }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                            }
                         }
                     }
                 },
@@ -253,6 +258,7 @@ fun DropdownSearchBar(
                 singleLine = true,
                 maxLines = 1,
                 minLines = 1,
+                readOnly = isReadOnly,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Color.White,
                     disabledContainerColor = Color.White,
@@ -268,35 +274,39 @@ fun DropdownSearchBar(
             )
 
 
+            if (!isReadOnly) {
 
-            if (isDropdownVisible && searchResults.isNotEmpty()) {
-                SharedCardDesign(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    designTokens = designTokens
-                ) {
-                    LazyColumn(
-                        modifier = Modifier.heightIn(max = 250.dp)
+                if (isDropdownVisible && searchResults.isNotEmpty()) {
+                    SharedCardDesign(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 5.dp),
+                        designTokens = designTokens
                     ) {
-                        itemsIndexed(items = searchResults) { index, result ->
-                            val name = "${result.product.name} ${result.product.measure}"
-                            ListItem(
-                                headlineContent = { Text(name) },
-                                modifier = Modifier.clickable {
-                                    onResultClick(name)
-                                    isDropdownVisible = false
-                                    focusManager.clearFocus()
-                                }
-                            )
-                            if (index < searchResults.size) {
-                                HorizontalDivider(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(height = 1.dp),
-                                    thickness = DividerDefaults.Thickness,
-                                    color = Color(0xFFE5E7EB)
+                        LazyColumn(
+                            modifier = Modifier.heightIn(max = 250.dp)
+                        ) {
+                            itemsIndexed(items = searchResults) { index, result ->
+                                val name = "${result.product.name} ${result.product.measure}"
+                                ListItem(
+                                    headlineContent = { Text(name) },
+                                    modifier = Modifier.clickable {
+                                        if (!isReadOnly) {
+                                            onResultClick(name)
+                                            isDropdownVisible = false
+                                            focusManager.clearFocus()
+                                        }
+                                    }
                                 )
+                                if (index < searchResults.size) {
+                                    HorizontalDivider(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(height = 1.dp),
+                                        thickness = DividerDefaults.Thickness,
+                                        color = Color(0xFFE5E7EB)
+                                    )
+                                }
                             }
                         }
                     }

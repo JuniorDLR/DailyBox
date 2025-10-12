@@ -2,15 +2,13 @@ package com.dailybox.management.presentation.route.screentab.inventoryScreen.mod
 
 
 import com.dailybox.management.presentation.authentication.login.ProcessState
-import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 
 data class StockUIState(
     val idStock: Long? = null,
     val idProduct: Long? = null,
+    val isUpdate: Boolean = false,
     val onResultClick: String = "",
     val stockAvailable: Int = 0,
     val stockFields: StockFields = StockFields(),
@@ -25,14 +23,16 @@ data class StockFields(
     val quantityUnitPerBoxError: String? = null,
     val totalPurchasePrice: String = "",
     val totalPurchasePriceError: String? = null,
-    val purchaseDate: LocalDateTime = Clock.System.now()
-        .toLocalDateTime(TimeZone.currentSystemDefault()),
+    val purchaseDate: LocalDateTime? = null,
     val purchaseDateError: String? = null,
     val generalError: String? = null,
+    val adjustDescription: String = "",
+    val adjustDescriptionError: String? = null
 )
 
 enum class StockField {
     TOTAL_PURCHASE,
     AMOUNT_PURCHASE,
-    ID_PRODUCT
+    ID_PRODUCT,
+    DESCRIPTION
 }

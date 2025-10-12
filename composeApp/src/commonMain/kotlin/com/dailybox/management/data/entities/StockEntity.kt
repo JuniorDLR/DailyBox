@@ -8,7 +8,7 @@ import kotlinx.datetime.LocalDateTime
 @Entity(tableName = "stocks")
 data class StockEntity(
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "id_stock") val id: Long = 0,
+    @ColumnInfo(name = "id_stock") val idStock: Long = 0,
     @ColumnInfo(name = "id_product") val idProduct: Long,
     @ColumnInfo(name = "quantity_unit_per_box") val quantityUnitPerBox: Int,
     @ColumnInfo(name = "purchase_date") val purchaseDate: LocalDateTime,

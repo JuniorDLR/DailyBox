@@ -80,7 +80,7 @@ import com.dailybox.management.presentation.route.screentab.profileScreen.Profil
 import com.dailybox.management.presentation.route.screentab.reportScreen.ReportsScreen
 import com.dailybox.management.presentation.route.screentab.salesScreen.SalesScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductUIState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.shared.DialogActionShared
@@ -176,7 +176,7 @@ fun MainScreen(
         CompactLayout(
             mainViewModel = mainViewModel,
             mainUIState = mainUIState,
-            productUIState = inventoryUIState.productUIState,
+            inventoryUIState = inventoryUIState,
             windowSizeClass = windowSizeClass,
             scrollBehavior = scrollBehavior,
             debtViewModel = debtViewModel,
@@ -188,7 +188,7 @@ fun MainScreen(
         ExpandedLayout(
             mainViewModel = mainViewModel,
             mainUIState = mainUIState,
-            productUIState = inventoryUIState.productUIState,
+            inventoryUIState = inventoryUIState,
             debtViewModel = debtViewModel,
             windowSizeClass = windowSizeClass,
             onTabSelected = mainViewModel::onTabSelected,
@@ -228,7 +228,7 @@ fun MainScreen(
 fun CompactLayout(
     mainViewModel: MainViewModel,
     mainUIState: MainUIState,
-    productUIState: ProductUIState,
+    inventoryUIState: InventoryUIState,
     windowSizeClass: WindowSizeClass,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
@@ -260,12 +260,12 @@ fun CompactLayout(
         },
         floatingActionButton = {
             MainFabForTab(
-                productUIState = productUIState,
+                inventoryUIState = inventoryUIState,
                 selectedTab = mainUIState.selectedTab,
                 onAdd = {
                     when (mainUIState.selectedTab) {
                         INVENTORY -> {
-                            if (productUIState.tab == TabField.PRODUCT) {
+                            if (inventoryUIState.tab == TabField.PRODUCT) {
                                 navigateTo(AppScreen.AddProduct.route)
                             } else {
                                 navigateTo(AppScreen.AddStockScreen.route)
@@ -306,7 +306,7 @@ fun CompactLayout(
 fun ExpandedLayout(
     mainViewModel: MainViewModel,
     mainUIState: MainUIState,
-    productUIState: ProductUIState,
+    inventoryUIState: InventoryUIState,
     debtViewModel: DebtViewModel,
     windowSizeClass: WindowSizeClass,
     modifier: Modifier = Modifier,
@@ -427,12 +427,12 @@ fun ExpandedLayout(
                         }
                         MainFabForTab(
                             isRail = true,
-                            productUIState = productUIState,
+                            inventoryUIState = inventoryUIState,
                             selectedTab = mainUIState.selectedTab,
                             onAdd = {
                                 when (mainUIState.selectedTab) {
                                     INVENTORY -> {
-                                        if (productUIState.tab == TabField.PRODUCT) {
+                                        if (inventoryUIState.tab == TabField.PRODUCT) {
                                             mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
                                         } else {
                                             mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)

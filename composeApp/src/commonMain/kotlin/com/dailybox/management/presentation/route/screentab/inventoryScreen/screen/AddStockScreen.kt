@@ -6,16 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,8 +31,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.presentation.route.model.AdjustStockRoute
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockField
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
@@ -38,6 +44,7 @@ import com.dailybox.management.presentation.route.shared.DropdownSearchBar
 import com.dailybox.management.presentation.route.shared.SearchCustomShared
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.theme.DesignTokens
+import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.backgroundDateContainer
 import com.dailybox.management.presentation.theme.backgroundIconDate
 import com.dailybox.management.presentation.theme.backgroundIconStock
@@ -69,13 +76,15 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AddStockScreen(
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     onBackClick: () -> Unit,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    idStock: AdjustStockRoute? = null
 ) {
     Box(modifier = Modifier) {
         AddStockBody(
             windowSizeClass = windowSizeClass,
             inventoryViewModel = inventoryViewModel,
-            onBackClick = onBackClick
+            onBackClick = onBackClick,
+            idStock = idStock
         )
     }
 }
@@ -84,16 +93,30 @@ fun AddStockScreen(
 fun AddStockBody(
     onBackClick: () -> Unit,
     inventoryViewModel: InventoryViewModel,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    idStock: AdjustStockRoute?
 ) {
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
     val filteredStocks by inventoryViewModel.filteredStocks.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val stockAvailable = inventoryUIState.stockUiState.stockAvailable
+    val isUpdate = inventoryUIState.stockUiState.isUpdate
+
+
+    LaunchedEffect(isUpdate, idStock) {
+
+        if (isUpdate && idStock != null) {
+            inventoryViewModel.restoreToField(
+                idInventory = idStock.idStock,
+                field = HandleProcessField.STOCK
+            )
+        }
+    }
+
 
     HandledCustomScreen(
-        title = "Agregar Stock",
+        title = if (isUpdate) "Editar stock" else "Agregar stock",
         content = {
             item {
                 CardStockDesign(
@@ -121,8 +144,8 @@ fun CardStockDesign(
     stockAvailable: Int
 ) {
     val isLoading = inventoryUIState.stockUiState.processState == ProcessState.Loading
-
-
+    val isUpdate = inventoryUIState.stockUiState.isUpdate
+    val buttonText = if (isUpdate) "Editar Stock" else "Guardar Stock"
     val roundedCornerShape =
         RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
     Box(
@@ -154,6 +177,7 @@ fun CardStockDesign(
                 isFilterRealTime = true,
                 customizableSearchBar = {
                     DropdownSearchBar(
+                        isReadOnly = inventoryUIState.stockUiState.isUpdate,
                         query = inventoryUIState.stockUiState.onResultClick,
                         onQueryChange = { newQuery ->
                             inventoryViewModel.onFieldSearchChange(name = newQuery)
@@ -176,9 +200,21 @@ fun CardStockDesign(
                 inventoryUIState = inventoryUIState,
                 designTokens = designTokens
             )
+
             MovementType(
+                isUpdate = inventoryUIState.stockUiState.isUpdate,
                 designTokens = designTokens
             )
+
+            if (isUpdate) {
+                MovementDescription(
+                    isLoading = isLoading,
+                    inventoryUIState = inventoryUIState,
+                    inventoryViewModel = inventoryViewModel,
+                    designTokens = designTokens
+                )
+            }
+
             SectionAmountCase(
                 isLoading = isLoading,
                 inventoryUIState = inventoryUIState,
@@ -195,16 +231,46 @@ fun CardStockDesign(
                 isTwoButton = false,
                 isLoading = isLoading,
                 designTokens = designTokens,
-                buttonText = "Guardar Stock",
+                buttonText = buttonText,
                 onConfirm = {
-                    inventoryViewModel.addStock {
-                        onBackClick()
-                    }
+                    inventoryViewModel.addStock(
+                        onSuccess = {
+                            inventoryViewModel.setFieldNull(tab = TabField.STOCK)
+                            onBackClick()
+                        }
+                    )
                 }
             )
         }
     }
 
+}
+
+@Composable
+fun MovementDescription(
+    designTokens: DesignTokens,
+    isLoading: Boolean,
+    inventoryUIState: InventoryUIState,
+    inventoryViewModel: InventoryViewModel
+) {
+    CustomOutlinedTextField(
+        textFieldData = TextFieldData(
+            modifier = Modifier.fillMaxWidth(),
+            isDescription = true,
+            value = inventoryUIState.stockUiState.stockFields.adjustDescription,
+            text = "Descripción",
+            placeholder = "Explique el motivo del ajuste...",
+            onValueChange = { newValue ->
+                inventoryViewModel.onFieldValueStockChanged(
+                    field = StockField.DESCRIPTION,
+                    value = newValue
+                )
+            },
+            isLoading = isLoading,
+            warningError = inventoryUIState.stockUiState.stockFields.adjustDescriptionError,
+            designTokens = designTokens
+        )
+    )
 }
 
 
@@ -256,10 +322,10 @@ fun SectionAmountCase(
                 value = inventoryUIState.stockUiState.stockFields.quantityUnitPerBox,
                 text = "Cantidad comprada",
                 placeholder = "Ej: 5",
-                onValueChange = {
+                onValueChange = { newValue ->
                     inventoryViewModel.onFieldValueStockChanged(
                         field = StockField.AMOUNT_PURCHASE,
-                        value = it
+                        value = newValue
                     )
                 },
                 isLoading = isLoading,
@@ -295,9 +361,14 @@ fun SectionStockAndMovements(
         .toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 
-    val fechaFormateada = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+    val dateFormat = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
             "${date.monthNumber.toString().padStart(2, '0')}/" +
             "${date.year}"
+
+    val description = when {
+        inventoryUIState.stockUiState.onResultClick.isBlank() -> "Esperando producto..."
+        else -> stockAvailable
+    }
 
     Box(
         modifier = Modifier
@@ -317,7 +388,7 @@ fun SectionStockAndMovements(
         ) {
             SectionSM(
                 title = "Stock Disponible",
-                description = if (stockAvailable > 0) stockAvailable.toString() else "Esperando producto...",
+                description = description,
                 lastItem = "Unidades",
                 painter = painterResource(resource = Res.drawable.stacked),
                 textColor = textStockAccent,
@@ -325,12 +396,12 @@ fun SectionStockAndMovements(
                 backgroundIcon = backgroundIconStock,
                 backgroundContainer = backgroundStockContainer,
                 borderContainer = borderStockContainer,
-                designTokens = designTokens
+                designTokens = designTokens,
             )
             SectionSM(
                 title = "Fecha de movimiento",
-                description = fechaFormateada,
-                lastItem = "Hoy",
+                description = dateFormat,
+                lastItem = if (inventoryUIState.stockUiState.isUpdate) null else "Hoy",
                 painter = painterResource(resource = Res.drawable.calendar),
                 textColor = textDateAccent,
                 iconTint = iconDate,
@@ -346,19 +417,61 @@ fun SectionStockAndMovements(
 }
 
 @Composable
-fun MovementType(designTokens: DesignTokens) {
-    SectionSM(
-        title = "Tipo",
-        description = "Compra a Proveedor",
-        lastItem = null,
-        painter = painterResource(resource = Res.drawable.ic_cart),
-        textColor = Color.Transparent,
-        iconTint = iconType,
-        backgroundIcon = backgroundIconType,
-        backgroundContainer = backgroundTypeContainer,
-        borderContainer = borderTypeContainer,
-        designTokens = designTokens
-    )
+fun MovementType(designTokens: DesignTokens, isUpdate: Boolean) {
+    if (!isUpdate) {
+        SectionSM(
+            title = "Tipo",
+            description = "Compra a Proveedor",
+            lastItem = null,
+            painter = painterResource(resource = Res.drawable.ic_cart),
+            textColor = Color.Transparent,
+            iconTint = iconType,
+            backgroundIcon = backgroundIconType,
+            backgroundContainer = backgroundTypeContainer,
+            borderContainer = borderTypeContainer,
+            designTokens = designTokens,
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = appBackgroundColor,
+                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+                )
+                .padding(all = designTokens.spacing.screenPadding)
+
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
+            ) {
+                Text(
+                    text = "Tipo de movimiento: ",
+                    color = Color.Black,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontFamily = FontFamily.SansSerif
+                )
+                Spacer(modifier = Modifier.width(width = 5.dp))
+                Text(
+                    text = "Ajuste (Automático)",
+                    color = loginButtonBackground,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontFamily = FontFamily.SansSerif
+                )
+
+            }
+
+        }
+    }
 }
 
 @Composable

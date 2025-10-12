@@ -11,9 +11,14 @@ data class StockModel(
     val totalPurchasePrice: Double,
 )
 
+data class ProductNameMeasure(
+    val name: String,
+    val measure: String
+)
+
 fun StockModel.toDomain(): StockEntity {
     return StockEntity(
-        id = idStock,
+        idStock = idStock,
         idProduct = idProduct,
         quantityUnitPerBox = quantityUnitPerBox,
         purchaseDate = purchaseDate,

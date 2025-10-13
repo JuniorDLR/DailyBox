@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
@@ -213,6 +214,11 @@ fun ChangePasswordCard(
                     warningError = profileUIState.passwordFields.confirmError,
                     isPassword = true,
                     keyboardType = KeyboardType.Password,
+                    isDone = true,
+                    imeAction = ImeAction.Done,
+                    onClick = {
+                        profileViewModel.onChangePassword()
+                    },
                     onValueChange = { confirmPassword ->
                         profileViewModel.onConfirmPasswordChanged(confirmPassword = confirmPassword)
                     },

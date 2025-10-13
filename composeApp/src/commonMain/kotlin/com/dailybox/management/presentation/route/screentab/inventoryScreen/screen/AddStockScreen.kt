@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.data.relations.ProductWithUnits
@@ -61,6 +62,8 @@ import com.dailybox.management.presentation.theme.iconType
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.textDateAccent
 import com.dailybox.management.presentation.theme.textStockAccent
+import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.ToastManager
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_cart
@@ -69,11 +72,13 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun AddStockScreen(
+    toastManager: ToastManager = getKoin().get(),
     inventoryViewModel: InventoryViewModel = koinViewModel(),
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
@@ -84,6 +89,7 @@ fun AddStockScreen(
             windowSizeClass = windowSizeClass,
             inventoryViewModel = inventoryViewModel,
             onBackClick = onBackClick,
+            toastManager = toastManager,
             idStock = idStock
         )
     }
@@ -94,7 +100,8 @@ fun AddStockBody(
     onBackClick: () -> Unit,
     inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass,
-    idStock: AdjustStockRoute?
+    idStock: AdjustStockRoute?,
+    toastManager: ToastManager
 ) {
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
@@ -102,6 +109,7 @@ fun AddStockBody(
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val stockAvailable = inventoryUIState.stockUiState.stockAvailable
     val isUpdate = inventoryUIState.stockUiState.isUpdate
+    val isActionSuccessful = inventoryUIState.stockUiState.isActionSuccessful
 
 
     LaunchedEffect(isUpdate, idStock) {
@@ -132,6 +140,13 @@ fun AddStockBody(
         onBackClick = onBackClick,
         designTokens = designTokens,
     )
+
+    if (isActionSuccessful) {
+        toastManager.showToast(
+            message = if (isUpdate && idStock != null) "Stock actualizado" else "Stock agregado",
+            toastDurationType = ToastDurationType.SHORT
+        )
+    }
 }
 
 @Composable
@@ -148,6 +163,7 @@ fun CardStockDesign(
     val buttonText = if (isUpdate) "Editar Stock" else "Guardar Stock"
     val roundedCornerShape =
         RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -225,7 +241,8 @@ fun CardStockDesign(
                 isLoading = isLoading,
                 inventoryUIState = inventoryUIState,
                 inventoryViewModel = inventoryViewModel,
-                designTokens = designTokens
+                designTokens = designTokens,
+                onBackClick = onBackClick
             )
             SectionButton(
                 isTwoButton = false,
@@ -260,15 +277,15 @@ fun MovementDescription(
             value = inventoryUIState.stockUiState.stockFields.adjustDescription,
             text = "Descripción",
             placeholder = "Explique el motivo del ajuste...",
+            isLoading = isLoading,
+            warningError = inventoryUIState.stockUiState.stockFields.adjustDescriptionError,
+            designTokens = designTokens,
             onValueChange = { newValue ->
                 inventoryViewModel.onFieldValueStockChanged(
                     field = StockField.DESCRIPTION,
                     value = newValue
                 )
             },
-            isLoading = isLoading,
-            warningError = inventoryUIState.stockUiState.stockFields.adjustDescriptionError,
-            designTokens = designTokens
         )
     )
 }
@@ -279,7 +296,8 @@ fun TotalPrice(
     designTokens: DesignTokens,
     inventoryUIState: InventoryUIState,
     inventoryViewModel: InventoryViewModel,
-    isLoading: Boolean
+    isLoading: Boolean,
+    onBackClick: () -> Unit
 ) {
 
 
@@ -289,16 +307,26 @@ fun TotalPrice(
             value = inventoryUIState.stockUiState.stockFields.totalPurchasePrice,
             text = "Precio compra total ($)",
             placeholder = "0.00",
+            isLoading = isLoading,
+            warningError = inventoryUIState.stockUiState.stockFields.totalPurchasePriceError,
+            designTokens = designTokens,
+            keyboardType = KeyboardType.Decimal,
+            isDone = true,
+            imeAction = ImeAction.Done,
+            onClick = {
+                inventoryViewModel.upsertStock(
+                    onSuccess = {
+                        inventoryViewModel.setFieldNull(tab = TabField.STOCK)
+                        onBackClick()
+                    }
+                )
+            },
             onValueChange = {
                 inventoryViewModel.onFieldValueStockChanged(
                     field = StockField.TOTAL_PURCHASE,
                     value = it
                 )
             },
-            isLoading = isLoading,
-            warningError = inventoryUIState.stockUiState.stockFields.totalPurchasePriceError,
-            designTokens = designTokens,
-            keyboardType = KeyboardType.Decimal
         )
     )
 }
@@ -322,16 +350,16 @@ fun SectionAmountCase(
                 value = inventoryUIState.stockUiState.stockFields.quantityUnitPerBox,
                 text = "Cantidad comprada",
                 placeholder = "Ej: 5",
+                isLoading = isLoading,
+                warningError = inventoryUIState.stockUiState.stockFields.quantityUnitPerBoxError,
+                designTokens = designTokens,
+                keyboardType = KeyboardType.Number,
                 onValueChange = { newValue ->
                     inventoryViewModel.onFieldValueStockChanged(
                         field = StockField.AMOUNT_PURCHASE,
                         value = newValue
                     )
                 },
-                isLoading = isLoading,
-                warningError = inventoryUIState.stockUiState.stockFields.quantityUnitPerBoxError,
-                designTokens = designTokens,
-                keyboardType = KeyboardType.Number
             )
         )
         CustomOutlinedTextField(

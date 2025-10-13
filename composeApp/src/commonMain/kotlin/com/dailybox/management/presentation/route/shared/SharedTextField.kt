@@ -3,9 +3,8 @@ package com.dailybox.management.presentation.route.shared
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -24,8 +23,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -58,14 +61,21 @@ fun CustomOutlinedTextField(
         designTokens,
         isPassword,
         readOnly,
-        isDescription
+        isDescription,
+        isDone,
+        imeAction,
+        onClick
     ) = textFieldData
 
     var passwordVisible by remember { mutableStateOf(false) }
     val visualTransformation =
-        if (!passwordVisible) VisualTransformation.None else PasswordVisualTransformation(
-            mask = '*'
-        )
+        if (!passwordVisible) VisualTransformation.None else PasswordVisualTransformation(mask = '*')
+    val focusRequester = remember {
+        FocusRequester()
+    }
+
+    val focusManager = LocalFocusManager.current
+
 
     Column(
         modifier = modifier,
@@ -82,24 +92,31 @@ fun CustomOutlinedTextField(
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(height = if (isDescription) 150.dp else 70.dp),
+                .focusRequester(focusRequester),
             singleLine = !isDescription,
             minLines = 1,
             readOnly = readOnly,
             isError = warningError != null,
             value = value,
             visualTransformation = visualTransformation,
-            placeholder = {
-                Text(
-                    modifier = Modifier
-                        .offset(y = (-6).dp),
-                    text = placeholder,
-                    color = Color.Gray.copy(alpha = 0.8f)
-                )
-            },
+            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
             shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
             keyboardOptions = KeyboardOptions(
+                imeAction = imeAction,
                 keyboardType = keyboardType ?: KeyboardType.Text
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    if (isDone) {
+                        focusManager.clearFocus()
+                        onClick()
+                    }
+                },
+                onNext = {
+                    if (!isDone) {
+                        focusManager.moveFocus(FocusDirection.Down)
+                    }
+                }
             ),
             supportingText = {
                 if (warningError != null) {

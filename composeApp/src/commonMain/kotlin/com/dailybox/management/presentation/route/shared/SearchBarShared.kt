@@ -60,11 +60,13 @@ fun SharedSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     isSearchStock: Boolean = false,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
 ) {
 
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+
+
 
     OutlinedTextField(
         value = query,

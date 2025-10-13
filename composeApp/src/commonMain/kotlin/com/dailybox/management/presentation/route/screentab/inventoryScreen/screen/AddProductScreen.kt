@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.authentication.login.ProcessState
@@ -199,14 +200,14 @@ fun CardBody(
                 text = "Nombre del Producto",
                 isLoading = isLoading,
                 placeholder = "Eje: Coca cola ",
+                warningError = productUIState.productFields.productNameError,
+                designTokens = designTokens,
                 onValueChange = { newValue ->
                     inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.PRODUCT_NAME,
                         value = newValue
                     )
                 },
-                warningError = productUIState.productFields.productNameError,
-                designTokens = designTokens
             )
         )
 
@@ -219,14 +220,14 @@ fun CardBody(
                 isLoading = isLoading,
                 text = "Medida (ej: 250ml, 1L)",
                 placeholder = "Eje:1L",
+                warningError = productUIState.productFields.measureError,
+                designTokens = designTokens,
                 onValueChange = { newValue ->
                     inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.VOLUME,
                         value = newValue
                     )
                 },
-                warningError = productUIState.productFields.measureError,
-                designTokens = designTokens
             )
         )
 
@@ -240,14 +241,14 @@ fun CardBody(
                 keyboardType = KeyboardType.Number,
                 text = "Cantidad de Unidades por Cajilla",
                 placeholder = "Eje: 12",
+                warningError = productUIState.productFields.amountOfCaseError,
+                designTokens = designTokens,
                 onValueChange = { newValue ->
                     inventoryViewModel.onFieldValueProductChange(
                         field = ProductField.AMOUNT_OF_CASE,
                         value = newValue
                     )
                 },
-                warningError = productUIState.productFields.amountOfCaseError,
-                designTokens = designTokens
             )
         )
 
@@ -314,14 +315,14 @@ fun CardBody(
                         isLoading = isLoading,
                         placeholder = "0.00",
                         keyboardType = KeyboardType.Number,
+                        warningError = productUIState.productFields.unitPriceError,
+                        designTokens = designTokens,
                         onValueChange = { newValue ->
                             inventoryViewModel.onFieldValueProductChange(
                                 field = ProductField.UNIT_PRICE,
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.productFields.unitPriceError,
-                        designTokens = designTokens
                     )
                 )
 
@@ -333,14 +334,19 @@ fun CardBody(
                         isLoading = isLoading,
                         placeholder = "0.00",
                         keyboardType = KeyboardType.Number,
+                        warningError = productUIState.productFields.casePriceError,
+                        designTokens = designTokens,
+                        isDone = true,
+                        imeAction = ImeAction.Done,
+                        onClick = {
+                            inventoryViewModel.upsertProduct { onBackClick() }
+                        },
                         onValueChange = { newValue ->
                             inventoryViewModel.onFieldValueProductChange(
                                 field = ProductField.CASE_PRICE,
                                 value = newValue
                             )
                         },
-                        warningError = productUIState.productFields.casePriceError,
-                        designTokens = designTokens
                     )
                 )
 

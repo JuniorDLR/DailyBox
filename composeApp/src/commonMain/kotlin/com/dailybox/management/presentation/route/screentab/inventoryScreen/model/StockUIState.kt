@@ -11,6 +11,7 @@ data class StockUIState(
     val isUpdate: Boolean = false,
     val onResultClick: String = "",
     val stockAvailable: Int = 0,
+    val isActionSuccessful: Boolean = false,
     val stockFields: StockFields = StockFields(),
     val uiState: UiState = UiState.LOADING,
     val processState: ProcessState = ProcessState.Idle,

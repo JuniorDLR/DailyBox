@@ -369,11 +369,11 @@ class InventoryViewModel(
     private fun showTemporarySuccess(durationMillis: Long = 2000) {
         viewModelScope.launch {
             _inventoryUIState.update { state ->
-                state.copy(productUIState = state.productUIState.copy(isActionSuccessful = true))
+                state.copy(stockUiState = state.stockUiState.copy(isActionSuccessful = true))
             }
             delay(timeMillis = durationMillis)
             _inventoryUIState.update { state ->
-                state.copy(productUIState = state.productUIState.copy(isActionSuccessful = false))
+                state.copy(stockUiState = state.stockUiState.copy(isActionSuccessful = false))
             }
         }
     }
@@ -548,11 +548,7 @@ class InventoryViewModel(
                     stockUiState = inventoryUIState.stockUiState.copy(
                         idProduct = idProduct,
                         onResultClick = name,
-                        stockAvailable = stockAvailable,
-                        stockFields = inventoryUIState.stockUiState.stockFields.copy(
-                            idProductError = if (idProduct == null) "Debes seleccionar un producto" else null
-
-                        )
+                        stockAvailable = stockAvailable
                     )
                 )
 
@@ -607,6 +603,7 @@ class InventoryViewModel(
                             productWithStock.stock.find { it.idStock == idInventory }?.quantityUnitPerBox
                         val onResultClick =
                             productUseCase.getProductNameById(idProduct = productWithStock.product.idProduct)
+
                         val name = onResultClick.name
                         val measure = onResultClick.measure
                         val productName = "$name $measure"
@@ -660,7 +657,7 @@ class InventoryViewModel(
 
             val quantityError = if (quantityUnitPerBox.isBlank()) "Campo vacío" else null
             val priceError = if (totalPurchasePrice.isBlank()) "Campo vacío" else null
-            val productError = if (idProduct == null) "Debes seleccionar un producto" else null
+            val productError = if (idProduct == null) "Debes de seleccionar un producto" else null
             val adjustDescriptionError =
                 if (isUpdate && adjustDescription.isBlank()) "Campo vacío" else null
 

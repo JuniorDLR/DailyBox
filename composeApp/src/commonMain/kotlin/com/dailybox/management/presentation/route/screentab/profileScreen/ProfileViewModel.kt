@@ -116,8 +116,7 @@ class ProfileViewModel(
             }
 
 
-            val adminModel =
-                AdminModel(id = id, userName = userName, passwordHash = confirmPassword)
+            val adminModel = AdminModel(id = id, userName = userName, passwordHash = confirmPassword)
             adminUseCase.updateAdmin(adminModel = adminModel)
             cleanField()
         }

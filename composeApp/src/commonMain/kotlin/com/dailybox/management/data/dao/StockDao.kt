@@ -5,7 +5,6 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.StockEntity
 
@@ -24,10 +23,6 @@ interface StockDao {
     @Query(value = "DELETE FROM stocks WHERE id_stock=:idStock")
     suspend fun deleteStockById(idStock: Long)
 
-    @Transaction
-    suspend fun insertProductWithStock(stockEntity: StockEntity) {
-        addStock(stockEntity = stockEntity)
-    }
 
     @Query("SELECT id_product FROM products WHERE name = :name AND measure = :measure LIMIT 1")
     suspend fun getIdProductById(name: String, measure: String): Long?

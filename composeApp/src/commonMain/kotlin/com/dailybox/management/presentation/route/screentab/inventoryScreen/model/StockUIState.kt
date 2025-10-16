@@ -28,7 +28,10 @@ data class StockFields(
     val purchaseDateError: String? = null,
     val generalError: String? = null,
     val adjustDescription: String = "",
-    val adjustDescriptionError: String? = null
+    val adjustDescriptionError: String? = null,
+    val previousQuantityUnitPerBox: String = "",
+    val previousTotalPurchasePrice: String = "",
+
 )
 
 enum class StockField {

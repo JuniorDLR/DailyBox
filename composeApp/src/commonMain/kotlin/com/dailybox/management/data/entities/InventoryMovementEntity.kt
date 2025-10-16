@@ -24,5 +24,4 @@ data class InventoryMovementEntity(
     val total: Double,
     @ColumnInfo(name = "description")
     val description: String
-
 )

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -31,12 +32,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ChipMovement
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.MovementUIState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
@@ -49,6 +53,7 @@ import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
+import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_filter
@@ -82,6 +87,8 @@ fun InventoryMovementBody(
 ) {
 
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
+    val filterMovement by inventoryViewModel.filteredMovement.collectAsState()
+
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     HandledCustomScreen(
@@ -95,28 +102,42 @@ fun InventoryMovementBody(
                 )
             }
 
-            item {
-                ResultMovement()
-            }
-            item {
-                EmptyFilter(
-                    title = "No hay movimientos registrados",
-                    designTokens = designTokens
-                )
-            }
+            when (inventoryUIState.movementUiState.uiState) {
+                UiState.LOADING -> {
+                    item { LoadingContent() }
+                }
 
-            item {
-                MovementDesign(designTokens = designTokens)
+                UiState.EMPTY -> {
+                    item {
+                        EmptyContent(
+                            designTokens = designTokens,
+                            title = "No hay movimientos registrados aún."
+                        )
+                    }
+                }
+
+                UiState.ERROR -> {
+                    item {
+                        ErrorContent(
+                            title = "Ocurrió un error al cargar los movimientos.",
+                            designTokens = designTokens
+                        )
+                    }
+                }
+
+                UiState.SUCCESS -> {
+                    items(items = filterMovement) { model ->
+                        MovementCard(
+                            designTokens = designTokens,
+                            model = model
+                        )
+                    }
+                }
             }
         },
         onBackClick = onBackClick,
         designTokens = designTokens,
     )
-}
-
-
-@Composable
-fun ResultMovement() {
 
 }
 
@@ -342,7 +363,10 @@ fun FilterOption(
 }
 
 @Composable
-fun MovementDesign(designTokens: DesignTokens) {
+fun MovementCard(
+    designTokens: DesignTokens,
+    model: InventoryMovementUI
+) {
 
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
@@ -352,17 +376,33 @@ fun MovementDesign(designTokens: DesignTokens) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(all = designTokens.spacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
+            verticalArrangement = Arrangement.spacedBy(space = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ProductAndUnit(designTokens = designTokens)
-            DetailUnitAndDate(designTokens = designTokens)
+            ProductAndUnit(
+                designTokens = designTokens,
+                model = model
+            )
+            DetailUnitAndDate(
+                designTokens = designTokens,
+                model = model
+            )
         }
     }
 }
 
 @Composable
-fun DetailUnitAndDate(designTokens: DesignTokens) {
+fun DetailUnitAndDate(
+    designTokens: DesignTokens,
+    model: InventoryMovementUI
+) {
+
+    val date = model.movementDate
+    val formattedDate = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+            "${date.monthNumber.toString().padStart(2, '0')}/" +
+            "${date.year} " +
+            "${date.hour.toString().padStart(2, '0')}:" +
+            date.minute.toString().padStart(2, '0')
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -372,7 +412,7 @@ fun DetailUnitAndDate(designTokens: DesignTokens) {
         Box(modifier = Modifier.weight(weight = 1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)) {
                 Text(
-                    text = "Venta",
+                    text = model.movementType,
                     fontSize = designTokens.typography.bodyFontSize,
                     color = Color.Gray,
                     fontFamily = FontFamily.SansSerif
@@ -383,17 +423,20 @@ fun DetailUnitAndDate(designTokens: DesignTokens) {
                     color = Color.Gray,
                 )
                 Text(
-                    text = "Venta mostrador",
-                    fontSize = designTokens.typography.bodyFontSize,
+                    text = model.description,
+                    fontSize = designTokens.typography.textSmall,
                     color = Color.Gray,
-                    fontFamily = FontFamily.SansSerif
+                    fontFamily = FontFamily.SansSerif,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
+
             }
         }
         Text(
-            text = "6/9/2025, 19:40:37",
+            text = formattedDate,
             fontWeight = FontWeight.Normal,
-            fontSize = designTokens.typography.bodyFontSize,
+            fontSize = designTokens.typography.textSmall,
             color = Color.Gray,
             fontFamily = FontFamily.SansSerif
         )
@@ -402,7 +445,30 @@ fun DetailUnitAndDate(designTokens: DesignTokens) {
 
 
 @Composable
-fun ProductAndUnit(designTokens: DesignTokens) {
+fun ProductAndUnit(designTokens: DesignTokens, model: InventoryMovementUI) {
+
+    val amount = when (model.movementType) {
+        "Compra" -> {
+            Pair(first = "${model.amount} Unidades", second = splashBackground)
+        }
+
+        "Ajuste" -> {
+            Pair(
+                first = "${model.amount} Unidades",
+                second = Color.Red
+            )
+        }
+
+        else -> {
+            Pair(
+                first = "${model.amount} Unidades",
+                second = splashBackground
+            )
+        }
+
+
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -412,35 +478,38 @@ fun ProductAndUnit(designTokens: DesignTokens) {
             modifier = Modifier.weight(weight = 1f),
             horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
         ) {
+            val name = "${model.productName} ${model.productMeasure}"
             Text(
-                text = "Café Americano",
+                text = name.uppercase(),
                 fontWeight = FontWeight.Bold,
                 fontSize = designTokens.typography.headerTitleFontSize,
                 color = Color.Black,
                 fontFamily = FontFamily.SansSerif
             )
-            Box(
-                modifier = Modifier
-                    .background(
-                        color = Color(0xFFE0E0E0),
-                        shape = RoundedCornerShape(size = 5.dp)
-                    ).padding(horizontal = 5.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Venta #999",
-                    fontSize = designTokens.typography.textSmall,
-                    color = Color(0xFF757575),
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif
-                )
+            if (model.saleId != null) {
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = Color(0xFFE0E0E0),
+                            shape = RoundedCornerShape(size = 5.dp)
+                        ).padding(horizontal = 5.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "Venta #${model.saleId}",
+                        fontSize = designTokens.typography.textSmall,
+                        color = Color(0xFF757575),
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
+                    )
+                }
             }
         }
         Box {
             Text(
-                text = "-3 unidades",
+                text = amount.first,
                 fontWeight = FontWeight.Bold,
                 fontSize = designTokens.typography.headerTitleFontSize,
-                color = Color.Red,
+                color = amount.second,
                 fontFamily = FontFamily.SansSerif
             )
         }

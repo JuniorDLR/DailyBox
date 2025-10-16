@@ -1,8 +1,11 @@
-package com.dailybox.management.domain.inventory
+package com.dailybox.management.domain.inventory.usecase
 
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.data.repository.InventoryRepository
+import com.dailybox.management.domain.inventory.model.InventoryMovementModel
+import com.dailybox.management.domain.inventory.model.InventoryMovementUI
+import com.dailybox.management.domain.inventory.model.toDomain
 import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.stock.model.toDomain
 import kotlinx.coroutines.flow.Flow
@@ -30,4 +33,15 @@ class InventoryUseCase(
         stockEntity = stockEntity.toDomain(),
         inventoryMovementEntity = inventoryMovementEntity.toDomain()
     )
+
+    suspend fun insertProductWithStockAndMovement(
+        stockModel: StockModel,
+        inventoryMovementModel: InventoryMovementModel
+    ) =
+        inventoryRepository.insertProductWithStockAndMovement(
+            stockEntity = stockModel.toDomain(),
+            movementEntity = inventoryMovementModel.toDomain()
+        )
+     fun getMovementsByType(type:String?): Flow<List<InventoryMovementUI>> =
+        inventoryRepository.getMovementsByType(type=type)
 }

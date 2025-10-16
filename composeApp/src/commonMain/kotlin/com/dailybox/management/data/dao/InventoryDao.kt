@@ -10,11 +10,18 @@ import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.entities.StockEntity
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface InventoryDao {
 
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun addStock(stockEntity: StockEntity)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun addMovement(movementEntity: InventoryMovementEntity)
     @Transaction
     @Query("SELECT * FROM products")
     fun getProductWithUnit(): Flow<List<ProductWithUnits>>
@@ -47,4 +54,35 @@ interface InventoryDao {
         updateStock(stockEntity = stockEntity)
         addInventoryMovement(inventoryMovementEntity = inventoryMovementEntity)
     }
+
+
+    @Transaction
+    suspend fun insertProductWithStockAndMovement(
+        stockEntity: StockEntity,
+        movementEntity: InventoryMovementEntity
+    ) {
+        addStock(stockEntity)
+        addMovement(movementEntity)
+    }
+    @Query("""
+    SELECT 
+        p.name AS productName,
+        p.measure AS productMeasure,
+        im.movement_type AS movementType,
+        im.amount AS amount,
+        im.movement_date AS movementDate,
+        im.total AS total,
+        im.description AS description,
+        s.id_sale AS saleId,
+        s.total_sale AS saleTotal
+    FROM inventory_movement AS im
+    INNER JOIN products AS p ON im.id_product = p.id_product
+    LEFT JOIN sales AS s ON im.id_sale = s.id_sale
+    WHERE (:type IS NULL OR im.movement_type = :type)
+    ORDER BY im.movement_date DESC
+""")
+    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>>
+
+
+
 }

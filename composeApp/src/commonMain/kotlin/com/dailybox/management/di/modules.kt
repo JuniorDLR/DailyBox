@@ -5,9 +5,9 @@ import com.dailybox.management.data.repository.InventoryRepository
 import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.data.repository.StockRepository
 import com.dailybox.management.data.repository.UserPreferencesRepository
-import com.dailybox.management.domain.inventory.InventoryUseCase
+import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.product.usecase.ProductUseCase
-import com.dailybox.management.domain.stock.StockUseCase
+import com.dailybox.management.domain.stock.usecase.StockUseCase
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
 import com.dailybox.management.domain.user.usecase.LogoutUseCase

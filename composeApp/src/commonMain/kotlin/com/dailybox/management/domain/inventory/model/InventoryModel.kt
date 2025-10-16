@@ -1,4 +1,4 @@
-package com.dailybox.management.domain.inventory
+package com.dailybox.management.domain.inventory.model
 
 import com.dailybox.management.data.entities.InventoryMovementEntity
 import kotlinx.datetime.LocalDateTime

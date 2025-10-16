@@ -262,7 +262,7 @@ private fun ProductContent(
 }
 
 @Composable
-private fun LoadingContent() {
+fun LoadingContent() {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -272,7 +272,7 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun EmptyContent(
+fun EmptyContent(
     title: String,
     designTokens: DesignTokens
 ) {
@@ -319,7 +319,7 @@ private fun SuccessProductContent(
 }
 
 @Composable
-private fun ErrorContent(
+fun ErrorContent(
     title: String,
     designTokens: DesignTokens
 ) {

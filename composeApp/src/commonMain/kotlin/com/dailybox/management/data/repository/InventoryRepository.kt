@@ -5,6 +5,7 @@ import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.entities.StockEntity
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
 
 class InventoryRepository(
@@ -25,5 +26,17 @@ class InventoryRepository(
         stockEntity = stockEntity,
         inventoryMovementEntity = inventoryMovementEntity
     )
+
+    suspend fun insertProductWithStockAndMovement(
+        stockEntity: StockEntity,
+        movementEntity: InventoryMovementEntity
+    ) =
+        inventoryDao.insertProductWithStockAndMovement(
+            stockEntity = stockEntity,
+            movementEntity = movementEntity
+        )
+     fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
+        inventoryDao.getMovementsByType(type = type)
+
 
 }

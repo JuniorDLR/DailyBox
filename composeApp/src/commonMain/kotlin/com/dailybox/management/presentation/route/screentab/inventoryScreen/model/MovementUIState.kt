@@ -1,31 +1,46 @@
 package com.dailybox.management.presentation.route.screentab.inventoryScreen.model
 
-import kotlinx.datetime.Clock
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.presentation.authentication.login.ProcessState
 
 data class MovementUIState(
     val idSales: Long? = null,
-    val searchMovement: String = "",
     val selectedChipMovement: ChipMovement = ChipMovement.ALL,
     val movementFields: MovementFields = MovementFields(),
+    val processState: ProcessState = ProcessState.Idle,
     val uiState: UiState = UiState.LOADING
 )
 
 data class MovementFields(
-    val description: String = "",
-    val amount: Int = 0,
-    val movementDate: LocalDateTime = Clock.System.now()
-        .toLocalDateTime(TimeZone.currentSystemDefault()),
-    val total: Double? = null
+    val searchMovement: String = "",
+    val fromDate: String = "",
+    val toDate: String = "",
+    val filterMovementField: FilterMovementField = FilterMovementField.NONE,
+    val movementTypeFilter: MovementTypeFilter = MovementTypeFilter(),
 )
 
+enum class FilterMovementField {
+    NONE,
+    FROM_DATE,
+    TO_DATE
+}
 
 enum class ChipMovement {
     ALL,
     SALES,
     PURCHASE,
-    ADJUST
+    ADJUST;
+
+    fun toMovementString(): String = when (this) {
+        ALL -> ""
+        SALES -> "Venta"
+        PURCHASE -> "Compra"
+        ADJUST -> "Ajuste"
+    }
 }
+
+data class MovementTypeFilter(
+    val name: String = "",
+    val isSelected: Boolean = false,
+    val onTab: ChipMovement = ChipMovement.ALL,
+)
 

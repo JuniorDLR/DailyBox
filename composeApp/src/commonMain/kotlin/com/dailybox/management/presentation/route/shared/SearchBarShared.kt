@@ -26,7 +26,6 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -48,10 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.theme.DesignTokens
 
 @Composable
@@ -151,7 +148,6 @@ fun SharedSearchBar(
 @Composable
 fun SearchCustomShared(
     title: String? = null,
-    placeholder: String = "Buscar producto...",
     designTokens: DesignTokens,
     isFilterRealTime: Boolean = false,
     customizableSearchBar: (@Composable () -> Unit)? = null
@@ -164,50 +160,40 @@ fun SearchCustomShared(
         if (title != null) {
             Text(
                 text = title,
-                fontSize = designTokens.typography.headerTitleFontSize,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.SansSerif
+                fontSize = designTokens.typography.bodyFontSize,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Normal
             )
         }
         if (isFilterRealTime) {
             customizableSearchBar?.invoke()
-        } else {
-            SharedSearchBar(
-                query = "",
-                placeholder = placeholder,
-                isSearchStock = true,
-                designTokens = designTokens,
-                onQueryChange = {
-
-                }
-            )
-
         }
-
     }
 }
 
 @Composable
-fun DropdownSearchBar(
+fun <T> DropdownSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    searchResults: List<ProductWithUnits>,
-    onResultClick: (String) -> Unit,
+    searchResults: List<T>,
+    itemContent: @Composable (item: T) -> Unit,
+    onResultClick: (T) -> Unit,
     onClearClick: () -> Unit,
     designTokens: DesignTokens,
     warningError: String?,
     isLoading: Boolean,
-    isReadOnly: Boolean
+    isReadOnly: Boolean,
+    placeholder: String,
 ) {
     var isDropdownVisible by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester = remember { FocusRequester() })
             .onFocusChanged { focusState ->
-                // Muestra la lista si el campo está enfocado y hay texto
                 isDropdownVisible = focusState.isFocused && query.isNotEmpty()
             }
     ) {
@@ -221,14 +207,14 @@ fun DropdownSearchBar(
                         isDropdownVisible = it.isNotEmpty()
                     }
                 },
-                placeholder = { Text(text = "Buscar producto...") },
+                placeholder = { Text(text = placeholder) },
                 modifier = Modifier.fillMaxWidth()
                     .background(
                         color = Color.White,
                         shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBoxExpanded)
                     ),
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                    Icon(imageVector = Icons.Default.Search, contentDescription = "Search Icon")
                 },
                 trailingIcon = {
                     if (!isReadOnly) {
@@ -238,7 +224,10 @@ fun DropdownSearchBar(
                                 isDropdownVisible = false
                                 focusManager.clearFocus()
                             }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                Icon(
+                                    imageVector = Icons.Default.Clear,
+                                    contentDescription = "Clear search"
+                                )
                             }
                         }
                     }
@@ -289,17 +278,19 @@ fun DropdownSearchBar(
                             modifier = Modifier.heightIn(max = 250.dp)
                         ) {
                             itemsIndexed(items = searchResults) { index, result ->
-                                val name = "${result.product.name} ${result.product.measure}"
-                                ListItem(
-                                    headlineContent = { Text(name) },
-                                    modifier = Modifier.clickable {
-                                        if (!isReadOnly) {
-                                            onResultClick(name)
-                                            isDropdownVisible = false
-                                            focusManager.clearFocus()
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            if (!isReadOnly) {
+                                                onResultClick(result)
+                                                isDropdownVisible = false
+                                                focusManager.clearFocus()
+                                            }
                                         }
-                                    }
-                                )
+                                ) {
+                                    itemContent(result)
+                                }
                                 if (index < searchResults.size) {
                                     HorizontalDivider(
                                         modifier = Modifier

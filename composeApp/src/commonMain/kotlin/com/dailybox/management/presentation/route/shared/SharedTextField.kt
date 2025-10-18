@@ -1,6 +1,8 @@
 package com.dailybox.management.presentation.route.shared
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -64,18 +67,23 @@ fun CustomOutlinedTextField(
         isDescription,
         isDone,
         imeAction,
-        onClick
+        onClick,
+        isFilterMovement
     ) = textFieldData
 
     var passwordVisible by remember { mutableStateOf(false) }
     val visualTransformation =
         if (!passwordVisible) VisualTransformation.None else PasswordVisualTransformation(mask = '*')
+
     val focusRequester = remember {
         FocusRequester()
     }
 
     val focusManager = LocalFocusManager.current
-
+    val unfocusedBorderColor = when {
+        isFilterMovement && !readOnly -> borderField
+        else -> Color.Transparent
+    }
 
     Column(
         modifier = modifier,
@@ -88,71 +96,87 @@ fun CustomOutlinedTextField(
             fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.Normal
         )
-        OutlinedTextField(
-            enabled = !isLoading,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .focusRequester(focusRequester),
-            singleLine = !isDescription,
-            minLines = 1,
-            readOnly = readOnly,
-            isError = warningError != null,
-            value = value,
-            visualTransformation = visualTransformation,
-            placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
-            shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
-            keyboardOptions = KeyboardOptions(
-                imeAction = imeAction,
-                keyboardType = keyboardType ?: KeyboardType.Text
-            ),
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    if (isDone) {
-                        focusManager.clearFocus()
-                        onClick()
+                .then(
+                    if (isFilterMovement) {
+                        Modifier.pointerInput(Unit) {
+                            detectTapGestures(onTap = {
+                                onClick()
+                            })
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            OutlinedTextField(
+                enabled = !isLoading && !isFilterMovement,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+                singleLine = !isDescription,
+                minLines = 1,
+                readOnly = readOnly || isFilterMovement,
+                isError = warningError != null,
+                value = value,
+                visualTransformation = visualTransformation,
+                placeholder = { Text(text = placeholder, color = Color.Gray.copy(alpha = 0.8f)) },
+                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox),
+                keyboardOptions = KeyboardOptions(
+                    imeAction = imeAction,
+                    keyboardType = keyboardType ?: KeyboardType.Text
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (isDone) {
+                            focusManager.clearFocus()
+                            onClick()
+                        }
+                    },
+                    onNext = {
+                        if (!isDone) {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
+                    }
+                ),
+                supportingText = {
+                    if (warningError != null) {
+                        Text(
+                            text = warningError,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth(),
+                            fontSize = designTokens.typography.supportingContentFontSize,
+                            fontFamily = FontFamily.SansSerif,
+                            fontWeight = FontWeight.Normal,
+                            textAlign = TextAlign.Start
+                        )
                     }
                 },
-                onNext = {
-                    if (!isDone) {
-                        focusManager.moveFocus(FocusDirection.Down)
-                    }
-                }
-            ),
-            supportingText = {
-                if (warningError != null) {
-                    Text(
-                        text = warningError,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.fillMaxWidth(),
-                        fontSize = designTokens.typography.supportingContentFontSize,
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Normal,
-                        textAlign = TextAlign.Start
+                trailingIcon = {
+                    TypeOfTrailingIcon(
+                        painter = painter,
+                        designTokens = designTokens,
+                        passwordVisible = passwordVisible,
+                        isPassword = isPassword,
+                        onClick = { passwordVisible = !passwordVisible }
                     )
-                }
-            },
-            trailingIcon = {
-                TypeOfTrailingIcon(
-                    painter = painter,
-                    designTokens = designTokens,
-                    passwordVisible = passwordVisible,
-                    isPassword = isPassword,
-                    onClick = { passwordVisible = !passwordVisible }
+                },
+                onValueChange = { newValue ->
+                    onValueChange(newValue)
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = backgroundField,
+                    errorBorderColor = MaterialTheme.colorScheme.error,
+                    unfocusedTextColor = Color.Gray,
+                    focusedTextColor = Color.Black,
+                    unfocusedBorderColor = unfocusedBorderColor,
+                    focusedBorderColor = if (!readOnly) splashBackground else Color.Transparent
                 )
-            },
-            onValueChange = { newValue ->
-                onValueChange(newValue)
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = backgroundField,
-                errorBorderColor = MaterialTheme.colorScheme.error,
-                unfocusedTextColor = Color.Gray,
-                focusedTextColor = Color.Black,
-                unfocusedBorderColor = if (!readOnly) borderField else Color.Transparent,
-                focusedBorderColor = if (!readOnly) splashBackground else Color.Transparent
             )
-        )
+        }
 
         if (isDescription) {
             Text(

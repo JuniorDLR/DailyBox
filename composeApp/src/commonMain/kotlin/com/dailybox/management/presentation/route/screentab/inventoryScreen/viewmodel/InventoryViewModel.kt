@@ -14,6 +14,7 @@ import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.unit.model.UnitModel
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ChipMovement
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.FilterMovementField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
@@ -28,11 +29,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -52,31 +55,43 @@ class InventoryViewModel(
     private val allMovements: Flow<List<InventoryMovementUI>> =
         inventoryUseCase.getMovementsByType(type = null)
 
+    private val _isAdvancedFilterActive = MutableStateFlow(false)
+    val isAdvancedFilterActive: StateFlow<Boolean> = _isAdvancedFilterActive
 
-    val filteredMovement: StateFlow<List<InventoryMovementUI>> = combine(
+
+    private val _advancedFilteredMovements =
+        MutableStateFlow<List<InventoryMovementUI>>(emptyList())
+    val advancedFilteredMovements: StateFlow<List<InventoryMovementUI>> = _advancedFilteredMovements
+
+
+    private val filteredMovement: StateFlow<List<InventoryMovementUI>> = combine(
         flow = allMovements,
         flow2 = inventoryUIState.map { it.movementUiState.selectedChipMovement },
-        flow3 = inventoryUIState.map { it.movementUiState.searchMovement }
+        flow3 = inventoryUIState.map { it.movementUiState.movementFields.searchMovement }
     ) { movements, selectedChip, searchQuery ->
 
         val filteredByType = when (selectedChip) {
             ChipMovement.ALL -> movements
-            ChipMovement.SALES -> movements.filter { it.movementType == "Venta" }
-            ChipMovement.PURCHASE -> movements.filter { it.movementType == "Compra" }
-            ChipMovement.ADJUST -> movements.filter { it.movementType == "Ajuste" }
+            else -> movements.filter {
+                it.movementType.equals(
+                    other = selectedChip.toMovementString(),
+                    ignoreCase = true
+                )
+            }
         }
 
         if (searchQuery.isBlank()) {
             filteredByType
         } else {
             filteredByType.filter {
-                it.productName.contains(
+                val fullProduct = "${it.productName} ${it.productMeasure}"
+                fullProduct.contains(
                     other = searchQuery,
                     ignoreCase = true
                 ) || it.description.contains(
                     other = searchQuery,
                     ignoreCase = true
-                )
+                ) || it.amount.toString().contains(other = searchQuery)
             }
         }
 
@@ -85,6 +100,27 @@ class InventoryViewModel(
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
         initialValue = emptyList()
     )
+
+    val finalFilteredMovements: StateFlow<List<InventoryMovementUI>> =
+        combine(
+            flow = filteredMovement,
+            flow2 = advancedFilteredMovements,
+            flow3 = isAdvancedFilterActive
+        ) { normal, advanced, isAdvanced ->
+            if (isAdvanced) advanced else normal
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+
+    val filteredCount: StateFlow<Int> = finalFilteredMovements.map { it.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            initialValue = 0
+        )
 
 
     val filteredStocks: StateFlow<List<ProductWithStock>> = combine(
@@ -185,6 +221,19 @@ class InventoryViewModel(
         }
     }
 
+    fun onFieldValueSearchMovementChanged(newValue: String) {
+        _inventoryUIState.update { currentState ->
+            currentState.copy(
+                movementUiState = currentState.movementUiState.copy(
+                    movementFields = currentState.movementUiState.movementFields.copy(
+                        searchMovement = newValue
+                    )
+                )
+            )
+        }
+
+
+    }
 
     fun onFieldValueStockChanged(field: StockField, value: String) {
         _inventoryUIState.update { currentState ->
@@ -231,6 +280,33 @@ class InventoryViewModel(
 
         }
 
+    }
+
+    fun onFieldValueFilterChange(newValue: String, fieldMovement: FilterMovementField) {
+        _inventoryUIState.update { currentState ->
+            when (fieldMovement) {
+                FilterMovementField.NONE -> currentState
+                FilterMovementField.FROM_DATE -> {
+                    currentState.copy(
+                        movementUiState = currentState.movementUiState.copy(
+                            movementFields = currentState.movementUiState.movementFields.copy(
+                                fromDate = newValue
+                            )
+                        )
+                    )
+                }
+
+                FilterMovementField.TO_DATE -> {
+                    currentState.copy(
+                        movementUiState = currentState.movementUiState.copy(
+                            movementFields = currentState.movementUiState.movementFields.copy(
+                                toDate = newValue
+                            )
+                        )
+                    )
+                }
+            }
+        }
     }
 
     fun onFieldValueProductChange(field: ProductField, value: String) {
@@ -288,6 +364,7 @@ class InventoryViewModel(
     }
 
     fun selectChipMovement(chipMovement: ChipMovement) {
+        _isAdvancedFilterActive.value = false
         _inventoryUIState.update { movementUIState ->
             movementUIState.copy(
                 movementUiState = movementUIState.movementUiState.copy(
@@ -311,7 +388,7 @@ class InventoryViewModel(
             val current = _inventoryUIState.value.productUIState
 
             handleProcess(field = HandleProcessField.PRODUCT, isLoading = ProcessState.Loading)
-            delay(timeMillis = 2000)
+            delay(timeMillis = 1000)
 
             val validationErrors = validateProductFields(current.productFields)
 
@@ -585,8 +662,10 @@ class InventoryViewModel(
                 HandleProcessField.PRODUCT -> {
                     inventoryUseCase.getProductById(idProduct = idInventory)
                         ?.let { productWithUnits ->
-                            val unitData = productWithUnits.units.find { u -> u.unitType == "Unidad" }
-                            val caseData = productWithUnits.units.find { u -> u.unitType == "Cajilla" }
+                            val unitData =
+                                productWithUnits.units.find { u -> u.unitType == "Unidad" }
+                            val caseData =
+                                productWithUnits.units.find { u -> u.unitType == "Cajilla" }
 
                             _inventoryUIState.update { inventoryUIState ->
                                 inventoryUIState.copy(
@@ -597,7 +676,8 @@ class InventoryViewModel(
                                         productFields = inventoryUIState.productUIState.productFields.copy(
                                             productName = productWithUnits.product.name,
                                             measure = productWithUnits.product.measure,
-                                            quantityUnits = caseData?.quantityUnits?.toString() ?: "0",
+                                            quantityUnits = caseData?.quantityUnits?.toString()
+                                                ?: "0",
                                             unitPrice = unitData?.sellingPrice?.toString() ?: "0.0",
                                             casePrice = caseData?.sellingPrice?.toString() ?: "0.0",
                                         )
@@ -676,7 +756,7 @@ class InventoryViewModel(
                 ?: Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
             handleProcess(isLoading = ProcessState.Loading, field = HandleProcessField.STOCK)
-            delay(timeMillis = 2000)
+            delay(timeMillis = 1000)
 
             val quantityError = if (quantityUnitPerBox.isBlank()) "Campo vacío" else null
             val priceError = if (totalPurchasePrice.isBlank()) "Campo vacío" else null
@@ -716,7 +796,10 @@ class InventoryViewModel(
                 idStock
                     ?: run {
                         showGeneralError(generalError = "Error: el ID del stock no existe para actualizar.")
-                        handleProcess(isLoading = ProcessState.Idle, field = HandleProcessField.STOCK)
+                        handleProcess(
+                            isLoading = ProcessState.Idle,
+                            field = HandleProcessField.STOCK
+                        )
                         return@launch
                     }
             } else 0
@@ -762,13 +845,16 @@ class InventoryViewModel(
                             productError = null,
                             adjustDescriptionError = null
                         )
-                        handleProcess(isLoading = ProcessState.Idle, field = HandleProcessField.STOCK)
+                        handleProcess(
+                            isLoading = ProcessState.Idle,
+                            field = HandleProcessField.STOCK
+                        )
                         return@launch
                     }
 
                     val quantityToUse = if (isQuantityChanged) newQuantity else previousQuantity
                     val priceToUse = if (isPriceChanged) newPrice else previousPrice
-                    
+
 
                     inventoryUseCase.updateStockAndInsertInventoryMovement(
                         stockEntity = stockModel.copy(
@@ -798,6 +884,94 @@ class InventoryViewModel(
                 showGeneralError(generalError = "Error al guardar el stock. Intenta nuevamente.")
                 handleProcess(isLoading = ProcessState.Idle, field = HandleProcessField.STOCK)
             }
+        }
+    }
+
+
+    fun applyFilter(onSuccess: () -> Unit) {
+        val currentMovementState = _inventoryUIState.value.movementUiState
+        val currentInventoryState = _inventoryUIState.value.stockUiState
+
+        val fromDate = currentMovementState.movementFields.fromDate
+        val toDate = currentMovementState.movementFields.toDate
+        val movementType = currentMovementState.movementFields.movementTypeFilter.onTab
+        val onResultClick = currentInventoryState.onResultClick
+
+        viewModelScope.launch {
+            try {
+                _isAdvancedFilterActive.value = true
+
+                val name = onResultClick.substringBeforeLast(" ").trim().lowercase()
+                val measure = onResultClick.substringAfterLast(" ").trim().lowercase()
+                val idProduct = stockUseCase.getIdProductById(name, measure)
+
+                val fromDateLocalDateTime =
+                    fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
+                val toDateLocalDateTime =
+                    toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
+
+                val filtered = inventoryUseCase.getFilteredMovements(
+                    fromDate = fromDateLocalDateTime,
+                    toDate = toDateLocalDateTime,
+                    productId = idProduct,
+                    movementType = movementType.takeIf { it != ChipMovement.ALL }
+                        ?.toMovementString()
+                ).first()
+
+                _advancedFilteredMovements.value = filtered
+
+
+                setFieldMovementNull()
+                onSuccess()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun setFieldMovementNull() {
+        _inventoryUIState.update { inventoryUIState ->
+            inventoryUIState.copy(
+                stockUiState = inventoryUIState.stockUiState.copy(
+                    onResultClick = ""
+                ),
+                movementUiState = inventoryUIState.movementUiState.copy(
+
+                    movementFields = inventoryUIState.movementUiState.movementFields.copy(
+                        fromDate = "",
+                        toDate = "",
+                        movementTypeFilter = inventoryUIState.movementUiState.movementFields.movementTypeFilter.copy(
+                            onTab = ChipMovement.ALL
+                        )
+
+                    )
+                )
+            )
+        }
+    }
+
+    private fun parseSpanishDateToLocalDateTime(dateString: String): LocalDateTime? {
+        return try {
+            val parts = dateString.split("/")
+            if (parts.size == 3) {
+                val day = parts[0].toInt()
+                val month = parts[1].toInt()
+                val year = parts[2].toInt()
+
+                LocalDateTime(
+                    year = year,
+                    monthNumber = month,
+                    dayOfMonth = day,
+                    hour = 0,
+                    minute = 0,
+                    second = 0,
+                    nanosecond = 0
+                )
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -844,6 +1018,20 @@ class InventoryViewModel(
                         idProductError = productError,
                         adjustDescriptionError = adjustDescriptionError
                     )
+                )
+            )
+        }
+    }
+
+    fun onRadioTab(onTab: ChipMovement) {
+        _inventoryUIState.update { currentState ->
+            currentState.copy(
+                movementUiState = currentState.movementUiState.copy(
+                    movementFields = currentState.movementUiState.movementFields.copy(
+                        movementTypeFilter = currentState.movementUiState.movementFields.movementTypeFilter.copy(
+                            onTab = onTab
+                        )
+                    ),
                 )
             )
         }

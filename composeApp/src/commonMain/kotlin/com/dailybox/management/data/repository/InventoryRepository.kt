@@ -7,6 +7,7 @@ import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 class InventoryRepository(
     private val inventoryDao: InventoryDao
@@ -37,6 +38,15 @@ class InventoryRepository(
         )
      fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
         inventoryDao.getMovementsByType(type = type)
+
+    fun getFilteredMovements(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        productId: Long?,
+        movementType: String?
+    ): Flow<List<InventoryMovementUI>> =
+        inventoryDao.getFilteredMovements(fromDate, toDate, productId, movementType)
+
 
 
 }

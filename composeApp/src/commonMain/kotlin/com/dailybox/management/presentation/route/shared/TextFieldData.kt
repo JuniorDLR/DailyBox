@@ -22,5 +22,6 @@ data class TextFieldData(
     val isDescription: Boolean = false,
     val isDone: Boolean = false,
     val imeAction: ImeAction = ImeAction.Next,
-    val onClick: () -> Unit = {}
+    val onClick: () -> Unit = {},
+    val isFilterMovement: Boolean = false,
 )

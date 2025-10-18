@@ -9,6 +9,7 @@ import com.dailybox.management.domain.inventory.model.toDomain
 import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.stock.model.toDomain
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 class InventoryUseCase(
     private val inventoryRepository: InventoryRepository
@@ -42,6 +43,17 @@ class InventoryUseCase(
             stockEntity = stockModel.toDomain(),
             movementEntity = inventoryMovementModel.toDomain()
         )
-     fun getMovementsByType(type:String?): Flow<List<InventoryMovementUI>> =
-        inventoryRepository.getMovementsByType(type=type)
+
+    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
+        inventoryRepository.getMovementsByType(type = type)
+
+    fun getFilteredMovements(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        productId: Long?,
+        movementType: String?
+    ): Flow<List<InventoryMovementUI>> =
+        inventoryRepository.getFilteredMovements(fromDate, toDate, productId, movementType)
+
+
 }

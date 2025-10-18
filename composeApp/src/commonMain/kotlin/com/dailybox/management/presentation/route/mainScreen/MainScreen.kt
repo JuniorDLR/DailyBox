@@ -555,9 +555,10 @@ fun NavigationSideBar(
                 NavigationRailItem(
                     modifier = Modifier
                         .bringIntoViewRequester(
-                            bringIntoViewRequester = requesters.getValue(
-                                key = item.tab
-                            )
+                            bringIntoViewRequester = requesters
+                                .getValue(
+                                    key = item.tab
+                                )
                         ),
                     selected = isSelected,
                     onClick = {

@@ -205,7 +205,6 @@ fun StatePaid(designTokens: DesignTokens) {
 fun ClientSection(designTokens: DesignTokens) {
     SearchCustomShared(
         title = "Cliente",
-        placeholder = "Seleccionar cliente...",
         designTokens = designTokens
     )
 }
@@ -671,10 +670,7 @@ fun ProductSelector(designTokens: DesignTokens) {
                     color = Color.Gray
                 )
             }
-            SearchCustomShared(
-                placeholder = "Seleccionar producto...",
-                designTokens = designTokens
-            )
+            SearchCustomShared(designTokens = designTokens)
             PriceCard(
                 unitPrice = "$100.00",
                 packPrice = "$250.00",

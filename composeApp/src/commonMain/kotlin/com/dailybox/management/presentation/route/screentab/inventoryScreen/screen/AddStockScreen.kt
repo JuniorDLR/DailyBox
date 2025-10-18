@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
@@ -105,7 +106,6 @@ fun AddStockBody(
 ) {
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
-    val filteredStocks by inventoryViewModel.filteredStocks.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val stockAvailable = inventoryUIState.stockUiState.stockAvailable
     val isUpdate = inventoryUIState.stockUiState.isUpdate
@@ -200,14 +200,21 @@ fun CardStockDesign(
                         },
                         searchResults = filteredProducts,
                         onResultClick = { result ->
-                            inventoryViewModel.onFieldSearchChange(name = result, isClick = true)
-                        },
+                            val displayName = "${result.product.name} ${result.product.measure}"
+                            inventoryViewModel.onFieldSearchChange(name = displayName, isClick = true)
+                        }
+                        ,
                         onClearClick = {
                             inventoryViewModel.onFieldSearchChange(name = "")
                         },
                         designTokens = designTokens,
                         warningError = inventoryUIState.stockUiState.stockFields.idProductError,
-                        isLoading = isLoading
+                        isLoading = isLoading,
+                        placeholder = "Buscar producto...",
+                        itemContent = { result ->
+                            val name = "${result.product.name} ${result.product.measure}"
+                            ListItem(headlineContent = { Text(name) })
+                        },
                     )
                 }
             )

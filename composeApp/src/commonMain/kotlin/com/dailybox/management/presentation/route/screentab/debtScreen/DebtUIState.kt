@@ -1,0 +1,31 @@
+package com.dailybox.management.presentation.route.screentab.debtScreen
+
+import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
+
+data class DebtUIState(
+    val showDialog: Boolean = false,
+    val debtsFields: DebtsFields = DebtsFields(),
+    val selectedChipDebt: SelectedChipDebt = SelectedChipDebt.ALL,
+    val processState: ProcessState = ProcessState.Idle,
+    val uiState: UiState = UiState.LOADING
+)
+
+data class DebtsFields(
+    val firstName: String = "",
+    val firstNameError: String? = null,
+    val lastName: String = "",
+    val lastNameError: String? = null
+)
+
+enum class SelectedChipDebt {
+    ALL,
+    ACTIVE,
+    PAID
+
+}
+
+enum class DebtsField {
+    FIRST_NAME,
+    LAST_NAME
+}

@@ -23,8 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
@@ -102,25 +104,36 @@ fun DebtBody(
 
 
     if (debtUIState.showDialog) {
+        val isLoading = debtUIState.processState == ProcessState.Loading
         AddDebtorDialog(
             onDismissRequest = {
                 debtViewModel.showDialog(showDialog = false)
             },
-            name = "",
-            onNameChange = {
-
+            name = debtUIState.debtsFields.firstName,
+            onNameChange = { newValue ->
+                debtViewModel.onValueChanged(
+                    newValue = newValue,
+                    field = DebtsField.FIRST_NAME
+                )
             },
-            lastName = "",
-            onLastNameChange = {
-
+            lastName = debtUIState.debtsFields.lastName,
+            onLastNameChange = { newValue ->
+                debtViewModel.onValueChanged(
+                    newValue = newValue,
+                    field = DebtsField.LAST_NAME
+                )
             },
-            onConfirm = {},
+            onConfirm = {
+                debtViewModel.insertDebt {
+                    debtViewModel.showDialog(showDialog = false)
+                }
+            },
             onCancel = {
                 debtViewModel.showDialog(showDialog = false)
             },
-            isLoading = false,
-            nameError = null,
-            lastNameError = null,
+            isLoading = isLoading,
+            nameError = debtUIState.debtsFields.firstNameError,
+            lastNameError = debtUIState.debtsFields.lastNameError,
             designTokens = designTokens
         )
     }
@@ -177,7 +190,7 @@ fun AddDebtorDialog(
         )
     ) {
 
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(horizontal = designTokens.spacing.dialogPadding)
                 .fillMaxWidth()
@@ -188,60 +201,69 @@ fun AddDebtorDialog(
                 .padding(all = designTokens.spacing.dialogPadding),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Agregar Moroso",
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = designTokens.typography.headerTitleFontSize,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black,
-                    modifier = Modifier.weight(weight = 1f)
-                )
-                IconButton(onClick = onDismissRequest) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Cerrar Diálogo",
-                        tint = Color.Gray
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Agregar Moroso",
+                        fontFamily = FontFamily.SansSerif,
+                        fontSize = designTokens.typography.headerTitleFontSize,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black,
+                        modifier = Modifier.weight(weight = 1f)
                     )
+                    IconButton(onClick = onDismissRequest) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Cerrar Diálogo",
+                            tint = Color.Gray
+                        )
+                    }
                 }
             }
 
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = name,
-                    text = "Nombre",
-                    placeholder = "Ingrese el nombre",
-                    onValueChange = onNameChange,
-                    isLoading = isLoading,
-                    warningError = nameError,
-                    designTokens = designTokens
+            item {
+                CustomOutlinedTextField(
+                    textFieldData = TextFieldData(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = name,
+                        text = "Nombre",
+                        placeholder = "Ingrese el nombre",
+                        onValueChange = onNameChange,
+                        isLoading = isLoading,
+                        warningError = nameError,
+                        designTokens = designTokens
+                    )
                 )
-            )
+            }
+            item {
 
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = lastName,
-                    text = "Apellido",
-                    placeholder = "Ingrese el apellido",
-                    onValueChange = onLastNameChange,
-                    isLoading = isLoading,
-                    warningError = lastNameError,
-                    designTokens = designTokens
+                CustomOutlinedTextField(
+                    textFieldData = TextFieldData(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = lastName,
+                        text = "Apellido",
+                        placeholder = "Ingrese el apellido",
+                        onValueChange = onLastNameChange,
+                        isLoading = isLoading,
+                        warningError = lastNameError,
+                        designTokens = designTokens,
+                        imeAction = ImeAction.Done
+                    )
                 )
-            )
+            }
 
-            SectionButton(
-                onCancel = onCancel,
-                onConfirm = onConfirm,
-                isLoading = isLoading,
-                designTokens = designTokens,
-            )
+            item {
+                SectionButton(
+                    onCancel = onCancel,
+                    onConfirm = onConfirm,
+                    isLoading = isLoading,
+                    designTokens = designTokens,
+                )
+            }
         }
     }
 

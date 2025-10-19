@@ -1,10 +1,12 @@
 package com.dailybox.management.di
 
 import com.dailybox.management.data.repository.AdminRepository
+import com.dailybox.management.data.repository.DebtRepository
 import com.dailybox.management.data.repository.InventoryRepository
 import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.data.repository.StockRepository
 import com.dailybox.management.data.repository.UserPreferencesRepository
+import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.product.usecase.ProductUseCase
 import com.dailybox.management.domain.stock.usecase.StockUseCase
@@ -47,6 +49,7 @@ val useCaseModule = module {
     factory<ProductUseCase> { ProductUseCase(productRepository = get()) }
     factory<InventoryUseCase> { InventoryUseCase(inventoryRepository = get()) }
     factory<StockUseCase> { StockUseCase(stockRepository = get()) }
+    factory<DebtUseCase> { DebtUseCase(debtRepository = get()) }
 
 }
 
@@ -56,4 +59,5 @@ val repositoryModule = module {
     single<ProductRepository> { ProductRepository(productDao = get()) }
     single<InventoryRepository> { InventoryRepository(inventoryDao = get()) }
     single<StockRepository> { StockRepository(stockDao = get()) }
+    single<DebtRepository> { DebtRepository(debtorDao = get()) }
 }

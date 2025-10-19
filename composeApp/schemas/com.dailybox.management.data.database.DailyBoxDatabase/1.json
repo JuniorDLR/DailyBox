@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "9e8bd5fa1086c867828211d6993a0a2b",
+    "identityHash": "8d5bf1939fc5b0781256917856222921",
     "entities": [
       {
         "tableName": "admin",
@@ -84,7 +84,7 @@
       },
       {
         "tableName": "debtor",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_debtor` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL COLLATE NOCASE)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_debtor` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT NOT NULL COLLATE NOCASE, `last_name` TEXT NOT NULL COLLATE NOCASE)",
         "fields": [
           {
             "fieldPath": "id",
@@ -93,8 +93,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "name",
-            "columnName": "name",
+            "fieldPath": "firstName",
+            "columnName": "first_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastName",
+            "columnName": "last_name",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -107,13 +113,14 @@
         },
         "indices": [
           {
-            "name": "index_debtor_name",
+            "name": "index_debtor_first_name_last_name",
             "unique": true,
             "columnNames": [
-              "name"
+              "first_name",
+              "last_name"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_debtor_name` ON `${TABLE_NAME}` (`name`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_debtor_first_name_last_name` ON `${TABLE_NAME}` (`first_name`, `last_name`)"
           }
         ]
       },
@@ -453,7 +460,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9e8bd5fa1086c867828211d6993a0a2b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8d5bf1939fc5b0781256917856222921')"
     ]
   }
 }

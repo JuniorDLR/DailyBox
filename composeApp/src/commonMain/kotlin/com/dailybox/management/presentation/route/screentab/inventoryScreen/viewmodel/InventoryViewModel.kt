@@ -52,15 +52,13 @@ class InventoryViewModel(
 
     private val allProducts: Flow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
     private val allStock: Flow<List<ProductWithStock>> = inventoryUseCase.getProductWithStocks()
-    private val allMovements: Flow<List<InventoryMovementUI>> =
-        inventoryUseCase.getMovementsByType(type = null)
+    private val allMovements: Flow<List<InventoryMovementUI>> = inventoryUseCase.getMovementsByType(type = null)
 
     private val _isAdvancedFilterActive = MutableStateFlow(false)
     val isAdvancedFilterActive: StateFlow<Boolean> = _isAdvancedFilterActive
 
 
-    private val _advancedFilteredMovements =
-        MutableStateFlow<List<InventoryMovementUI>>(emptyList())
+    private val _advancedFilteredMovements = MutableStateFlow<List<InventoryMovementUI>>(emptyList())
     val advancedFilteredMovements: StateFlow<List<InventoryMovementUI>> = _advancedFilteredMovements
 
 
@@ -204,8 +202,6 @@ class InventoryViewModel(
                     )
                 }
             }
-
-
         }
     }
 

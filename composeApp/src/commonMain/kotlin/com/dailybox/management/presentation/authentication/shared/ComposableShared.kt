@@ -141,7 +141,7 @@ fun ButtonSharedLS(
             disabledContainerColor = loginButtonBackground.copy(alpha = 0.7f)
         )
     ) {
-        if (isLoading) {
+        if (isLoading && buttonText != "Cancelar") {
             CircularProgressIndicator(
                 modifier = Modifier.size(designTokens.components.bottomBarIconSize),
                 color = loginButtonTextColor,

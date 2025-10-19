@@ -7,10 +7,11 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "debtor",
-    indices = [Index(value = ["name"], unique = true)]
+    indices = [Index(value = ["first_name", "last_name"], unique = true)]
 )
 data class DebtorEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id_debtor") val id: Long = 0,
-    @ColumnInfo(name = "name", collate = ColumnInfo.NOCASE) val name: String
+    @ColumnInfo(name = "first_name", collate = ColumnInfo.NOCASE) val firstName: String,
+    @ColumnInfo(name = "last_name", collate = ColumnInfo.NOCASE) val lastName: String
 )

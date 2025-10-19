@@ -427,7 +427,7 @@ fun SectionButton(
                 modifier = Modifier.weight(weight = 1f),
                 buttonText = "Cancelar",
                 onClicked = onCancel,
-                isLoading = isLoading,
+                isLoading =isLoading,
                 isCancel = true,
                 designTokens = designTokens
             )

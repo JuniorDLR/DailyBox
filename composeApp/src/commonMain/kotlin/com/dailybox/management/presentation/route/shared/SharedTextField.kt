@@ -81,6 +81,7 @@ fun CustomOutlinedTextField(
 
     val focusManager = LocalFocusManager.current
     val unfocusedBorderColor = when {
+        !readOnly -> borderField
         isFilterMovement && !readOnly -> borderField
         else -> Color.Transparent
     }

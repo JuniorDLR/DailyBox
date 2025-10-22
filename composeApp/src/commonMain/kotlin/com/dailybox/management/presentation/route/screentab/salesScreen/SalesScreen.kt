@@ -38,6 +38,7 @@ import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.shared.ChipDesign
+import com.dailybox.management.presentation.route.shared.SelectedCard
 import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -142,8 +143,8 @@ fun SalesBody(
                     value = "2023-10-25",
                     extraValue = "Juan Pérez",
                     iconRes = Res.drawable.ic_sales,
-                    iconTint = navItemInactiveColor,
-                    backgroundBox = loginButtonBackground
+                    selectedCard = SelectedCard.SALE,
+                    isActiveDebts = false
                 ),
                 onDoubleTap = {
                     mainViewModel.navigateTo(route = AppScreen.DetailSalesScreen.route)

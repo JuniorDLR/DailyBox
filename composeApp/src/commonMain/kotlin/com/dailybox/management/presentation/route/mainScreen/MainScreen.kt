@@ -245,6 +245,7 @@ fun CompactLayout(
         topBar = {
             MainTopBar(
                 mainViewModel = mainViewModel,
+                debtViewModel=debtViewModel,
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
                 navigationTo = navigateTo,
@@ -314,6 +315,9 @@ fun ExpandedLayout(
     navigationTo: (String) -> Unit,
     inventoryViewModel: InventoryViewModel
 ) {
+
+    val filteredCount by debtViewModel.filteredCount.collectAsState()
+
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
     val showLine = when (mainUIState.selectedTab) {
@@ -404,7 +408,7 @@ fun ExpandedLayout(
                             DEBT -> {
                                 InfoDefaulter(
                                     title = "Activos: ",
-                                    value = "4",
+                                    value = filteredCount.toString(),
                                     designTokens = designTokens,
                                     isRail = true
                                 )

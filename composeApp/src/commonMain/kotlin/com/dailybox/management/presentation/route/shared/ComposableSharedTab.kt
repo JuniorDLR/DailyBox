@@ -42,6 +42,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.mainScreen.ScreenAction
 import com.dailybox.management.presentation.route.model.AppScreen
+import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
@@ -80,6 +82,7 @@ import com.dailybox.management.presentation.theme.containerColorCard
 import com.dailybox.management.presentation.theme.fabBackground
 import com.dailybox.management.presentation.theme.fabTextColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
+import com.dailybox.management.presentation.theme.inputIconErrorColor
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.navItemActiveColor
 import com.dailybox.management.presentation.theme.navItemInactiveColor
@@ -224,11 +227,15 @@ fun TopAppBarShared(
     selectedTab: MainTab,
     navigationTo: (String) -> Unit,
     mainViewModel: MainViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    debtViewModel: DebtViewModel,
 ) {
 
     var expanded by remember { mutableStateOf(value = false) }
     val scrolledElevation = designTokens.spacing.cardPadding
+
+
+    val filteredCount by debtViewModel.filteredCount.collectAsState()
     TopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
@@ -256,7 +263,7 @@ fun TopAppBarShared(
                 DEBT -> {
                     InfoDefaulter(
                         title = "Activos: ",
-                        value = "4",
+                        value = filteredCount.toString(),
                         designTokens = designTokens,
                     )
                 }
@@ -667,7 +674,8 @@ fun MainTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     navigationTo: (String) -> Unit,
     mainViewModel: MainViewModel,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    debtViewModel: DebtViewModel
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val title = when (selectedTab) {
@@ -687,6 +695,7 @@ fun MainTopBar(
         selectedTab = selectedTab,
         navigationTo = navigationTo,
         mainViewModel = mainViewModel,
+        debtViewModel = debtViewModel,
         designTokens = designTokens
     )
 }
@@ -720,13 +729,27 @@ fun SharedCardDesign(
 fun InfoCard(
     data: InfoCardData,
     designTokens: DesignTokens,
-    onDoubleTap: (Offset) -> Unit
+    onDoubleTap: (Offset) -> Unit,
+    onTap: (Offset) -> Unit = {}
 ) {
+    val backgroundBox = when (data.selectedCard) {
+        SelectedCard.DEBT -> inputIconErrorColor
+        SelectedCard.SALE -> loginButtonBackground
+    }
+
+    val iconTint = when (data.selectedCard) {
+        SelectedCard.DEBT -> inputIconErrorColor
+        SelectedCard.SALE -> navItemInactiveColor
+    }
+
     SharedCardDesign(
         modifier = Modifier
             .fillMaxWidth()
             .pointerInput(key1 = Unit) {
-                detectTapGestures(onDoubleTap = onDoubleTap)
+                detectTapGestures(
+                    onTap = onTap,
+                    onDoubleTap = onDoubleTap
+                )
             },
         designTokens = designTokens
     ) {
@@ -741,81 +764,150 @@ fun InfoCard(
                 modifier = Modifier.weight(weight = 1f),
                 verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = data.title,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = designTokens.typography.bodyFontSize,
-                        fontFamily = FontFamily.SansSerif,
-                        color = Color(color = 0xFF333333)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = data.backgroundBox,
-                                shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
-                            )
-                            .padding(horizontal = designTokens.spacing.contentSpacing)
-                    ) {
-                        Text(
-                            text = data.badgeText,
-                            color = Color.White,
-                            fontSize = designTokens.typography.bodyFontSize,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                    }
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = 5.dp)
-                ) {
-                    Text(
-                        text = data.label,
-                        color = Color.Black,
-                        fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = FontFamily.SansSerif
-                    )
-                    Text(
-                        text = data.value,
-                        color = Color.Gray,
-                        fontSize = designTokens.typography.supportingContentFontSize,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = FontFamily.SansSerif
-                    )
-                }
+                HeaderInfoCard(
+                    designTokens = designTokens,
+                    data = data,
+                    backgroundBox = backgroundBox
+                )
 
-                data.extraValue?.let {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
-                    ) {
-                        Text(
-                            text = "Cliente:",
-                            color = Color.Black,
-                            fontSize = designTokens.typography.supportingContentFontSize,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                        Text(
-                            text = it,
-                            color = Color.Gray,
-                            fontSize = designTokens.typography.supportingContentFontSize,
-                            fontWeight = FontWeight.Normal,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                    }
+                when (data.selectedCard) {
+                    SelectedCard.DEBT -> DebtCardDesign(
+                        isActiveDebts = data.isActiveDebts,
+                        designTokens = designTokens,
+                        data = data,
+                    )
+
+                    SelectedCard.SALE -> SalesCardDesign(
+                        designTokens = designTokens,
+                        data = data,
+                    )
                 }
             }
 
-            Image(
-                painter = painterResource(resource = data.iconRes),
-                contentDescription = "Card Icon",
-                modifier = Modifier.size(size = designTokens.components.iconCardSize),
-                colorFilter = ColorFilter.tint(color = data.iconTint)
-            )
+            data.iconRes?.let {
+                Image(
+                    painter = painterResource(resource = it),
+                    contentDescription = "Card Icon",
+                    modifier = Modifier.size(size = designTokens.components.iconCardSize),
+                    colorFilter = ColorFilter.tint(color = iconTint)
+                )
+            }
         }
     }
+}
+
+@Composable
+fun HeaderInfoCard(
+    designTokens: DesignTokens,
+    data: InfoCardData,
+    backgroundBox: Color
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = data.title,
+            fontWeight = FontWeight.Bold,
+            fontSize = designTokens.typography.bodyFontSize,
+            fontFamily = FontFamily.SansSerif,
+            color = Color(color = 0xFF333333)
+        )
+        data.badgeText?.let {
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = backgroundBox,
+                        shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+                    )
+                    .padding(horizontal = designTokens.spacing.contentSpacing)
+            ) {
+                Text(
+                    text = it,
+                    color = Color.White,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SalesCardDesign(designTokens: DesignTokens, data: InfoCardData) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        horizontalAlignment = Alignment.Start
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+        ) {
+            Text(
+                text = data.label,
+                color = Color.Black,
+                fontSize = designTokens.typography.supportingContentFontSize,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = FontFamily.SansSerif
+            )
+            Text(
+                text = data.value,
+                color = Color.Gray,
+                fontSize = designTokens.typography.supportingContentFontSize,
+                fontWeight = FontWeight.Normal,
+                fontFamily = FontFamily.SansSerif
+            )
+        }
+        data.extraValue?.let {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+            ) {
+                Text(
+                    text = "Cliente:",
+                    color = Color.Black,
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif
+                )
+                Text(
+                    text = it,
+                    color = Color.Gray,
+                    fontSize = designTokens.typography.supportingContentFontSize,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DebtCardDesign(
+    data: InfoCardData,
+    designTokens: DesignTokens,
+    isActiveDebts: Boolean
+) {
+    val colorText = if (isActiveDebts) Color.Red else Color.Gray
+    val fontWeight = if (isActiveDebts) FontWeight.Bold else FontWeight.Medium
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+    ) {
+        Text(
+            text = data.label,
+            color = colorText,
+            fontSize = designTokens.typography.headerTitleFontSize,
+            fontWeight = fontWeight,
+            fontFamily = FontFamily.SansSerif
+        )
+        Text(
+            text = data.value,
+            color = colorText,
+            fontSize = designTokens.typography.supportingContentFontSize,
+            fontWeight = FontWeight.Medium,
+            fontFamily = FontFamily.SansSerif
+        )
+    }
+
 }

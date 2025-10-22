@@ -2,15 +2,23 @@ package com.dailybox.management.presentation.route.screentab.debtScreen.viewmode
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.debt.model.DebtModel
+import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.debtScreen.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.DebtsField
+import com.dailybox.management.presentation.route.screentab.debtScreen.DebtsField.*
 import com.dailybox.management.presentation.route.screentab.debtScreen.SelectedChipDebt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -20,7 +28,7 @@ class DebtViewModel(
 
     private val _debtUIState = MutableStateFlow(DebtUIState())
     val debtUIState: StateFlow<DebtUIState> = _debtUIState
-
+    private val allDebt: Flow<List<DebtUI>> = debtUseCase.getDebt()
     private fun setProcessState(state: ProcessState) {
         _debtUIState.update { it.copy(processState = state) }
     }
@@ -39,6 +47,45 @@ class DebtViewModel(
         }
     }
 
+
+    val filterDebt: StateFlow<List<DebtUI>> = combine(
+        flow = allDebt,
+        flow2 = debtUIState.map { it.selectedChipDebt },
+        flow3 = debtUIState.map { it.searchName }
+    ) { debts, selectedChip, query ->
+
+        val filteredByQuery = if (query.isNotBlank()) {
+            debts.filter {
+                it.firstName.contains(other = query, ignoreCase = true) || it.lastName.contains(
+                    other = query,
+                    ignoreCase = true
+                ) || it.totalDebt.toString().contains(other = query, ignoreCase = true)
+            }
+        } else {
+            debts
+        }
+
+        val filteredByChip = when (selectedChip) {
+            SelectedChipDebt.ACTIVE -> filteredByQuery.filter { it.activeDebts > 0 }
+            SelectedChipDebt.WITHOUT_DEBT -> filteredByQuery.filter { it.activeDebts == 0 }
+            else -> filteredByQuery
+        }
+
+        filteredByChip
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+        initialValue = emptyList()
+    )
+
+    val filteredCount: StateFlow<Int> = filterDebt.map { it.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            initialValue = 0
+        )
+
+
     fun selectChipDebt(chipDebt: SelectedChipDebt) {
         _debtUIState.update { it.copy(selectedChipDebt = chipDebt) }
     }
@@ -50,19 +97,26 @@ class DebtViewModel(
     fun onValueChanged(newValue: String, field: DebtsField) {
         _debtUIState.update { debtUIState ->
             when (field) {
-                DebtsField.FIRST_NAME -> debtUIState.copy(
+                FIRST_NAME -> debtUIState.copy(
                     debtsFields = debtUIState.debtsFields.copy(
                         firstName = newValue,
                         firstNameError = null
                     )
                 )
 
-                DebtsField.LAST_NAME -> debtUIState.copy(
+                LAST_NAME -> debtUIState.copy(
                     debtsFields = debtUIState.debtsFields.copy(
                         lastName = newValue,
                         lastNameError = null
                     )
                 )
+
+                SEARCH -> {
+                    debtUIState.copy(
+                        searchName = newValue
+                    )
+                }
+
             }
         }
     }

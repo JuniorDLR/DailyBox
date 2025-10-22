@@ -2,12 +2,15 @@ package com.dailybox.management.data.repository
 
 import com.dailybox.management.data.dao.DebtorDao
 import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.domain.debt.model.DebtUI
+import kotlinx.coroutines.flow.Flow
 
 class DebtRepository(
     private val debtorDao: DebtorDao
 ) {
 
-    suspend fun addDebtor(debtorEntity: DebtorEntity) {
+    suspend fun addDebtor(debtorEntity: DebtorEntity) =
         debtorDao.addDebtor(debtorEntity = debtorEntity)
-    }
+
+    fun getDebt(): Flow<List<DebtUI>> = debtorDao.getDebt()
 }

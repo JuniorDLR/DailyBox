@@ -5,8 +5,12 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.domain.debt.model.DebtUI
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DebtorDao {
@@ -22,4 +26,28 @@ interface DebtorDao {
 
     @Query(value = "DELETE FROM debtor WHERE id_debtor=:debtorId")
     suspend fun deleteDebtorById(debtorId: Long)
+
+
+    @Query(
+        """
+    SELECT 
+        d.first_name AS firstName,
+        d.last_name AS lastName,
+        IFNULL(SUM(CASE 
+            WHEN s.is_credit = 1 AND s.is_paid = 0 THEN s.total_sale 
+            ELSE 0 
+        END), 0) AS totalDebt,
+        COUNT(CASE 
+            WHEN s.is_credit = 1 AND s.is_paid = 0 THEN 1 
+            ELSE NULL 
+        END) AS activeDebts
+    FROM debtor d
+    LEFT JOIN sales s ON d.id_debtor = s.id_debtor
+    GROUP BY d.id_debtor
+    ORDER BY MAX(s.sale_date) DESC
+    """
+    )
+    fun getDebt(): Flow<List<DebtUI>>
+
+
 }

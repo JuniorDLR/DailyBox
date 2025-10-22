@@ -4,6 +4,7 @@ import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
 data class DebtUIState(
+    val searchName: String = "",
     val showDialog: Boolean = false,
     val debtsFields: DebtsFields = DebtsFields(),
     val selectedChipDebt: SelectedChipDebt = SelectedChipDebt.ALL,
@@ -21,11 +22,11 @@ data class DebtsFields(
 enum class SelectedChipDebt {
     ALL,
     ACTIVE,
-    PAID
-
+    WITHOUT_DEBT
 }
 
 enum class DebtsField {
     FIRST_NAME,
-    LAST_NAME
+    LAST_NAME,
+    SEARCH
 }

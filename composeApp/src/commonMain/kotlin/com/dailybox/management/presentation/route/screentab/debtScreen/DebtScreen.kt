@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -26,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
@@ -37,6 +40,7 @@ import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.shared.ChipDesign
+import com.dailybox.management.presentation.route.shared.SelectedCard
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.inputIconErrorColor
@@ -75,6 +79,7 @@ fun DebtBody(
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
+    val filterDebt by debtViewModel.filterDebt.collectAsState()
 
     Column(
         modifier = Modifier
@@ -90,12 +95,16 @@ fun DebtBody(
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(count = 100) {
-                CardDebtDesign(mainViewModel = mainViewModel, designTokens = designTokens)
+            items(items = filterDebt) { item ->
+                CardDebtDesign(
+                    item = item,
+                    mainViewModel = mainViewModel,
+                    designTokens = designTokens
+                )
             }
 
         }
@@ -154,8 +163,13 @@ fun FilterDebt(
     ) {
         SharedSearchBar(
             placeholder = "Buscar por nombre...",
-            query = "",
-            onQueryChange = {},
+            query = debtUIState.searchName,
+            onQueryChange = { newValue ->
+                debtViewModel.onValueChanged(
+                    newValue = newValue,
+                    field = DebtsField.SEARCH
+                )
+            },
             designTokens = designTokens
         )
         FilterChipDebt(
@@ -270,21 +284,44 @@ fun AddDebtorDialog(
 }
 
 @Composable
-fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens) {
+fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens, item: DebtUI) {
+
+    val badgeText = when {
+        item.activeDebts == 0 -> null
+        else -> item.activeDebts.toString()
+    }
+    val iconRes = when {
+        item.activeDebts > 0 -> Res.drawable.ic_debt
+        else -> null
+    }
+
+    val label = when {
+        item.activeDebts == 0 -> "$0.00"
+        else -> "Total adeudado: "
+    }
+    val value = when {
+        item.activeDebts == 0 -> "Sin movimientos"
+        else -> item.totalDebt.toString()
+    }
+
+
+
     InfoCard(
         data = InfoCardData(
-            title = "Mara Lopez",
-            badgeText = "1 deuda",
-            label = "Total adeudado: ",
-            value = "$80.50",
-            extraValue = null,
-            iconRes = Res.drawable.ic_debt,
-            iconTint = inputIconErrorColor,
-            backgroundBox = inputIconErrorColor
+            title = "${item.firstName} ${item.lastName}",
+            badgeText = badgeText,
+            label = label,
+            value = value,
+            iconRes = iconRes,
+            selectedCard = SelectedCard.DEBT,
+            isActiveDebts = item.activeDebts > 0,
         ),
         onDoubleTap = {
             mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
-        }, designTokens = designTokens
+        }, designTokens = designTokens,
+        onTap = {
+
+        }
     )
 }
 
@@ -318,11 +355,11 @@ fun FilterChipDebt(
             leadingIcon = painterResource(resource = Res.drawable.ic_debt),
         )
         ChipDesign(
-            selected = debtUIState.selectedChipDebt == SelectedChipDebt.PAID,
+            selected = debtUIState.selectedChipDebt == SelectedChipDebt.WITHOUT_DEBT,
             label = "Pagadas",
             designTokens = designTokens,
             onClick = {
-                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.PAID)
+                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.WITHOUT_DEBT)
             },
             leadingIcon = painterResource(resource = Res.drawable.ic_check),
         )

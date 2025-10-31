@@ -311,6 +311,8 @@ fun HandledCustomScreen(
     onAdd: () -> Unit = {},
     showScrollToTopButton: Boolean = false,
     listSize: Int = 0,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit) = {},
 ) {
 
     val listState = rememberLazyListState()
@@ -321,6 +323,10 @@ fun HandledCustomScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                actions = {
+                    actions?.invoke(this)
+                },
                 title = {
                     Text(
                         text = title,
@@ -330,7 +336,7 @@ fun HandledCustomScreen(
                         color = Color.Black,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -346,6 +352,7 @@ fun HandledCustomScreen(
                 )
             )
         },
+        bottomBar = bottomBar,
         floatingActionButton = {
 
             Column(
@@ -418,7 +425,9 @@ fun SectionButton(
 ) {
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+        ,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
     ) {
@@ -427,7 +436,7 @@ fun SectionButton(
                 modifier = Modifier.weight(weight = 1f),
                 buttonText = "Cancelar",
                 onClicked = onCancel,
-                isLoading =isLoading,
+                isLoading = isLoading,
                 isCancel = true,
                 designTokens = designTokens
             )

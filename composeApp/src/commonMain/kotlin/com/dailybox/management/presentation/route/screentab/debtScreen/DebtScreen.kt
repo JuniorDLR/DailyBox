@@ -39,12 +39,15 @@ import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
 import com.dailybox.management.presentation.route.shared.ChipDesign
 import com.dailybox.management.presentation.route.shared.SelectedCard
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
-import com.dailybox.management.presentation.theme.inputIconErrorColor
 import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_alert
 import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_check
 import dailybox.composeapp.generated.resources.ic_debt
@@ -291,18 +294,20 @@ fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens, ite
         else -> item.activeDebts.toString()
     }
     val iconRes = when {
-        item.activeDebts > 0 -> Res.drawable.ic_debt
+        item.activeDebts > 0 -> Res.drawable.ic_alert
         else -> null
     }
 
     val label = when {
-        item.activeDebts == 0 -> "$0.00"
-        else -> "Total adeudado: "
-    }
-    val value = when {
         item.activeDebts == 0 -> "Sin movimientos"
+        else -> "Deudas activas"
+    }
+
+    val value = when {
+        item.activeDebts == 0 -> null
         else -> item.totalDebt.toString()
     }
+
 
 
 
@@ -356,7 +361,7 @@ fun FilterChipDebt(
         )
         ChipDesign(
             selected = debtUIState.selectedChipDebt == SelectedChipDebt.WITHOUT_DEBT,
-            label = "Pagadas",
+            label = "Sin deudas",
             designTokens = designTokens,
             onClick = {
                 debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.WITHOUT_DEBT)

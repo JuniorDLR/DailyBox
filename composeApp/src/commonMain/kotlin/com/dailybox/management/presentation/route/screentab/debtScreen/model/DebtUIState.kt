@@ -1,4 +1,4 @@
-package com.dailybox.management.presentation.route.screentab.debtScreen
+package com.dailybox.management.presentation.route.screentab.debtScreen.model
 
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
@@ -30,3 +30,9 @@ enum class DebtsField {
     LAST_NAME,
     SEARCH
 }
+
+data class DebtCounts(
+    val active: Int,
+    val withoutDebt: Int,
+    val total: Int
+)

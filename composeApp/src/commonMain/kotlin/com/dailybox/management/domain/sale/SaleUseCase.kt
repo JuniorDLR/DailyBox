@@ -1,0 +1,27 @@
+package com.dailybox.management.domain.sale
+
+import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.data.repository.SalesRepository
+import kotlinx.coroutines.flow.Flow
+
+class SaleUseCase(
+    private val salesRepository: SalesRepository
+) {
+    suspend fun addSale(saleModel: SaleModel):Long = salesRepository.addSale(
+        salesEntity = saleModel.toDomain()
+    )
+
+    suspend fun getIdProductById(name: String, measure: String): Long? =
+        salesRepository.getIdProductById(name = name, measure = measure)
+
+    fun searchDebtorsByFullName(fullName: String?): Flow<List<DebtorEntity>> =
+        salesRepository.searchDebtorsByFullName(fullName = fullName)
+
+    suspend fun getIdByFullName(firstName: String, lastName: String): Long? =
+        salesRepository.getIdByFullName(
+            firstName = firstName,
+            lastName = lastName
+        )
+
+   suspend fun getStockById(idProduct: Long?): Int? = salesRepository.getStockById(idProduct=idProduct)
+}

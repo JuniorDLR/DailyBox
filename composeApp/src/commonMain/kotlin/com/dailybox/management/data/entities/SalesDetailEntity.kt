@@ -12,5 +12,5 @@ data class SalesDetailEntity(
     @ColumnInfo(name = "id_unit") val idUnit: Long,
     @ColumnInfo(name = "quantity") val quantity: Int,
     @ColumnInfo(name = "unit_price") val unitPrice: Double,
-    @ColumnInfo(name = "subtotal") val subtotal: Double
+    @ColumnInfo(name = "total") val total: Double
 )

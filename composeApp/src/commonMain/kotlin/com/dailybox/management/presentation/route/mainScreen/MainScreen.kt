@@ -316,7 +316,7 @@ fun ExpandedLayout(
     inventoryViewModel: InventoryViewModel
 ) {
 
-    val filteredCount by debtViewModel.filteredCount.collectAsState()
+    val filteredCount by debtViewModel.debtCounts.collectAsState()
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
@@ -407,10 +407,10 @@ fun ExpandedLayout(
 
                             DEBT -> {
                                 InfoDefaulter(
-                                    title = "Activos: ",
-                                    value = filteredCount.toString(),
+                                    value1 = "Activos: ",
+                                    value3 = filteredCount.toString(),
                                     designTokens = designTokens,
-                                    isRail = true
+                                    isRail = true,
                                 )
                             }
 

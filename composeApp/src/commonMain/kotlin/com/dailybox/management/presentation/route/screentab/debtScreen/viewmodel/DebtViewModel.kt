@@ -2,15 +2,15 @@ package com.dailybox.management.presentation.route.screentab.debtScreen.viewmode
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.debt.model.DebtModel
 import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
-import com.dailybox.management.presentation.route.screentab.debtScreen.DebtUIState
-import com.dailybox.management.presentation.route.screentab.debtScreen.DebtsField
-import com.dailybox.management.presentation.route.screentab.debtScreen.DebtsField.*
-import com.dailybox.management.presentation.route.screentab.debtScreen.SelectedChipDebt
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField.*
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,12 +78,24 @@ class DebtViewModel(
         initialValue = emptyList()
     )
 
-    val filteredCount: StateFlow<Int> = filterDebt.map { it.size }
+    val debtCounts: StateFlow<DebtCounts> = filterDebt
+        .map { list ->
+            val activeCount = list.count { it.activeDebts > 0  }
+            val withoutDebtCount = list.count { it.activeDebts == 0 }
+            val totalCount = list.size
+
+            DebtCounts(
+                active = activeCount,
+                withoutDebt = withoutDebtCount,
+                total = totalCount
+            )
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-            initialValue = 0
+            initialValue = DebtCounts(0, 0, 0)
         )
+
 
 
     fun selectChipDebt(chipDebt: SelectedChipDebt) {

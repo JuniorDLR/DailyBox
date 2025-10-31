@@ -658,10 +658,8 @@ class InventoryViewModel(
                 HandleProcessField.PRODUCT -> {
                     inventoryUseCase.getProductById(idProduct = idInventory)
                         ?.let { productWithUnits ->
-                            val unitData =
-                                productWithUnits.units.find { u -> u.unitType == "Unidad" }
-                            val caseData =
-                                productWithUnits.units.find { u -> u.unitType == "Cajilla" }
+                            val unitData = productWithUnits.units.find { u -> u.unitType == "Unidad" }
+                            val caseData = productWithUnits.units.find { u -> u.unitType == "Cajilla" }
 
                             _inventoryUIState.update { inventoryUIState ->
                                 inventoryUIState.copy(
@@ -672,8 +670,7 @@ class InventoryViewModel(
                                         productFields = inventoryUIState.productUIState.productFields.copy(
                                             productName = productWithUnits.product.name,
                                             measure = productWithUnits.product.measure,
-                                            quantityUnits = caseData?.quantityUnits?.toString()
-                                                ?: "0",
+                                            quantityUnits = caseData?.quantityUnits?.toString() ?: "0",
                                             unitPrice = unitData?.sellingPrice?.toString() ?: "0.0",
                                             casePrice = caseData?.sellingPrice?.toString() ?: "0.0",
                                         )

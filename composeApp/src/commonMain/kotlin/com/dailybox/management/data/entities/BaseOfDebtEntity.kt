@@ -19,5 +19,5 @@ data class BaseOfDebtEntity(
     @ColumnInfo(name = "debt_date")
     val debtDate: LocalDateTime,
     @ColumnInfo(name = "isEnable")
-    val isPending: Boolean
+    val isPending: Boolean = true
 )

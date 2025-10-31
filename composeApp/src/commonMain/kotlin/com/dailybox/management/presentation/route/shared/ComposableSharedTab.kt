@@ -57,8 +57,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -74,6 +78,7 @@ import com.dailybox.management.presentation.route.mainScreen.ScreenAction
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
+import com.dailybox.management.presentation.route.screentab.salesScreen.formatCordobas
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.borderCard
@@ -82,7 +87,6 @@ import com.dailybox.management.presentation.theme.containerColorCard
 import com.dailybox.management.presentation.theme.fabBackground
 import com.dailybox.management.presentation.theme.fabTextColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
-import com.dailybox.management.presentation.theme.inputIconErrorColor
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.navItemActiveColor
 import com.dailybox.management.presentation.theme.navItemInactiveColor
@@ -235,7 +239,7 @@ fun TopAppBarShared(
     val scrolledElevation = designTokens.spacing.cardPadding
 
 
-    val filteredCount by debtViewModel.filteredCount.collectAsState()
+    val debtCounts by debtViewModel.debtCounts.collectAsState()
     TopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
@@ -262,8 +266,9 @@ fun TopAppBarShared(
 
                 DEBT -> {
                     InfoDefaulter(
-                        title = "Activos: ",
-                        value = filteredCount.toString(),
+                        value1 = debtCounts.active.toString(),
+                        value2 = debtCounts.withoutDebt.toString(),
+                        value3 = debtCounts.total.toString(),
                         designTokens = designTokens,
                     )
                 }
@@ -351,15 +356,15 @@ fun TopAppBarShared(
 
 @Composable
 fun InfoDefaulter(
-    title: String,
-    value: String,
+    value1: String,
+    value2: String? = null,
+    value3: String? = null,
     designTokens: DesignTokens,
     isRail: Boolean = false
 
 ) {
     Box(
-        modifier = Modifier
-            .padding(end = if (isRail) 0.dp else designTokens.spacing.verticalItemSpacing)
+        modifier = Modifier.padding(end = if (isRail) 0.dp else designTokens.spacing.verticalItemSpacing)
     ) {
         if (isRail) {
             Box(
@@ -372,7 +377,7 @@ fun InfoDefaulter(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = value,
+                    text = value1,
                     fontSize = designTokens.typography.bodyFontSize,
                     color = loginButtonBackground,
                     fontWeight = FontWeight.Normal,
@@ -382,35 +387,57 @@ fun InfoDefaulter(
         } else {
             Row(
                 modifier = Modifier
-                    .background(
-                        color = Color(color = 0XFFe0f1ed),
-                        shape = RoundedCornerShape(size = designTokens.spacing.horizontalSpacing)
-                    )
-                    .padding(all = designTokens.spacing.verticalCardContentSpacing),
+                    .padding(
+                        horizontal = designTokens.spacing.horizontalSpacing,
+                        vertical = designTokens.spacing.verticalCardContentSpacing
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+                horizontalArrangement = Arrangement.Start
             ) {
-                Image(
-                    painter = painterResource(resource = Res.drawable.ic_debt),
-                    contentDescription = "Warning",
-                    colorFilter = ColorFilter.tint(color = loginButtonBackground),
-                    modifier = Modifier.size(size = designTokens.components.dashboardIconSize)
-                )
                 Text(
-                    text = title,
-                    fontSize = designTokens.typography.bodyFontSize,
+                    text = buildAnnotatedString {
+                        val labelColor = Color.Gray
+                        val positiveColor = Color.Red
+                        val mainColor = Color.Black
+
+                        withStyle(style = SpanStyle(color = labelColor)) { append("Con deudas: ") }
+                        withStyle(
+                            style = SpanStyle(
+                                color = positiveColor,
+                                fontWeight = FontWeight.Bold
+                            )
+                        ) { append(value1) }
+
+                        append("  |  ")
+
+                        withStyle(style = SpanStyle(color = labelColor)) { append("Sin deudas: ") }
+                        withStyle(
+                            style = SpanStyle(
+                                color = mainColor,
+                                fontWeight = FontWeight.Bold
+                            )
+                        ) { append("$value2") }
+
+                        value3?.let {
+                            append("  |  ")
+                            withStyle(style = SpanStyle(color = labelColor)) { append("Total: ") }
+                            withStyle(
+                                style = SpanStyle(
+                                    color = mainColor,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            ) { append(it) }
+                        }
+                    },
+                    fontSize = designTokens.typography.textSmall,
                     fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Bold,
-                    color = loginButtonBackground
-                )
-                Text(
-                    text = value,
-                    fontSize = designTokens.typography.bodyFontSize,
-                    color = loginButtonBackground,
-                    fontWeight = FontWeight.Normal,
-                    fontFamily = FontFamily.SansSerif
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+
+
         }
     }
 }
@@ -706,8 +733,12 @@ fun SharedCardDesign(
     designTokens: DesignTokens,
     borderStroke: Color = borderCard,
     containerColor: Color = containerColorCard,
-    content: @Composable (ColumnScope) -> Unit
+    isSearchBar: Boolean = false,
+    content: @Composable (ColumnScope) -> Unit,
 ) {
+
+    val shape =
+        if (!isSearchBar) RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape) else CardDefaults.shape
     Card(
         modifier = modifier,
         border = BorderStroke(
@@ -720,7 +751,7 @@ fun SharedCardDesign(
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 4.dp
         ),
-        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape),
+        shape = shape,
         content = content
     )
 }
@@ -733,16 +764,27 @@ fun InfoCard(
     onTap: (Offset) -> Unit = {}
 ) {
     val backgroundBox = when (data.selectedCard) {
-        SelectedCard.DEBT -> inputIconErrorColor
+        SelectedCard.DEBT -> Color(0XFFfff2f3)
         SelectedCard.SALE -> loginButtonBackground
     }
 
+    val headerInfoColor = when (data.selectedCard) {
+        SelectedCard.DEBT -> Color.Red
+        SelectedCard.SALE -> backgroundBox
+    }
+
     val iconTint = when (data.selectedCard) {
-        SelectedCard.DEBT -> inputIconErrorColor
+        SelectedCard.DEBT -> Color(0XFFe90613)
         SelectedCard.SALE -> navItemInactiveColor
     }
 
+    val borderStroke = when {
+        data.isActiveDebts -> Color(0XFFe90613).copy(alpha = 0.3f)
+        else -> borderCard
+    }
+
     SharedCardDesign(
+        borderStroke = borderStroke,
         modifier = Modifier
             .fillMaxWidth()
             .pointerInput(key1 = Unit) {
@@ -767,7 +809,7 @@ fun InfoCard(
                 HeaderInfoCard(
                     designTokens = designTokens,
                     data = data,
-                    backgroundBox = backgroundBox
+                    backgroundBox = headerInfoColor
                 )
 
                 when (data.selectedCard) {
@@ -785,12 +827,23 @@ fun InfoCard(
             }
 
             data.iconRes?.let {
-                Image(
-                    painter = painterResource(resource = it),
-                    contentDescription = "Card Icon",
-                    modifier = Modifier.size(size = designTokens.components.iconCardSize),
-                    colorFilter = ColorFilter.tint(color = iconTint)
-                )
+
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = if(data.selectedCard == SelectedCard.SALE) Color.Transparent else backgroundBox,
+                            shape = RoundedCornerShape(size = designTokens.components.sizeBox)
+                        )
+                        .padding(all = designTokens.spacing.contentSpacing)
+                ) {
+                    Image(
+                        painter = painterResource(resource = it),
+                        contentDescription = "Card Icon",
+                        modifier = Modifier.size(size = designTokens.components.iconCardSize),
+                        colorFilter = ColorFilter.tint(color = iconTint)
+                    )
+
+                }
             }
         }
     }
@@ -802,6 +855,8 @@ fun HeaderInfoCard(
     data: InfoCardData,
     backgroundBox: Color
 ) {
+
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
         verticalAlignment = Alignment.CenterVertically
@@ -813,17 +868,19 @@ fun HeaderInfoCard(
             fontFamily = FontFamily.SansSerif,
             color = Color(color = 0xFF333333)
         )
-        data.badgeText?.let {
+        data.badgeText?.let { badgeText ->
+
+            val text = if (data.selectedCard == SelectedCard.SALE) badgeText else "$badgeText Activas"
             Box(
                 modifier = Modifier
                     .background(
-                        color = backgroundBox,
+                        color = if (data.selectedCard == SelectedCard.SALE) loginButtonBackground else backgroundBox,
                         shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                     )
                     .padding(horizontal = designTokens.spacing.contentSpacing)
             ) {
                 Text(
-                    text = it,
+                    text =text,
                     color = Color.White,
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.SemiBold,
@@ -852,7 +909,7 @@ fun SalesCardDesign(designTokens: DesignTokens, data: InfoCardData) {
                 fontFamily = FontFamily.SansSerif
             )
             Text(
-                text = data.value,
+                text = data.value.toString(),
                 color = Color.Gray,
                 fontSize = designTokens.typography.supportingContentFontSize,
                 fontWeight = FontWeight.Normal,
@@ -890,22 +947,27 @@ fun DebtCardDesign(
 ) {
     val colorText = if (isActiveDebts) Color.Red else Color.Gray
     val fontWeight = if (isActiveDebts) FontWeight.Bold else FontWeight.Medium
+
+    val price = data.value?.toDoubleOrNull()?.let {
+        formatCordobas(it)
+    } ?: data.value ?: "$0.00"
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
         Text(
-            text = data.label,
+            text = price,
             color = colorText,
             fontSize = designTokens.typography.headerTitleFontSize,
             fontWeight = fontWeight,
             fontFamily = FontFamily.SansSerif
         )
         Text(
-            text = data.value,
+            text = data.label,
             color = colorText,
             fontSize = designTokens.typography.supportingContentFontSize,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             fontFamily = FontFamily.SansSerif
         )
     }

@@ -117,5 +117,4 @@ interface InventoryDao {
     ): Flow<List<InventoryMovementUI>>
 
 
-
 }

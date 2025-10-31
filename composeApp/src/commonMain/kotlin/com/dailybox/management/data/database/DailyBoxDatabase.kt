@@ -13,8 +13,8 @@ import com.dailybox.management.data.dao.DebtorDao
 import com.dailybox.management.data.dao.ExpenseDao
 import com.dailybox.management.data.dao.InventoryMovementDao
 import com.dailybox.management.data.dao.ProductDao
-import com.dailybox.management.data.dao.product.SaleDao
-import com.dailybox.management.data.dao.product.SalesDetailDao
+import com.dailybox.management.data.dao.SaleDao
+import com.dailybox.management.data.dao.SalesDetailDao
 import com.dailybox.management.data.dao.StockDao
 import com.dailybox.management.data.dao.UnitDao
 import com.dailybox.management.data.entities.AdminEntity

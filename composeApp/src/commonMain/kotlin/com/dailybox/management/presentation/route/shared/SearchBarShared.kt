@@ -162,7 +162,7 @@ fun SearchCustomShared(
                 text = title,
                 fontSize = designTokens.typography.bodyFontSize,
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Normal
+                fontWeight = FontWeight.Bold
             )
         }
         if (isFilterRealTime) {
@@ -271,7 +271,7 @@ fun <T> DropdownSearchBar(
                     SharedCardDesign(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 5.dp),
+                            .padding(top = 5.dp, bottom = 10.dp),
                         designTokens = designTokens
                     ) {
                         LazyColumn(
@@ -297,7 +297,7 @@ fun <T> DropdownSearchBar(
                                             .fillMaxWidth()
                                             .height(height = 1.dp),
                                         thickness = DividerDefaults.Thickness,
-                                        color = Color(0xFFE5E7EB)
+                                        color = Color.Gray
                                     )
                                 }
                             }

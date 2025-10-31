@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "8d5bf1939fc5b0781256917856222921",
+    "identityHash": "090b3068cbe8b6aac77cf26db8e37d60",
     "entities": [
       {
         "tableName": "admin",
@@ -321,7 +321,7 @@
       },
       {
         "tableName": "sales_detail",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_sale` INTEGER NOT NULL, `id_product` INTEGER NOT NULL, `id_unit` INTEGER NOT NULL, `quantity` INTEGER NOT NULL, `unit_price` REAL NOT NULL, `subtotal` REAL NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id_sale` INTEGER NOT NULL, `id_product` INTEGER NOT NULL, `id_unit` INTEGER NOT NULL, `quantity` INTEGER NOT NULL, `unit_price` REAL NOT NULL, `total` REAL NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -360,8 +360,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "subtotal",
-            "columnName": "subtotal",
+            "fieldPath": "total",
+            "columnName": "total",
             "affinity": "REAL",
             "notNull": true
           }
@@ -460,7 +460,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8d5bf1939fc5b0781256917856222921')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '090b3068cbe8b6aac77cf26db8e37d60')"
     ]
   }
 }

@@ -37,13 +37,13 @@ import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.shared.ChipDesign
 import com.dailybox.management.presentation.route.shared.SelectedCard
 import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
-import com.dailybox.management.presentation.theme.navItemInactiveColor
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_calendar
@@ -87,25 +87,45 @@ fun SalesBody(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.ALL,
             textTab = "Todas",
             iconTab = painterResource(resource = Res.drawable.ic_all),
-            onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.ALL) }
+            onClick = {
+                salesViewModel.onValueSaleChanged(
+                    field = SaleField.CHIP,
+                    value = SelectedChipSales.ALL
+                )
+            }
         ),
         TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.CASH,
             textTab = "Contado",
             iconTab = painterResource(resource = Res.drawable.ic_contado),
-            onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.CASH) }
+            onClick = {
+                salesViewModel.onValueSaleChanged(
+                    field = SaleField.CHIP,
+                    value = SelectedChipSales.CASH
+                )
+            }
         ),
         TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.CREDIT,
             textTab = "Crédito",
             iconTab = painterResource(resource = Res.drawable.ic_credit_card),
-            onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.CREDIT) }
+            onClick = {
+                salesViewModel.onValueSaleChanged(
+                    field = SaleField.CHIP,
+                    value = SelectedChipSales.CREDIT
+                )
+            }
         ),
         TabItemShared(
             isSelected = salesUIState.selectedChipSales == SelectedChipSales.PAID,
             textTab = "Pagado",
             iconTab = painterResource(resource = Res.drawable.ic_circle_check),
-            onClick = { salesViewModel.selectChipDebt(chip = SelectedChipSales.PAID) }
+            onClick = {
+                salesViewModel.onValueSaleChanged(
+                    field = SaleField.CHIP,
+                    value = SelectedChipSales.PAID
+                )
+            }
         ),
     )
 

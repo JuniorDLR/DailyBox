@@ -1,14 +1,20 @@
 package com.dailybox.management.di
 
 import com.dailybox.management.data.repository.AdminRepository
+import com.dailybox.management.data.repository.BaseOfDebRepository
 import com.dailybox.management.data.repository.DebtRepository
 import com.dailybox.management.data.repository.InventoryRepository
 import com.dailybox.management.data.repository.ProductRepository
+import com.dailybox.management.data.repository.SalesDetailRepository
+import com.dailybox.management.data.repository.SalesRepository
 import com.dailybox.management.data.repository.StockRepository
 import com.dailybox.management.data.repository.UserPreferencesRepository
+import com.dailybox.management.domain.baseOfDeb.BaseOfDebUseCase
 import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.product.usecase.ProductUseCase
+import com.dailybox.management.domain.sale.SaleUseCase
+import com.dailybox.management.domain.saleDetail.SaleDetailUseCase
 import com.dailybox.management.domain.stock.usecase.StockUseCase
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
@@ -50,6 +56,10 @@ val useCaseModule = module {
     factory<InventoryUseCase> { InventoryUseCase(inventoryRepository = get()) }
     factory<StockUseCase> { StockUseCase(stockRepository = get()) }
     factory<DebtUseCase> { DebtUseCase(debtRepository = get()) }
+    factory<SaleUseCase> { SaleUseCase(salesRepository = get()) }
+    factory<SaleDetailUseCase> { SaleDetailUseCase(salesDetailRepository = get()) }
+    factory<BaseOfDebUseCase> { BaseOfDebUseCase(baseOfDebRepository = get()) }
+
 
 }
 
@@ -60,4 +70,7 @@ val repositoryModule = module {
     single<InventoryRepository> { InventoryRepository(inventoryDao = get()) }
     single<StockRepository> { StockRepository(stockDao = get()) }
     single<DebtRepository> { DebtRepository(debtorDao = get()) }
+    single<SalesRepository> { SalesRepository(saleDao = get()) }
+    single<SalesDetailRepository> { SalesDetailRepository(salesDetailDao = get()) }
+    single<BaseOfDebRepository> { BaseOfDebRepository(baseOfDebtDao = get()) }
 }

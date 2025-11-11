@@ -1,6 +1,7 @@
 package com.dailybox.management.presentation.route.screentab.salesScreen.model
 
 import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
 
 data class SalesUIState(
@@ -12,7 +13,11 @@ data class SalesUIState(
     val salesType: SalesType = SalesType.CASH,
     val processState: ProcessState = ProcessState.Idle,
     val cartItems: List<SalesField> = emptyList(),
-    val cartItemsError: String? = null
+    val cartItemsError: String? = null,
+    val uiState: UiState = UiState.LOADING,
+    val fromDate: String = "",
+    val toDate: String = "",
+    val filterSaleField: FilterSaleField = FilterSaleField.NONE
 )
 
 data class ValidateField<T>(
@@ -51,8 +56,7 @@ enum class TypeOfUnit {
 enum class SelectedChipSales {
     ALL,
     CASH,
-    CREDIT,
-    PAID,
+    CREDIT
 }
 
 enum class SaleField {
@@ -66,4 +70,10 @@ enum class SaleField {
 enum class SalesType {
     CREDIT,
     CASH
+}
+
+enum class FilterSaleField {
+    NONE,
+    FROM_DATE,
+    TO_DATE
 }

@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.SelectedChipReport
 import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
-import com.dailybox.management.presentation.route.screentab.salesScreen.FilterDate
 import com.dailybox.management.presentation.route.screentab.salesScreen.ItemSalesTab
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TabItemShared
@@ -97,7 +96,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     FilterTab(listChip = listChip, designTokens = designTokens)
-                    FilterDate(designTokens = designTokens)
+                    //FilterDate(designTokens = designTokens)
                     ButtonSharedLS(
                         modifier = Modifier
                             .fillMaxWidth(),

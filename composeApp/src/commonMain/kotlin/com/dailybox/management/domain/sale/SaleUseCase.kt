@@ -1,8 +1,10 @@
 package com.dailybox.management.domain.sale
 
 import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.repository.SalesRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 class SaleUseCase(
     private val salesRepository: SalesRepository
@@ -24,4 +26,14 @@ class SaleUseCase(
         )
 
    suspend fun getStockById(idProduct: Long?): Int? = salesRepository.getStockById(idProduct=idProduct)
+    fun getDebtorsWithSalesAndDebt(): Flow<List<DebtorWithSales>> =salesRepository.getDebtorsWithSalesAndDebt()
+    
+    fun getDebtorsWithSalesAndDebtByDateRange(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): Flow<List<DebtorWithSales>> = salesRepository.getDebtorsWithSalesAndDebtByDateRange(
+        fromDate = fromDate,
+        toDate = toDate
+    )
+
 }

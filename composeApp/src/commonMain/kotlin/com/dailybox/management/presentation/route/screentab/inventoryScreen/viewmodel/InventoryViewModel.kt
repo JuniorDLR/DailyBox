@@ -898,17 +898,14 @@ class InventoryViewModel(
                 val measure = onResultClick.substringAfterLast(" ").trim().lowercase()
                 val idProduct = stockUseCase.getIdProductById(name, measure)
 
-                val fromDateLocalDateTime =
-                    fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
-                val toDateLocalDateTime =
-                    toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
+                val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
+                val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
 
                 val filtered = inventoryUseCase.getFilteredMovements(
                     fromDate = fromDateLocalDateTime,
                     toDate = toDateLocalDateTime,
                     productId = idProduct,
-                    movementType = movementType.takeIf { it != ChipMovement.ALL }
-                        ?.toMovementString()
+                    movementType = movementType.takeIf { it != ChipMovement.ALL }?.toMovementString()
                 ).first()
 
                 _advancedFilteredMovements.value = filtered

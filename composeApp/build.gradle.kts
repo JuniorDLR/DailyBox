@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.serealization)
     alias(libs.plugins.room)
-
 }
 
 kotlin {
@@ -39,7 +38,6 @@ kotlin {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
-
             //splash
             implementation(libs.androidx.core.splashscreen)
         }

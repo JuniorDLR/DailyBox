@@ -831,7 +831,7 @@ fun InfoCard(
                 Box(
                     modifier = Modifier
                         .background(
-                            color = if(data.selectedCard == SelectedCard.SALE) Color.Transparent else backgroundBox,
+                            color = if (data.selectedCard == SelectedCard.SALE) Color.Transparent else backgroundBox,
                             shape = RoundedCornerShape(size = designTokens.components.sizeBox)
                         )
                         .padding(all = designTokens.spacing.contentSpacing)
@@ -871,16 +871,22 @@ fun HeaderInfoCard(
         data.badgeText?.let { badgeText ->
 
             val text = if (data.selectedCard == SelectedCard.SALE) badgeText else "$badgeText Activas"
+            val color = when {
+                badgeText == "Crédito" -> Color.Red
+                data.selectedCard == SelectedCard.SALE -> loginButtonBackground
+                data.isActiveDebts -> Color.Red
+                else -> backgroundBox
+            }
             Box(
                 modifier = Modifier
                     .background(
-                        color = if (data.selectedCard == SelectedCard.SALE) loginButtonBackground else backgroundBox,
+                        color = color,
                         shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                     )
                     .padding(horizontal = designTokens.spacing.contentSpacing)
             ) {
                 Text(
-                    text =text,
+                    text = text,
                     color = Color.White,
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.SemiBold,
@@ -892,7 +898,10 @@ fun HeaderInfoCard(
 }
 
 @Composable
-fun SalesCardDesign(designTokens: DesignTokens, data: InfoCardData) {
+fun SalesCardDesign(
+    designTokens: DesignTokens,
+    data: InfoCardData
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),

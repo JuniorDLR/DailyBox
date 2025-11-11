@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -13,22 +14,36 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CalendarLocale
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerFormatter
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
+import com.dailybox.management.presentation.route.screentab.salesScreen.model.FilterSaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SelectedChipSales
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
@@ -37,6 +52,10 @@ import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.ErrorContent
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.shared.ChipDesign
 import com.dailybox.management.presentation.route.shared.SelectedCard
@@ -44,10 +63,10 @@ import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
+import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_calendar
-import dailybox.composeapp.generated.resources.ic_circle_check
 import dailybox.composeapp.generated.resources.ic_contado
 import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_sales
@@ -81,6 +100,31 @@ fun SalesBody(
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
+    val filterSale by salesViewModel.filterSale.collectAsState()
+
+    val salesCards = filterSale.flatMap { debtorWithSales ->
+        debtorWithSales.sales.map { sale ->
+            val fullName = if (sale.isCredit) {
+                "${debtorWithSales.debtor.firstName} ${debtorWithSales.debtor.lastName}".trim()
+            } else null
+
+            InfoCardData(
+                title = formatCordobas(sale.totalSale),
+                badgeText = if (sale.isCredit) "Crédito" else "Contado",
+                label = "Fecha:",
+                value = formatLocalDateTimeToSpanish(sale.saleDate),
+                extraValue = fullName,
+                iconRes = Res.drawable.ic_sales,
+                selectedCard = SelectedCard.SALE,
+                isActiveDebts = false
+            )
+        }
+    }
+
+    // Verificar si hay filtros de fecha activos
+    val hasDateFilters = salesUIState.fromDate.isNotEmpty() && salesUIState.toDate.isNotEmpty()
+    val isEmptyWithFilters = hasDateFilters && salesCards.isEmpty()
+
 
     val listChip = listOf(
         TabItemShared(
@@ -116,22 +160,12 @@ fun SalesBody(
                 )
             }
         ),
-        TabItemShared(
-            isSelected = salesUIState.selectedChipSales == SelectedChipSales.PAID,
-            textTab = "Pagado",
-            iconTab = painterResource(resource = Res.drawable.ic_circle_check),
-            onClick = {
-                salesViewModel.onValueSaleChanged(
-                    field = SaleField.CHIP,
-                    value = SelectedChipSales.PAID
-                )
-            }
-        ),
-    )
+
+        )
 
     LazyColumn(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .padding(all = designTokens.spacing.screenPadding),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -147,39 +181,107 @@ fun SalesBody(
                         .fillMaxWidth()
                         .padding(horizontal = designTokens.spacing.cardPadding)
                 ) {
-                    FilterDate(designTokens = designTokens)
+                    SectionDateSales(
+                        designTokens = designTokens,
+                        salesUIState = salesUIState,
+                        salesViewModel = salesViewModel
+                    )
                 }
             }
         }
+
         item {
             ItemSalesTab(listChip, designTokens)
         }
-        items(count = 100) {
-            InfoCard(
-                data = InfoCardData(
-                    title = "$15.80",
-                    badgeText = "Contado",
-                    label = "Fecha:",
-                    value = "2023-10-25",
-                    extraValue = "Juan Pérez",
-                    iconRes = Res.drawable.ic_sales,
-                    selectedCard = SelectedCard.SALE,
-                    isActiveDebts = false
-                ),
-                onDoubleTap = {
-                    mainViewModel.navigateTo(route = AppScreen.DetailSalesScreen.route)
-                },
-                designTokens = designTokens
-            )
+
+        when (salesUIState.uiState) {
+            UiState.LOADING -> {
+                item {
+                    LoadingContent()
+                }
+            }
+
+            UiState.ERROR -> {
+                item {
+                    ErrorContent(
+                        title = "Ocurrió un error al cargar las ventas.",
+                        designTokens = designTokens
+                    )
+                }
+            }
+
+            UiState.EMPTY -> {
+                item {
+                    EmptyContent(
+                        designTokens = designTokens,
+                        title = "No hay ventas registradas aún."
+                    )
+                }
+            }
+
+            UiState.SUCCESS -> {
+                if (isEmptyWithFilters) {
+                    item {
+                        EmptyContent(
+                            designTokens = designTokens,
+                            title = "No hay ventas en el rango de fechas seleccionado."
+                        )
+                    }
+                } else {
+                    items(salesCards) { cardData ->
+                        InfoCard(
+                            data = cardData,
+                            onDoubleTap = { mainViewModel.navigateTo(AppScreen.DetailSalesScreen.route) },
+                            designTokens = designTokens
+                        )
+                    }
+                }
+            }
+
         }
+
     }
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterDate(designTokens: DesignTokens) {
-    var fechaDesde by remember { mutableStateOf(value = "123") }
-    var fechaHasta by remember { mutableStateOf(value = "123") }
+fun SectionDateSales(
+    designTokens: DesignTokens,
+    salesUIState: com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesUIState,
+    salesViewModel: SalesViewModel
+) {
+    var showDatePicker by rememberSaveable { mutableStateOf(value = false) }
+    var showError by rememberSaveable { mutableStateOf(value = false) }
+    var editingField by rememberSaveable { mutableStateOf<FilterSaleField?>(null) }
+
+    val customPickerColors = DatePickerDefaults.colors(
+        containerColor = Color.White,
+        titleContentColor = Color.Black,
+        headlineContentColor = Color.Black,
+        weekdayContentColor = Color.Gray,
+        subheadContentColor = Color.Gray,
+        navigationContentColor = Color.Black,
+        yearContentColor = Color.Black,
+        disabledYearContentColor = Color.LightGray,
+        currentYearContentColor = Color.Black,
+        selectedYearContentColor = Color.White,
+        disabledSelectedYearContentColor = Color.LightGray,
+        selectedYearContainerColor = splashBackground,
+        disabledSelectedYearContainerColor = Color(0xFFE0E0E0),
+        dayContentColor = Color.Black,
+        disabledDayContentColor = Color.LightGray,
+        selectedDayContentColor = Color.White,
+        disabledSelectedDayContentColor = Color.LightGray,
+        selectedDayContainerColor = splashBackground,
+        disabledSelectedDayContainerColor = Color(0xFFE0E0E0),
+        todayContentColor = splashBackground,
+        todayDateBorderColor = splashBackground,
+        dayInSelectionRangeContainerColor = splashBackground.copy(alpha = 0.12f),
+        dayInSelectionRangeContentColor = splashBackground,
+        dividerColor = Color(0xFFBDBDBD),
+    )
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
@@ -206,17 +308,16 @@ fun FilterDate(designTokens: DesignTokens) {
                 fontWeight = FontWeight.Medium
             )
             TextButton(
-                enabled = fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty(),
+                enabled = salesUIState.fromDate.isNotEmpty() && salesUIState.toDate.isNotEmpty(),
                 onClick = {
-                    fechaDesde = ""
-                    fechaHasta = ""
+                    salesViewModel.clearDateFilters()
                 },
                 colors = ButtonDefaults.textButtonColors(
-                    containerColor = if (fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty())
+                    containerColor = if (salesUIState.fromDate.isNotEmpty() && salesUIState.toDate.isNotEmpty())
                         Color(0xFFECFDF5)
                     else
                         Color(0xFFF3F4F6),
-                    contentColor = if (fechaDesde.isNotEmpty() || fechaHasta.isNotEmpty())
+                    contentColor = if (salesUIState.fromDate.isNotEmpty() && salesUIState.toDate.isNotEmpty())
                         Color(0xFF047857)
                     else
                         Color(0xFF9CA3AF)
@@ -234,44 +335,177 @@ fun FilterDate(designTokens: DesignTokens) {
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
         ) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = "",
+                    value = salesUIState.fromDate,
                     text = "Desde",
                     placeholder = "dd/mm/aaaa",
-                    onValueChange = {},
                     isLoading = false,
+                    isFilterMovement = true,
                     warningError = null,
                     trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onValueChange = {},
+                    onClick = {
+                        editingField = FilterSaleField.FROM_DATE
+                        showDatePicker = true
+                    }
                 )
             )
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = "",
+                    value = salesUIState.toDate,
                     text = "Hasta",
                     placeholder = "dd/mm/aaaa",
-                    onValueChange = {},
-                    isLoading = false,
+                    isFilterMovement = true,
                     warningError = null,
                     trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onValueChange = {},
+                    onClick = {
+                        editingField = FilterSaleField.TO_DATE
+                        showDatePicker = true
+                    },
                 )
             )
         }
     }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return true // Permitir todas las fechas para ventas
+                }
+            }
+        )
+
+        DatePickerDialog(
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            ),
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val selectedMillis = datePickerState.selectedDateMillis
+                        val formattedDate = formatMillisToSpanish(selectedMillis)
+                        if (formattedDate != null && editingField != null) {
+                            salesViewModel.onFieldValueFilterChange(
+                                newValue = formattedDate,
+                                fieldSale = editingField!!
+                            )
+                            showDatePicker = false
+                            showError = false
+                        } else {
+                            showDatePicker = false
+                        }
+                    }
+                ) {
+                    Text(
+                        text = "seleccionar", color = splashBackground,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = designTokens.typography.bodyFontSize,
+                        fontFamily = FontFamily.SansSerif,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(
+                        text = "Cancelar",
+                        color = Color.Black,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = designTokens.typography.bodyFontSize,
+                        fontFamily = FontFamily.SansSerif,
+                    )
+                }
+            },
+            colors = customPickerColors
+        ) {
+            Column(
+                modifier = Modifier.padding(all = designTokens.spacing.contentSpacing),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+            ) {
+                DatePicker(
+                    title = null,
+                    dateFormatter = object : DatePickerFormatter {
+                        override fun formatDate(
+                            dateMillis: Long?,
+                            locale: CalendarLocale,
+                            forContentDescription: Boolean
+                        ): String? {
+                            return formatMillisToSpanish(dateMillis)
+                        }
+
+                        override fun formatMonthYear(
+                            monthMillis: Long?,
+                            locale: CalendarLocale
+                        ): String? {
+                            return formatMillisToMonthYear(monthMillis)
+                        }
+                    },
+                    state = datePickerState,
+                    headline = {
+                        Text(
+                            text = "Selecciona una fecha o escríbela",
+                            fontWeight = FontWeight.Medium,
+                            fontSize = designTokens.typography.bodyFontSize,
+                            fontFamily = FontFamily.SansSerif,
+                            color = Color.Black
+                        )
+                    },
+                    modifier = Modifier,
+                    colors = customPickerColors
+                )
+
+                if (showError) {
+                    Text(
+                        text = "La fecha seleccionada no es válida. Por favor elige una fecha correcta.",
+                        color = Color.Red,
+                        fontSize = designTokens.typography.textSmall,
+                        fontFamily = FontFamily.SansSerif
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun formatMillisToSpanish(millis: Long?): String? {
+    if (millis == null) return null
+    val date = Instant.fromEpochMilliseconds(millis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+            "${date.monthNumber.toString().padStart(2, '0')}/" +
+            "${date.year}"
+}
+
+private fun formatMillisToMonthYear(millis: Long?): String? {
+    if (millis == null) return null
+    val date = Instant.fromEpochMilliseconds(millis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
+}
+
+private fun formatLocalDateTimeToSpanish(dateTime: LocalDateTime): String {
+    val date = dateTime.date
+    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+            "${date.monthNumber.toString().padStart(2, '0')}/" +
+            "${date.year}"
 }
 
 @Composable
 fun ItemSalesTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(items = listChip, key = { it.textTab }) {

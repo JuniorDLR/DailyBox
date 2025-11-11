@@ -5,10 +5,13 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
+import com.dailybox.management.data.relations.DebtorWithSales
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface SaleDao {
@@ -49,6 +52,41 @@ interface SaleDao {
     LIMIT 1
 """)
     suspend fun getIdByFullName(firstName: String, lastName: String): Long?
+
+
+    @Transaction
+    @Query("SELECT * FROM debtor")
+    fun getDebtorsWithSales(): Flow<List<DebtorWithSales>>
+
+    @Query("""
+SELECT DISTINCT 
+    COALESCE(s.id_debtor, -1) AS id_debtor,
+    COALESCE(d.first_name,'') AS first_name,
+    COALESCE(d.last_name,'') AS last_name
+FROM sales s
+LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
+ORDER BY d.first_name, d.last_name;
+
+""")
+    fun getAllDebtorsIncludingCashSales(): Flow<List<DebtorEntity>>
+
+    
+
+    @Query("SELECT * FROM sales")
+    fun getAllSales(): Flow<List<SalesEntity>>
+
+    @Query("""
+        SELECT * FROM sales
+        WHERE (:fromDate IS NULL OR sale_date >= :fromDate)
+        AND (:toDate IS NULL OR sale_date <= :toDate)
+        ORDER BY sale_date DESC
+    """)
+    fun getSalesByDateRange(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): Flow<List<SalesEntity>>
+
+
 
 
 

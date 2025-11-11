@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
 class MainViewModel(
     checkUserSessionUseCase: CheckUserSessionUseCase,
 ) : ViewModel() {
@@ -31,7 +30,6 @@ class MainViewModel(
     private val _visibleDialog = MutableStateFlow<ScreenAction?>(value = null)
     val visibleDialog: StateFlow<ScreenAction?> = _visibleDialog.asStateFlow()
 
-    private var currentRoute: String? = null
     val sessionState: StateFlow<SessionState> = checkUserSessionUseCase.invoke().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),

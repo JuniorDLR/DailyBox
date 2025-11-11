@@ -3,6 +3,7 @@ package com.dailybox.management.presentation.route.screentab.salesScreen.viewmod
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.baseOfDeb.BaseOfDebModel
 import com.dailybox.management.domain.baseOfDeb.BaseOfDebUseCase
@@ -11,6 +12,8 @@ import com.dailybox.management.domain.sale.SaleModel
 import com.dailybox.management.domain.sale.SaleUseCase
 import com.dailybox.management.domain.saleDetail.SaleDetailUseCase
 import com.dailybox.management.domain.saleDetail.SalesDetailModel
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
+import com.dailybox.management.presentation.route.screentab.salesScreen.model.FilterSaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesType
@@ -23,13 +26,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+
 
 class SalesViewModel(
     private val saleUseCase: SaleUseCase,
@@ -44,6 +50,49 @@ class SalesViewModel(
 
     private val allProducts: Flow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
     private val allDebts: Flow<List<DebtorEntity>> = saleUseCase.searchDebtorsByFullName(null)
+
+    private val dateFilter: StateFlow<Pair<String, String>> = salesUIState.map { 
+        Pair(it.fromDate, it.toDate) 
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = Pair("", "")
+    )
+
+    private val allDebtAndSale: Flow<List<DebtorWithSales>> = dateFilter.flatMapLatest { (fromDate, toDate) ->
+        val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = false) }
+        val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
+        
+        // Solo filtrar si AMBAS fechas están presentes
+        if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
+            saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
+                fromDate = fromDateLocalDateTime,
+                toDate = toDateLocalDateTime
+            )
+        } else {
+            saleUseCase.getDebtorsWithSalesAndDebt()
+        }
+    }
+
+    val filterSale: StateFlow<List<DebtorWithSales>> = combine(
+        allDebtAndSale,
+        salesUIState.map { it.selectedChipSales },
+    ) { debtorsWithSales, chip ->
+        debtorsWithSales.mapNotNull { debtorWithSales ->
+            val filteredSales = when (chip) {
+                SelectedChipSales.ALL -> debtorWithSales.sales
+                SelectedChipSales.CASH -> debtorWithSales.sales.filter { !it.isCredit }
+                SelectedChipSales.CREDIT -> debtorWithSales.sales.filter { it.isCredit }
+            }
+            if (filteredSales.isNotEmpty()) debtorWithSales.copy(sales = filteredSales)
+            else null
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
 
     val filteredDebts: StateFlow<List<DebtorEntity>> = combine(
         flow = allDebts,
@@ -65,6 +114,8 @@ class SalesViewModel(
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
         initialValue = emptyList()
     )
+
+
     val filteredCount: StateFlow<Int> = _salesUIState.map { it.cartItems.size }
         .stateIn(
             scope = viewModelScope,
@@ -90,6 +141,31 @@ class SalesViewModel(
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
         initialValue = emptyList()
     )
+
+    init {
+
+        viewModelScope.launch {
+            collectUiState(flow = allDebtAndSale) { newState ->
+                _salesUIState.update { current ->
+                    current.copy(
+                        uiState = newState
+                    )
+                }
+            }
+        }
+    }
+
+    private fun <T> collectUiState(
+        flow: Flow<List<T>>,
+        updateUiState: (UiState) -> Unit
+    ) {
+        viewModelScope.launch {
+            flow.collect { items ->
+                val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                updateUiState(newState)
+            }
+        }
+    }
 
 
     fun onValueSaleChanged(field: SaleField, value: Any) {
@@ -544,6 +620,70 @@ class SalesViewModel(
                     )
                 )
             )
+        }
+    }
+
+    fun onFieldValueFilterChange(newValue: String, fieldSale: FilterSaleField) {
+        _salesUIState.update { currentState ->
+            when (fieldSale) {
+                FilterSaleField.NONE -> currentState
+                FilterSaleField.FROM_DATE -> {
+                    currentState.copy(
+                        fromDate = newValue
+                    )
+                }
+                FilterSaleField.TO_DATE -> {
+                    currentState.copy(
+                        toDate = newValue
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearDateFilters() {
+        _salesUIState.update { currentState ->
+            currentState.copy(
+                fromDate = "",
+                toDate = ""
+            )
+        }
+    }
+
+    private fun parseSpanishDateToLocalDateTime(dateString: String, isEndOfDay: Boolean = false): LocalDateTime? {
+        return try {
+            val parts = dateString.split("/")
+            if (parts.size == 3) {
+                val day = parts[0].toInt()
+                val month = parts[1].toInt()
+                val year = parts[2].toInt()
+
+                if (isEndOfDay) {
+                    LocalDateTime(
+                        year = year,
+                        monthNumber = month,
+                        dayOfMonth = day,
+                        hour = 23,
+                        minute = 59,
+                        second = 59,
+                        nanosecond = 999_999_999
+                    )
+                } else {
+                    LocalDateTime(
+                        year = year,
+                        monthNumber = month,
+                        dayOfMonth = day,
+                        hour = 0,
+                        minute = 0,
+                        second = 0,
+                        nanosecond = 0
+                    )
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 }

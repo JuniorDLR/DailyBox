@@ -8,6 +8,7 @@ import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import com.dailybox.management.domain.inventory.model.toDomain
 import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.stock.model.toDomain
+import com.dailybox.management.domain.stock.model.toModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -27,11 +28,14 @@ class InventoryUseCase(
     suspend fun getStockById(idStock: Long): ProductWithStock? =
         inventoryRepository.getStockById(idStock = idStock)
 
+    suspend fun getStocksByProductId(idProduct: Long): List<StockModel> =
+        inventoryRepository.getStocksByProductId(idProduct = idProduct).map { it.toModel() }
+
     suspend fun updateStockAndInsertInventoryMovement(
-        stockEntity: StockModel,
+        stockModel: StockModel,
         inventoryMovementEntity: InventoryMovementModel
     ) = inventoryRepository.updateStockAndInsertInventoryMovement(
-        stockEntity = stockEntity.toDomain(),
+        stockEntity = stockModel.toDomain(),
         inventoryMovementEntity = inventoryMovementEntity.toDomain()
     )
 

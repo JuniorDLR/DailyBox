@@ -850,7 +850,7 @@ class InventoryViewModel(
 
 
                     inventoryUseCase.updateStockAndInsertInventoryMovement(
-                        stockEntity = stockModel.copy(
+                        stockModel = stockModel.copy(
                             quantityUnitPerBox = quantityToUse,
                             totalPurchasePrice = priceToUse
                         ),

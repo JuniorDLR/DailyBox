@@ -20,6 +20,9 @@ class InventoryRepository(
     suspend fun getStockById(idStock: Long): ProductWithStock? =
         inventoryDao.getStockById(idStock = idStock)
 
+    suspend fun getStocksByProductId(idProduct: Long): List<StockEntity> =
+        inventoryDao.getStocksByProductId(idProduct = idProduct)
+
     suspend fun updateStockAndInsertInventoryMovement(
         stockEntity: StockEntity,
         inventoryMovementEntity: InventoryMovementEntity

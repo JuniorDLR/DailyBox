@@ -7,6 +7,7 @@ import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.baseOfDeb.BaseOfDebModel
 import com.dailybox.management.domain.baseOfDeb.BaseOfDebUseCase
+import com.dailybox.management.domain.inventory.model.InventoryMovementModel
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.sale.SaleModel
 import com.dailybox.management.domain.sale.SaleUseCase
@@ -476,6 +477,37 @@ class SalesViewModel(
                         unitPrice = item.priceForUnits.value ?: item.priceForBox.value ?: 0.0,
                         total = item.subtotal.value ?: 0.0
                     )
+                }
+
+                cartItems.forEach { item ->
+                    val idProduct = item.idProduct.value!!
+                    val amountSold = item.amount.value ?: 0
+
+                    val productWithUnits = inventoryUseCase.getProductById(idProduct)
+                    val unitEntity = productWithUnits?.units?.find { it.unitType == item.typeOfUnit.value?.toSaleString() }
+                    val conversionFactor = unitEntity?.quantityUnits ?: 1
+                    val quantityToDeduct = amountSold * conversionFactor
+
+                    val stocks = inventoryUseCase.getStocksByProductId(idProduct)
+                    val stockToUpdate = stocks.firstOrNull()
+
+                    if (stockToUpdate != null) {
+                        val newQuantity = stockToUpdate.quantityUnitPerBox - quantityToDeduct
+                        val updatedStock = stockToUpdate.copy(quantityUnitPerBox = newQuantity)
+
+                        val movement = InventoryMovementModel(
+                            id = 0,
+                            idProduct = idProduct,
+                            idSale = idSale,
+                            movementType = "SALIDA",
+                            amount = quantityToDeduct,
+                            movementDate = saleDate,
+                            total = item.subtotal.value ?: 0.0,
+                            description = "Venta #$idSale"
+                        )
+
+                        inventoryUseCase.updateStockAndInsertInventoryMovement(updatedStock, movement)
+                    }
                 }
 
                 if (isBaseOfDeb == true) {

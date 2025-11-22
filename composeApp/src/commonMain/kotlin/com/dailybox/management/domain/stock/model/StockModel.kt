@@ -26,4 +26,14 @@ fun StockModel.toDomain(): StockEntity {
     )
 }
 
+fun StockEntity.toModel(): StockModel {
+    return StockModel(
+        idStock = idStock,
+        idProduct = idProduct,
+        quantityUnitPerBox = quantityUnitPerBox,
+        purchaseDate = purchaseDate,
+        totalPurchasePrice = totalPurchasePrice
+    )
+}
+
 

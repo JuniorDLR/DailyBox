@@ -40,6 +40,8 @@ interface InventoryDao {
     @Query("SELECT * FROM products WHERE id_product = (SELECT id_product FROM stocks WHERE id_stock = :idStock)")
     suspend fun getStockById(idStock: Long): ProductWithStock?
 
+    @Query("SELECT * FROM stocks WHERE id_product = :idProduct")
+    suspend fun getStocksByProductId(idProduct: Long): List<StockEntity>
 
     @Update(onConflict = OnConflictStrategy.ABORT)
     suspend fun updateStock(stockEntity: StockEntity)

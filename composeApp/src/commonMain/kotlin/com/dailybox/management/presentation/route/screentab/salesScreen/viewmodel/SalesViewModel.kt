@@ -52,8 +52,8 @@ class SalesViewModel(
     private val allProducts: Flow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
     private val allDebts: Flow<List<DebtorEntity>> = saleUseCase.searchDebtorsByFullName(null)
 
-    private val dateFilter: StateFlow<Pair<String, String>> = salesUIState.map { 
-        Pair(it.fromDate, it.toDate) 
+    private val dateFilter: StateFlow<Pair<String, String>> = salesUIState.map {
+        Pair(it.fromDate, it.toDate)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -63,7 +63,7 @@ class SalesViewModel(
     private val allDebtAndSale: Flow<List<DebtorWithSales>> = dateFilter.flatMapLatest { (fromDate, toDate) ->
         val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = false) }
         val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
-        
+
         // Solo filtrar si AMBAS fechas están presentes
         if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
             saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
@@ -288,12 +288,10 @@ class SalesViewModel(
                 idProduct = saleUseCase.getIdProductById(name = nameSub, measure = measureSub)
                 stockAvailable = saleUseCase.getStockById(idProduct) ?: 0
                 idProduct?.let { productId ->
-                    inventoryUseCase.getProductById(idProduct = productId)
-                        ?.let { productWithUnits ->
-                            unitPrice =
-                                productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
-                            unitBox =
-                                productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
+                    inventoryUseCase.getProductById(idProduct = productId)?.let { productWithUnits ->
+
+                            unitPrice = productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
+                            unitBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
 
                         }
 
@@ -352,8 +350,17 @@ class SalesViewModel(
             val amountError = if (amount == null) "La cantidad debe de ser mayor a cero." else null
             val typeOfUnitError =
                 if (typeOfUnit == TypeOfUnit.IDL) "Selecciona un tipo de unidad" else null
-            val stockAvailableError =
-                if (stockAvailable == 0) "No hay unidades disponibles para vender" else null
+            val stockAvailableError = when {
+                stockAvailable == null || stockAvailable <= 0 ->
+                    "No hay unidades disponibles para vender"
+
+                amount != null && amount > stockAvailable ->
+                    "No hay suficiente stock para vender"
+
+                else -> null
+            }
+
+
 
             val hasError = listOfNotNull(
                 productNameError,
@@ -367,7 +374,7 @@ class SalesViewModel(
                     salesUIState.copy(
                         salesField = salesUIState.salesField.copy(
                             stockAvailable = ValidateField(
-                                value = 0,
+                                value = stockAvailable,
                                 error = stockAvailableError
                             ),
                             searchProductClick = ValidateField(
@@ -484,7 +491,8 @@ class SalesViewModel(
                     val amountSold = item.amount.value ?: 0
 
                     val productWithUnits = inventoryUseCase.getProductById(idProduct)
-                    val unitEntity = productWithUnits?.units?.find { it.unitType == item.typeOfUnit.value?.toSaleString() }
+                    val unitEntity =
+                        productWithUnits?.units?.find { it.unitType == item.typeOfUnit.value?.toSaleString() }
                     val conversionFactor = unitEntity?.quantityUnits ?: 1
                     val quantityToDeduct = amountSold * conversionFactor
 
@@ -506,7 +514,10 @@ class SalesViewModel(
                             description = "Venta #$idSale"
                         )
 
-                        inventoryUseCase.updateStockAndInsertInventoryMovement(updatedStock, movement)
+                        inventoryUseCase.updateStockAndInsertInventoryMovement(
+                            updatedStock,
+                            movement
+                        )
                     }
                 }
 
@@ -664,6 +675,7 @@ class SalesViewModel(
                         fromDate = newValue
                     )
                 }
+
                 FilterSaleField.TO_DATE -> {
                     currentState.copy(
                         toDate = newValue
@@ -682,7 +694,10 @@ class SalesViewModel(
         }
     }
 
-    private fun parseSpanishDateToLocalDateTime(dateString: String, isEndOfDay: Boolean = false): LocalDateTime? {
+    private fun parseSpanishDateToLocalDateTime(
+        dateString: String,
+        isEndOfDay: Boolean = false
+    ): LocalDateTime? {
         return try {
             val parts = dateString.split("/")
             if (parts.size == 3) {

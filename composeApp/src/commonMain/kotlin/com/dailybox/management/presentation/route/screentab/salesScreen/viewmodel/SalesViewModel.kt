@@ -60,20 +60,23 @@ class SalesViewModel(
         initialValue = Pair("", "")
     )
 
-    private val allDebtAndSale: Flow<List<DebtorWithSales>> = dateFilter.flatMapLatest { (fromDate, toDate) ->
-        val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = false) }
-        val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
+    private val allDebtAndSale: Flow<List<DebtorWithSales>> =
+        dateFilter.flatMapLatest { (fromDate, toDate) ->
+            val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }
+                ?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = false) }
+            val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }
+                ?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
 
-        // Solo filtrar si AMBAS fechas están presentes
-        if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
-            saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
-                fromDate = fromDateLocalDateTime,
-                toDate = toDateLocalDateTime
-            )
-        } else {
-            saleUseCase.getDebtorsWithSalesAndDebt()
+            // Solo filtrar si AMBAS fechas están presentes
+            if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
+                saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
+                    fromDate = fromDateLocalDateTime,
+                    toDate = toDateLocalDateTime
+                )
+            } else {
+                saleUseCase.getDebtorsWithSalesAndDebt()
+            }
         }
-    }
 
     val filterSale: StateFlow<List<DebtorWithSales>> = combine(
         allDebtAndSale,
@@ -286,17 +289,34 @@ class SalesViewModel(
                 val measureSub = searchName.substringAfterLast(" ").trim().lowercase()
 
                 idProduct = saleUseCase.getIdProductById(name = nameSub, measure = measureSub)
+
                 stockAvailable = saleUseCase.getStockById(idProduct) ?: 0
-                idProduct?.let { productId ->
-                    inventoryUseCase.getProductById(idProduct = productId)?.let { productWithUnits ->
 
-                            unitPrice = productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
-                            unitBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
+                idProduct?.let { idProduct ->
+                    inventoryUseCase.getProductById(idProduct = idProduct)?.let { productWithUnits ->
 
-                        }
+                        unitPrice = productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
+                        unitBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
 
+
+                        val unitsPerBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.quantityUnits ?: 1
+
+                        val quantityInCart = _salesUIState.value.cartItems
+                            .filter { it.idProduct.value == idProduct }
+                            .sumOf { item ->
+                                val amount = item.amount.value ?: 0
+
+                                val factor = if (item.typeOfUnit.value == TypeOfUnit.BOX) unitsPerBox else 1
+                                amount * factor
+                            }
+
+                        stockAvailable = (stockAvailable ?: 0) - quantityInCart
+
+
+                    }
                 }
             }
+
             _salesUIState.update { salesUIState ->
                 salesUIState.copy(
                     cartItemsError = null,
@@ -359,7 +379,6 @@ class SalesViewModel(
 
                 else -> null
             }
-
 
 
             val hasError = listOfNotNull(

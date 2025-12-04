@@ -1153,7 +1153,13 @@ fun AmountSection(
     salesViewModel: SalesViewModel
 ) {
 
-    val number = salesUIState.salesField.amount.value ?: 0
+    val number = if (salesUIState.salesField.typeOfUnit.value == TypeOfUnit.BOX) {
+        salesUIState.salesField.unitsPerBox ?: 0
+    } else {
+        salesUIState.salesField.amount.value ?: 0
+    }
+    val isProductSelected = salesUIState.salesField.idProduct.value != null
+    val isEnabled = salesUIState.salesField.typeOfUnit.value != TypeOfUnit.BOX && isProductSelected
 
     TypeAndAmountBody(
         modifier = modifier, title = "Cantidad", designTokens = designTokens, content = {
@@ -1165,6 +1171,7 @@ fun AmountSection(
                 ), verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButtonSales(
+                    enabled = isEnabled,
                     imageVector = Icons.Default.Remove, onClick = {
                         number.let {
                             if (it > 0) {
@@ -1185,6 +1192,7 @@ fun AmountSection(
                 )
 
                 IconButtonSales(
+                    enabled = isEnabled,
                     imageVector = Icons.Default.Add, onClick = {
                         salesViewModel.onValueSaleChanged(
                             field = SaleField.INCREASE, value = 1
@@ -1196,15 +1204,22 @@ fun AmountSection(
 
 @Composable
 fun IconButtonSales(
-    imageVector: ImageVector, onClick: () -> Unit
+    imageVector: ImageVector,
+    onClick: () -> Unit,
+    enabled: Boolean = true
 ) {
     IconButton(
+        enabled = enabled,
         onClick = onClick, colors = IconButtonDefaults.iconButtonColors(
-            containerColor = appBackgroundColor.copy(alpha = 0.3f),
+            containerColor = if (enabled) appBackgroundColor.copy(alpha = 0.3f) else Color.LightGray.copy(
+                alpha = 0.3f
+            ),
         )
     ) {
         Icon(
-            imageVector = imageVector, contentDescription = "Restar cantidad", tint = Color.Black
+            imageVector = imageVector,
+            contentDescription = "Restar cantidad",
+            tint = if (enabled) Color.Black else Color.Gray
         )
     }
 }
@@ -1224,6 +1239,8 @@ fun SelectedType(
     var textFieldWidth by remember { mutableStateOf(0) }
     val density = LocalDensity.current
 
+    val isProductSelected = salesUIState.salesField.idProduct.value != null
+
     TypeAndAmountBody(
         modifier = modifier,
         title = "Tipo de unidad",
@@ -1231,28 +1248,20 @@ fun SelectedType(
         content = {
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { expanded = !expanded },
+                onExpandedChange = { if (isProductSelected) expanded = !expanded },
             ) {
-                OutlinedTextField(
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable, enabled = true)
+                OutlinedTextField(modifier = Modifier.menuAnchor(
+                        MenuAnchorType.PrimaryEditable,
+                        enabled = isProductSelected
+                    )
                         .fillMaxWidth().height(TextFieldDefaults.MinHeight)
-                        .onSizeChanged { textFieldWidth = it.width },
-                    readOnly = true,
-                    value = selectedType.toSaleString(),
-                    onValueChange = {},
-                    placeholder = { Text("Selecciona un tipo...") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    colors = OutlinedTextFieldDefaults.colors(
+                        .onSizeChanged { textFieldWidth = it.width }, readOnly = true, value = selectedType.toSaleString(), onValueChange = {}, placeholder = { Text("Selecciona un tipo...") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }, colors = OutlinedTextFieldDefaults.colors(
                         errorBorderColor = MaterialTheme.colorScheme.error,
                         unfocusedBorderColor = inputBorderColor,
                         focusedBorderColor = inputBorderColor,
                         unfocusedTextColor = Color.Black,
                         focusedTextColor = Color.Black,
-                    ),
-                    shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
-                    singleLine = true,
-                    isError = salesUIState.salesField.typeOfUnit.error != null
-                )
+                    ), shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing), singleLine = true, isError = salesUIState.salesField.typeOfUnit.error != null)
                 DropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },

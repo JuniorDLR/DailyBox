@@ -186,6 +186,7 @@ class SalesViewModel(
 
             SaleField.INCREASE -> {
                 _salesUIState.update { state ->
+                    if (state.salesField.typeOfUnit.value == TypeOfUnit.BOX) return@update state
 
                     val currentAmount = state.salesField.amount.value ?: 0
                     val newAmount = currentAmount + (value as? Int ?: 1)
@@ -209,6 +210,8 @@ class SalesViewModel(
 
             SaleField.DECREASE -> {
                 _salesUIState.update { state ->
+                    if (state.salesField.typeOfUnit.value == TypeOfUnit.BOX) return@update state
+
                     val currentAmount = state.salesField.amount.value ?: 1
                     val decrement = value as? Int ?: 1
                     val newAmount = (currentAmount - decrement).coerceAtLeast(0)
@@ -233,7 +236,8 @@ class SalesViewModel(
             SaleField.TYPE_UNIT -> {
                 if (value is TypeOfUnit) {
                     _salesUIState.update { state ->
-                        val amount = state.salesField.amount.value ?: 0
+
+                        val amount = if (value == TypeOfUnit.BOX) 1 else 0
 
                         val newSubtotal = if (amount > 0) {
                             when (value) {
@@ -250,6 +254,7 @@ class SalesViewModel(
 
                         state.copy(
                             salesField = state.salesField.copy(
+                                amount = state.salesField.amount.copy(value = amount, error = null),
                                 typeOfUnit = ValidateField(value = value),
                                 subtotal = state.salesField.subtotal.copy(value = newSubtotal)
                             ),
@@ -282,6 +287,7 @@ class SalesViewModel(
             var unitPrice: Double? = null
             var unitBox: Double? = null
             var stockAvailable: Int? = null
+            var unitsPerBox: Int? = null
 
             if (isClick) {
                 val searchName = name.trim()
@@ -297,9 +303,7 @@ class SalesViewModel(
 
                         unitPrice = productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
                         unitBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
-
-
-                        val unitsPerBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.quantityUnits ?: 1
+                        unitsPerBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.quantityUnits ?: 1
 
                         val quantityInCart = _salesUIState.value.cartItems
                             .filter { it.idProduct.value == idProduct }
@@ -337,7 +341,8 @@ class SalesViewModel(
                         priceForBox = salesUIState.salesField.priceForBox.copy(
                             value = unitBox,
                             error = null
-                        )
+                        ),
+                        unitsPerBox = unitsPerBox
                     ),
                 )
             }
@@ -374,10 +379,20 @@ class SalesViewModel(
                 stockAvailable == null || stockAvailable <= 0 ->
                     "No hay unidades disponibles para vender"
 
-                amount != null && amount > stockAvailable ->
-                    "No hay suficiente stock para vender"
+                else -> {
+                    val unitsPerBox = currentState.salesField.unitsPerBox ?: 1
+                    val requiredUnits = if (typeOfUnit == TypeOfUnit.BOX) {
+                        (amount ?: 0) * unitsPerBox
+                    } else {
+                        amount ?: 0
+                    }
 
-                else -> null
+                    if (requiredUnits > stockAvailable) {
+                        "No hay suficiente stock para vender"
+                    } else {
+                        null
+                    }
+                }
             }
 
 

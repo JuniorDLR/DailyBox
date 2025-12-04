@@ -36,7 +36,8 @@ data class SalesField(
     val subtotal: ValidateField<Double> = ValidateField(),
     val total: ValidateField<Double> = ValidateField(),
     val isBaseOfDeb: ValidateField<Boolean> = ValidateField(value = false),
-    val stockAvailable: ValidateField<Int> = ValidateField()
+    val stockAvailable: ValidateField<Int> = ValidateField(),
+    val unitsPerBox: Int? = null
 )
 
 

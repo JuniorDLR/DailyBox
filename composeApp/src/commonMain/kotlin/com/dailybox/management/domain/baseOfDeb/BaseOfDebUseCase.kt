@@ -7,7 +7,9 @@ class BaseOfDebUseCase(
     private val baseOfDebRepository: BaseOfDebRepository
 ) {
 
-    suspend fun addBaseOfDebt(baseOfDebModel: BaseOfDebModel) = baseOfDebRepository.addBaseOfDebt(
-        baseOfDebtEntity = baseOfDebModel.toDomain()
-    )
+    suspend fun addBaseOfDebt(baseOfDebModel: BaseOfDebModel) {
+        baseOfDebRepository.addBaseOfDebt(
+            baseOfDebtEntity = baseOfDebModel.toDomain()
+        )
+    }
 }

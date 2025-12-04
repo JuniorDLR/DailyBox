@@ -8,7 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
-import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.data.relations.DebtorWithBaseOfDebt
 import com.dailybox.management.domain.debt.model.DebtUI
 import kotlinx.coroutines.flow.Flow
 
@@ -48,6 +48,10 @@ interface DebtorDao {
     """
     )
     fun getDebt(): Flow<List<DebtUI>>
+
+    @Transaction
+    @Query("SELECT * FROM debtor")
+    fun getDebtorWithBaseOfDebt(): Flow<List<DebtorWithBaseOfDebt>>
 
 
 }

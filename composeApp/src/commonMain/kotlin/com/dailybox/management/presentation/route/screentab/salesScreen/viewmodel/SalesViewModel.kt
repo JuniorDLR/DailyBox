@@ -642,7 +642,8 @@ class SalesViewModel(
             currentState.copy(
                 cartItems = currentList,
                 salesField = currentState.salesField.copy(
-                    subtotal = ValidateField(value = newTotal, error = null)
+                    total = ValidateField(value = newTotal, error = null),
+
                 )
             )
         }

@@ -331,7 +331,9 @@ fun ProductSaleDialog(
 
 @Composable
 fun ProductSaleDialogButtons(
-    salesUIState: SalesUIState, onDismissRequest: () -> Unit, designTokens: DesignTokens
+    salesUIState: SalesUIState,
+    onDismissRequest: () -> Unit,
+    designTokens: DesignTokens
 ) {
     val totalValue = salesUIState.salesField.total.value
     val total = formatCordobas(totalValue, "C$0.00")
@@ -397,9 +399,12 @@ fun ProductSaleDialogContent(
             items = cartItems,
             key = { index, item -> "${item.searchProductClick.value ?: ""}-$index" }) { index, item ->
             ProductItemCard(
-                item = item, designTokens = designTokens, onDelete = {
+                item = item,
+                designTokens = designTokens,
+                onDelete = {
                     salesViewModel.removeAt(index = index)
-                })
+                }
+            )
         }
     }
 }

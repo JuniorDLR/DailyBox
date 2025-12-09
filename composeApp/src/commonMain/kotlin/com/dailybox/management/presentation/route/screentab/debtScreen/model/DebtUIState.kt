@@ -1,7 +1,6 @@
 package com.dailybox.management.presentation.route.screentab.debtScreen.model
 
 import com.dailybox.management.presentation.authentication.login.ProcessState
-import com.dailybox.management.presentation.route.screentab.debtScreen.DebtItem
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
 data class DebtUIState(

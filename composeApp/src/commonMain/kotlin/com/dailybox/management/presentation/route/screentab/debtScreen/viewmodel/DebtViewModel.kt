@@ -8,6 +8,7 @@ import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtItem
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField.*
@@ -81,24 +82,21 @@ class DebtViewModel(
 
 
                 launch {
-                    debtUseCase.getDebtDetails(debtorId = idDebt.idDebt)
-                        .collect { details ->
+                    debtUseCase.getDebtDetails(debtorId = idDebt.idDebt).collect { details ->
                             
                             val activeCount = details.count { it.isPaid == false }
                             val totalActiveDebt = details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
                             
                             val historyItems = details.map { item ->
-                                val isPaid = item.isPaid ?: false
-                                val status = if (isPaid) "Pagado" else "Pendiente"
                                 val date = kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
                                     .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
                                 val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
-                                com.dailybox.management.presentation.route.screentab.debtScreen.DebtItem(
-                                    product = item.productName ?: "Desconocido",
+                                DebtItem(
+                                    product = "${item.productName} ${item.productMeasure}",
                                     quantity = item.quantity ?: 0,
                                     date = dateStr,
                                     total = item.total ?: 0.0,
-                                    status = status
+
                                 )
                             }
 

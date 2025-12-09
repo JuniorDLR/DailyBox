@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybox.management.presentation.route.model.DetailDebt
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtItem
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
@@ -91,9 +92,7 @@ fun DetailDebtBody(
                         debtUIState.debtDetails.forEachIndexed { index, item ->
                             TableRow(
                                 item = item,
-                                onPayClicked = { 
-                                    // TODO: Implement pay logic if needed, or pass empty/dummy for now as per task scope (viewing details)
-                                }
+                                onPayClicked = {}
                             )
                             if (index < debtUIState.debtDetails.lastIndex) {
                                 HorizontalDivider(
@@ -105,11 +104,14 @@ fun DetailDebtBody(
 
                     }
                 } else {
-                     // Show "No debts" message or empty state if needed.
-                     // The requirement says: "si no tiene deudas, darle a entender al usario que no tiene"
-                     Box(modifier = Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-                         Text("Este cliente no tiene historial de deudas.", color = Color.Gray)
-                     }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(all = 20.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Este cliente no tiene historial de deudas.", color = Color.Gray)
+                    }
                 }
             }
         },
@@ -136,7 +138,7 @@ fun DetailDebtHeader(
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        HeaderCardDetail(debtUIState=debtUIState,designTokens = designTokens)
+        HeaderCardDetail(debtUIState = debtUIState, designTokens = designTokens)
         if (debtUIState.debtDetailActiveCount > 0) {
             MarkAllAsPaidButton()
         }
@@ -292,22 +294,10 @@ fun TableRow(
             fontSize = 12.sp,
             textAlign = TextAlign.Center
         )
-       
 
-        if (item.status == "Pendiente") {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                PayButton(
-                    onClick = { onPayClicked(item) }
-                )
-            }
-        } else {
-            Text(
-                text = item.status,
-                modifier = Modifier.weight(1f),
-                color = Color(0xFF07966a),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            PayButton(
+                onClick = { onPayClicked(item) }
             )
         }
     }
@@ -449,36 +439,36 @@ fun HeaderCardDetail(
                     }
                 }
             } else {
-                 // Active debt count 0.
-                 // Show "No active debts" or just hide the danger section?
-                 // The prompt says "si no tiene deudas, darle a entender al usario que no tiene"
-                 // If activeDebtCount > 0 show red alert.
-                 // Else show Green check or something?
-                 // "Sin deudas activas"
-                 Row(
-                        modifier = Modifier
-                            .background(
-                                color = Color(0xFF07966a),
-                                shape = RoundedCornerShape(size = 10.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Sin deudas",
-                            tint = Color.White,
-                            modifier = Modifier.size(15.dp)
+                // Active debt count 0.
+                // Show "No active debts" or just hide the danger section?
+                // The prompt says "si no tiene deudas, darle a entender al usario que no tiene"
+                // If activeDebtCount > 0 show red alert.
+                // Else show Green check or something?
+                // "Sin deudas activas"
+                Row(
+                    modifier = Modifier
+                        .background(
+                            color = Color(0xFF07966a),
+                            shape = RoundedCornerShape(size = 10.dp)
                         )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = "Sin deudas activas",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White,
-                            fontSize = 14.sp
-                        )
-                    }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = "Sin deudas",
+                        tint = Color.White,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "Sin deudas activas",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White,
+                        fontSize = 14.sp
+                    )
+                }
             }
         }
     }

@@ -1236,6 +1236,7 @@ fun SelectedType(
     designTokens: DesignTokens,
     salesViewModel: SalesViewModel
 ) {
+
     val types = TypeOfUnit.entries
     var expanded by remember { mutableStateOf(false) }
     val selectedType = salesUIState.salesField.typeOfUnit.value ?: TypeOfUnit.IDL
@@ -1251,25 +1252,43 @@ fun SelectedType(
         designTokens = designTokens,
         content = {
             ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = {  expanded = !expanded },
+                expanded = expanded ,
+                onExpandedChange = {
+                    if (isProductSelected) {
+                        expanded = !expanded
+                    }
+                },
             ) {
-                OutlinedTextField(modifier = Modifier.menuAnchor(
-                        MenuAnchorType.PrimaryNotEditable,
-                        enabled = isProductSelected
-                    )
-                        .fillMaxWidth().height(TextFieldDefaults.MinHeight)
-                        .onSizeChanged { textFieldWidth = it.width }, readOnly = true, value = selectedType.toSaleString(), onValueChange = {}, placeholder = { Text("Selecciona un tipo...") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }, colors = OutlinedTextFieldDefaults.colors(
+                OutlinedTextField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                        .height(TextFieldDefaults.MinHeight)
+                        .onSizeChanged { textFieldWidth = it.width },
+                    readOnly = true,
+                    value = selectedType.toSaleString(),
+                    placeholder = { Text("Selecciona un tipo...") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing),
+                    singleLine = true,
+                    isError = salesUIState.salesField.typeOfUnit.error != null,
+                    onValueChange = {},
+                    colors = OutlinedTextFieldDefaults.colors(
                         errorBorderColor = MaterialTheme.colorScheme.error,
                         unfocusedBorderColor = inputBorderColor,
                         focusedBorderColor = inputBorderColor,
+                        disabledBorderColor = inputBorderColor.copy(alpha = 0.3f),
+                        disabledTextColor = Color.Black.copy(alpha = 0.6f),
                         unfocusedTextColor = Color.Black,
                         focusedTextColor = Color.Black,
-                    ), shape = RoundedCornerShape(designTokens.spacing.verticalItemSpacing), singleLine = true, isError = salesUIState.salesField.typeOfUnit.error != null)
+                    )
+                )
+
                 DropdownMenu(
-                    expanded = expanded,
+                    expanded = expanded ,
                     onDismissRequest = { expanded = false },
-                    modifier = Modifier.width(with(density) { textFieldWidth.toDp() })
+                    modifier = Modifier
+                        .width(with(density) { textFieldWidth.toDp() })
                         .exposedDropdownSize(true),
                     offset = DpOffset(x = 0.dp, y = designTokens.spacing.horizontalSpacing),
                     properties = PopupProperties(
@@ -1312,7 +1331,6 @@ fun SelectedType(
         }
     )
 }
-
 @Composable
 fun SectionTitle(title: String, designTokens: DesignTokens) {
     Text(

@@ -92,7 +92,8 @@ ORDER BY d.first_name, d.last_name;
     @Query(
         """
         SELECT 
-            p.name as productName, 
+            p.name as productName,
+            p.measure as productMeasure,
             sd.quantity as quantity, 
             s.sale_date as saleDate, 
             sd.total as total, 

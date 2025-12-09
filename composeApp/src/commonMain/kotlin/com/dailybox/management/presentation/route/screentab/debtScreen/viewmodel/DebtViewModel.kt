@@ -6,6 +6,7 @@ import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.debt.model.DebtModel
 import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 
 class DebtViewModel(
     private val debtUseCase: DebtUseCase
@@ -28,6 +30,7 @@ class DebtViewModel(
 
     private val _debtUIState = MutableStateFlow(DebtUIState())
     val debtUIState: StateFlow<DebtUIState> = _debtUIState
+
     private val allDebt: Flow<List<DebtUI>> = debtUseCase.getDebt()
     private fun setProcessState(state: ProcessState) {
         _debtUIState.update { it.copy(processState = state) }
@@ -44,6 +47,71 @@ class DebtViewModel(
                     lastNameError = null
                 )
             )
+        }
+    }
+
+    fun enableUpdate(isUpdate: Boolean) {
+        _debtUIState.update {
+            it.copy(
+                isUpdate = isUpdate
+            )
+        }
+    }
+
+    fun restoreToField(idDebt: DetailDebt?) {
+        if (idDebt != null) {
+            viewModelScope.launch {
+
+                launch {
+                    debtUseCase.getDebtorsWithSales(idDebtor = idDebt.idDebt)
+                        .collect { listaDeDeudores ->
+                            if (listaDeDeudores.isNotEmpty()) {
+                                val debt = listaDeDeudores.first()
+                                _debtUIState.update {
+                                    it.copy(
+                                        debtsFields = it.debtsFields.copy(
+                                            firstName = debt.debtor.firstName,
+                                            lastName = debt.debtor.lastName
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                }
+
+
+                launch {
+                    debtUseCase.getDebtDetails(debtorId = idDebt.idDebt)
+                        .collect { details ->
+                            
+                            val activeCount = details.count { it.isPaid == false }
+                            val totalActiveDebt = details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
+                            
+                            val historyItems = details.map { item ->
+                                val isPaid = item.isPaid ?: false
+                                val status = if (isPaid) "Pagado" else "Pendiente"
+                                val date = kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
+                                    .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                                val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
+                                com.dailybox.management.presentation.route.screentab.debtScreen.DebtItem(
+                                    product = item.productName ?: "Desconocido",
+                                    quantity = item.quantity ?: 0,
+                                    date = dateStr,
+                                    total = item.total ?: 0.0,
+                                    status = status
+                                )
+                            }
+
+                            _debtUIState.update {
+                                it.copy(
+                                    debtDetails = historyItems,
+                                    debtDetailTotal = totalActiveDebt,
+                                    debtDetailActiveCount = activeCount
+                                )
+                            }
+                        }
+                }
+            }
         }
     }
 
@@ -80,7 +148,7 @@ class DebtViewModel(
 
     val debtCounts: StateFlow<DebtCounts> = filterDebt
         .map { list ->
-            val activeCount = list.count { it.activeDebts > 0  }
+            val activeCount = list.count { it.activeDebts > 0 }
             val withoutDebtCount = list.count { it.activeDebts == 0 }
             val totalCount = list.size
 
@@ -95,7 +163,6 @@ class DebtViewModel(
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
             initialValue = DebtCounts(0, 0, 0)
         )
-
 
 
     fun selectChipDebt(chipDebt: SelectedChipDebt) {

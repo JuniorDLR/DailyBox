@@ -31,4 +31,7 @@ data class UpdateProductRoute(val idProduct: Long)
 @Serializable
 data class AdjustStockRoute(val idStock: Long)
 
+@Serializable
+data class DetailDebt(val idDebt: Long)
+
 

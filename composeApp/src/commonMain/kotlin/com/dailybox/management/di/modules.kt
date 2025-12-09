@@ -55,7 +55,7 @@ val useCaseModule = module {
     factory<ProductUseCase> { ProductUseCase(productRepository = get()) }
     factory<InventoryUseCase> { InventoryUseCase(inventoryRepository = get()) }
     factory<StockUseCase> { StockUseCase(stockRepository = get()) }
-    factory<DebtUseCase> { DebtUseCase(debtRepository = get()) }
+    factory<DebtUseCase> { DebtUseCase(debtRepository = get(), salesRepository = get()) }
     factory<SaleUseCase> { SaleUseCase(salesRepository = get()) }
     factory<SaleDetailUseCase> { SaleDetailUseCase(salesDetailRepository = get()) }
     factory<BaseOfDebUseCase> { BaseOfDebUseCase(baseOfDebRepository = get()) }

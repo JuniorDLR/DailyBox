@@ -13,6 +13,9 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.presentation.route.model.DetailDebt
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
@@ -31,17 +36,18 @@ import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.modalDangerButtonBackground
 import com.dailybox.management.util.NumberFormatter
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DetailDebtScreen(
-    debtViewModel: DebtViewModel = koinViewModel(),
+    debtViewModel: DebtViewModel,
     onBackClick: () -> Unit,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    debtId: DetailDebt? = null
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = Modifier.fillMaxSize()) {
         DetailDebtBody(
+            idDebt = debtId,
             onBackClick = onBackClick,
             debtViewModel = debtViewModel,
             designTokens = designTokens
@@ -53,46 +59,66 @@ fun DetailDebtScreen(
 fun DetailDebtBody(
     debtViewModel: DebtViewModel,
     onBackClick: () -> Unit,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    idDebt: DetailDebt? = null
 ) {
 
-    val sampleDebtItems = listOf(
-        DebtItem("Pepsi 600ml", 3, "19/10/2023", 66.00, "Pagar"),
-        DebtItem("Jugo Del Valle Naranja", 2, "17/10/2023", 56.00, "Pagar"),
-        DebtItem("Agua Purificada", 5, "20/10/2023", 40.00, "Pagar")
-    )
+    val debtUIState by debtViewModel.debtUIState.collectAsState()
+    val isUpdate = debtUIState.isUpdate
+
+    LaunchedEffect(isUpdate && idDebt != null) {
+        debtViewModel.restoreToField(idDebt = idDebt)
+    }
+
 
     HandledCustomScreen(
         title = "Detalles del Moroso",
         content = {
             item {
-                SharedCardDesign(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    designTokens = designTokens,
-                ) {
-                    TableHeader()
-                    HorizontalDivider(
+                if (debtUIState.debtDetails.isNotEmpty()) {
+                    SharedCardDesign(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(height = 1.dp),
-                        thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                    )
-                    sampleDebtItems.forEachIndexed { index, item ->
-                        TableRow(item = item, onPayClicked = { })
-                        if (index < sampleDebtItems.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth().height(1.dp),
-                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                            .fillMaxWidth(),
+                        designTokens = designTokens,
+                    ) {
+                        TableHeader()
+                        HorizontalDivider(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(height = 1.dp),
+                            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                        )
+                        debtUIState.debtDetails.forEachIndexed { index, item ->
+                            TableRow(
+                                item = item,
+                                onPayClicked = { 
+                                    // TODO: Implement pay logic if needed, or pass empty/dummy for now as per task scope (viewing details)
+                                }
                             )
+                            if (index < debtUIState.debtDetails.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.fillMaxWidth().height(1.dp),
+                                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                                )
+                            }
                         }
+
                     }
+                } else {
+                     // Show "No debts" message or empty state if needed.
+                     // The requirement says: "si no tiene deudas, darle a entender al usario que no tiene"
+                     Box(modifier = Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
+                         Text("Este cliente no tiene historial de deudas.", color = Color.Gray)
+                     }
                 }
             }
         },
         onBackClick = onBackClick,
         contentHeader = {
-            DetailDebtHeader(designTokens)
+            DetailDebtHeader(
+                debtUIState = debtUIState,
+                designTokens = designTokens
+            )
             DebtHistorySection()
         },
         designTokens = designTokens,
@@ -101,14 +127,19 @@ fun DetailDebtBody(
 
 
 @Composable
-fun DetailDebtHeader(designTokens: DesignTokens) {
+fun DetailDebtHeader(
+    designTokens: DesignTokens,
+    debtUIState: DebtUIState
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        HeaderCardDetail(designTokens)
-        MarkAllAsPaidButton()
+        HeaderCardDetail(debtUIState=debtUIState,designTokens = designTokens)
+        if (debtUIState.debtDetailActiveCount > 0) {
+            MarkAllAsPaidButton()
+        }
     }
 }
 
@@ -261,14 +292,23 @@ fun TableRow(
             fontSize = 12.sp,
             textAlign = TextAlign.Center
         )
+       
 
-        Box(
-            modifier = Modifier
-                .padding(all = 5.dp)
-                .weight(weight = 1f),
-            contentAlignment = Alignment.Center
-        ) {
-            PayButton(onClick = { onPayClicked(item) })
+        if (item.status == "Pendiente") {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                PayButton(
+                    onClick = { onPayClicked(item) }
+                )
+            }
+        } else {
+            Text(
+                text = item.status,
+                modifier = Modifier.weight(1f),
+                color = Color(0xFF07966a),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -295,11 +335,14 @@ fun PayButton(
 }
 
 @Composable
-fun HeaderCardDetail(designTokens: DesignTokens) {
-    val debtorName = "María López"
+fun HeaderCardDetail(
+    designTokens: DesignTokens,
+    debtUIState: DebtUIState
+) {
+
     val isClient = true
-    val activeDebtCount = 1
-    val totalDebtAmount = 80.50
+    val activeDebtCount = debtUIState.debtDetailActiveCount
+    val totalDebtAmount = debtUIState.debtDetailTotal
 
     SharedCardDesign(
         modifier = Modifier
@@ -319,7 +362,7 @@ fun HeaderCardDetail(designTokens: DesignTokens) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = debtorName,
+                        text = "${debtUIState.debtsFields.firstName} ${debtUIState.debtsFields.lastName}",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black
@@ -405,7 +448,39 @@ fun HeaderCardDetail(designTokens: DesignTokens) {
                         )
                     }
                 }
+            } else {
+                 // Active debt count 0.
+                 // Show "No active debts" or just hide the danger section?
+                 // The prompt says "si no tiene deudas, darle a entender al usario que no tiene"
+                 // If activeDebtCount > 0 show red alert.
+                 // Else show Green check or something?
+                 // "Sin deudas activas"
+                 Row(
+                        modifier = Modifier
+                            .background(
+                                color = Color(0xFF07966a),
+                                shape = RoundedCornerShape(size = 10.dp)
+                            )
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = "Sin deudas",
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "Sin deudas activas",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+                    }
             }
         }
     }
 }
+

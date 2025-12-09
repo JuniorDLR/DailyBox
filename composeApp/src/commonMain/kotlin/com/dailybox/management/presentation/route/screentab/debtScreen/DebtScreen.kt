@@ -30,7 +30,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
-import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
@@ -39,6 +38,7 @@ import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
@@ -52,13 +52,12 @@ import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_check
 import dailybox.composeapp.generated.resources.ic_debt
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun DebtScreen(
     mainViewModel: MainViewModel,
-    debtViewModel: DebtViewModel = koinViewModel(),
+    debtViewModel: DebtViewModel,
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
 ) {
@@ -102,10 +101,13 @@ fun DebtBody(
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(items = filterDebt) { item ->
+            items(
+                items = filterDebt,
+                key = { it.idDebt }) { item ->
                 CardDebtDesign(
                     item = item,
                     mainViewModel = mainViewModel,
+                    debtViewModel = debtViewModel,
                     designTokens = designTokens
                 )
             }
@@ -287,7 +289,12 @@ fun AddDebtorDialog(
 }
 
 @Composable
-fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens, item: DebtUI) {
+fun CardDebtDesign(
+    debtViewModel: DebtViewModel,
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens,
+    item: DebtUI
+) {
 
     val badgeText = when {
         item.activeDebts == 0 -> null
@@ -322,7 +329,8 @@ fun CardDebtDesign(mainViewModel: MainViewModel, designTokens: DesignTokens, ite
             isActiveDebts = item.activeDebts > 0,
         ),
         onDoubleTap = {
-            mainViewModel.navigateTo(route = AppScreen.DetailDebtScreen.route)
+            debtViewModel.enableUpdate(isUpdate = true)
+            mainViewModel.navigateTo(route = DetailDebt(idDebt = item.idDebt))
         }, designTokens = designTokens,
         onTap = {
 

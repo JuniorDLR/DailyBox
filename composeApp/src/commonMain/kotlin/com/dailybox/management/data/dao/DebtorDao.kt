@@ -8,7 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
-import com.dailybox.management.data.relations.DebtorWithBaseOfDebt
+import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.domain.debt.model.DebtUI
 import kotlinx.coroutines.flow.Flow
 
@@ -31,6 +31,7 @@ interface DebtorDao {
     @Query(
         """
     SELECT 
+        d.id_debtor AS idDebt,
         d.first_name AS firstName,
         d.last_name AS lastName,
         IFNULL(SUM(CASE 
@@ -50,8 +51,7 @@ interface DebtorDao {
     fun getDebt(): Flow<List<DebtUI>>
 
     @Transaction
-    @Query("SELECT * FROM debtor")
-    fun getDebtorWithBaseOfDebt(): Flow<List<DebtorWithBaseOfDebt>>
-
+    @Query("SELECT * FROM debtor WHERE id_debtor=:idDebtor")
+    fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>>
 
 }

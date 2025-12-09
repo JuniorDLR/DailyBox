@@ -4,6 +4,7 @@ import com.dailybox.management.data.dao.SaleDao
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.domain.debt.model.DebtDetailModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -31,16 +32,12 @@ class SalesRepository(
     suspend fun getStockById(idProduct: Long?): Int? = saleDao.getStockById(idProduct = idProduct)
 
     fun getDebtorsWithSalesAndDebt(): Flow<List<DebtorWithSales>> = combine(
-        flow = saleDao.getAllDebtorsIncludingCashSales(), // Query SQL optimizado con DISTINCT y LEFT JOIN
-        flow2 = saleDao.getAllSales() // Una sola query para todas las ventas
+        flow = saleDao.getAllDebtorsIncludingCashSales(),
+        flow2 = saleDao.getAllSales()
             .map { allSales ->
-                // Agrupar por id_debtor una sola vez en memoria
-                // Esto es eficiente porque solo se hace una transformación al final
                 allSales.groupBy { it.idDebtor ?: -1L }
             }
     ) { debtors, salesByDebtorId ->
-        // Crear el resultado final mapeando cada deudor con sus ventas
-        // Usamos map (inmutable) en lugar de mutableListOf para mejor rendimiento
         debtors.map { debtor ->
             val sales = salesByDebtorId[debtor.id] ?: emptyList()
             DebtorWithSales(
@@ -68,6 +65,7 @@ class SalesRepository(
             )
         }
     }
+
+    fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
+        saleDao.getDebtDetails(debtorId = debtorId)
 }
-
-

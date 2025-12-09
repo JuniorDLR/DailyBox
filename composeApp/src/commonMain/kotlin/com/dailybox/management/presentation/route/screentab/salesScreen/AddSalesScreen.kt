@@ -978,7 +978,11 @@ fun FirstSectionSales(
                         searchResults = filteredProducts,
                         onResultClick = { result ->
                             val displayName = "${result.product.name} ${result.product.measure}"
-                            salesViewModel.onFieldSearchChange(name = displayName, isClick = true)
+                            salesViewModel.onFieldSearchChange(
+                                name = displayName,
+                                isClick = true,
+                                idProductInput = result.product.idProduct
+                            )
                         },
                         onClearClick = {
                             salesViewModel.onFieldSearchChange(name = "")
@@ -1248,10 +1252,10 @@ fun SelectedType(
         content = {
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { if (isProductSelected) expanded = !expanded },
+                onExpandedChange = {  expanded = !expanded },
             ) {
                 OutlinedTextField(modifier = Modifier.menuAnchor(
-                        MenuAnchorType.PrimaryEditable,
+                        MenuAnchorType.PrimaryNotEditable,
                         enabled = isProductSelected
                     )
                         .fillMaxWidth().height(TextFieldDefaults.MinHeight)

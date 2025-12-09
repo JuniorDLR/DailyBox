@@ -5,11 +5,10 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
-import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.domain.debt.model.DebtDetailModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -30,8 +29,9 @@ interface SaleDao {
 
     @Query("SELECT id_product FROM products WHERE name = :name AND measure = :measure LIMIT 1")
     suspend fun getIdProductById(name: String, measure: String): Long?
+
     @Query("SELECT quantity_unit_per_box FROM stocks WHERE id_product=:idProduct LIMIT 1")
-    suspend fun getStockById(idProduct:Long?): Int?
+    suspend fun getStockById(idProduct: Long?): Int?
 
     @Query(
         """
@@ -44,21 +44,19 @@ interface SaleDao {
     )
     fun searchDebtorsByFullName(fullName: String?): Flow<List<DebtorEntity>>
 
-    @Query("""
+    @Query(
+        """
     SELECT id_debtor 
     FROM debtor 
     WHERE LOWER(first_name) LIKE '%' || LOWER(:firstName) || '%' 
       AND LOWER(last_name) LIKE '%' || LOWER(:lastName) || '%' 
     LIMIT 1
-""")
+"""
+    )
     suspend fun getIdByFullName(firstName: String, lastName: String): Long?
 
-
-    @Transaction
-    @Query("SELECT * FROM debtor")
-    fun getDebtorsWithSales(): Flow<List<DebtorWithSales>>
-
-    @Query("""
+    @Query(
+        """
 SELECT DISTINCT 
     COALESCE(s.id_debtor, -1) AS id_debtor,
     COALESCE(d.first_name,'') AS first_name,
@@ -67,20 +65,22 @@ FROM sales s
 LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
 ORDER BY d.first_name, d.last_name;
 
-""")
+"""
+    )
     fun getAllDebtorsIncludingCashSales(): Flow<List<DebtorEntity>>
 
-    
 
     @Query("SELECT * FROM sales")
     fun getAllSales(): Flow<List<SalesEntity>>
 
-    @Query("""
+    @Query(
+        """
         SELECT * FROM sales
         WHERE (:fromDate IS NULL OR sale_date >= :fromDate)
         AND (:toDate IS NULL OR sale_date <= :toDate)
         ORDER BY sale_date DESC
-    """)
+    """
+    )
     fun getSalesByDateRange(
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?
@@ -89,7 +89,21 @@ ORDER BY d.first_name, d.last_name;
 
 
 
-
-
+    @Query(
+        """
+        SELECT 
+            p.name as productName, 
+            sd.quantity as quantity, 
+            s.sale_date as saleDate, 
+            sd.total as total, 
+            s.is_paid as isPaid
+        FROM sales s
+        JOIN sales_detail sd ON s.id_sale = sd.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.id_debtor = :debtorId AND s.is_credit = 1
+        ORDER BY s.sale_date DESC
+    """
+    )
+    fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>>
 
 }

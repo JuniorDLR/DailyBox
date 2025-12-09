@@ -290,6 +290,7 @@ fun CompactLayout(
         floatingActionButtonPosition = FabPosition.End,
     ) { paddingValues ->
         MainContent(
+            debtViewModel = debtViewModel,
             windowSizeClass = windowSizeClass,
             selectedTab = mainUIState.selectedTab,
             mainViewModel = mainViewModel,
@@ -305,15 +306,15 @@ fun CompactLayout(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpandedLayout(
-    mainViewModel: MainViewModel,
-    mainUIState: MainUIState,
-    inventoryUIState: InventoryUIState,
-    debtViewModel: DebtViewModel,
     windowSizeClass: WindowSizeClass,
     modifier: Modifier = Modifier,
     onTabSelected: (MainTab) -> Unit,
     navigationTo: (String) -> Unit,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    mainViewModel: MainViewModel,
+    mainUIState: MainUIState,
+    inventoryUIState: InventoryUIState,
+    debtViewModel: DebtViewModel,
 ) {
 
     val filteredCount by debtViewModel.debtCounts.collectAsState()
@@ -333,6 +334,7 @@ fun ExpandedLayout(
     ) {
         Row(modifier = Modifier.fillMaxSize()) {
             MainContent(
+                debtViewModel = debtViewModel,
                 inventoryViewModel = inventoryViewModel,
                 selectedTab = mainUIState.selectedTab,
                 mainViewModel = mainViewModel,
@@ -601,10 +603,14 @@ fun MainContent(
     modifier: Modifier,
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    debtViewModel: DebtViewModel
 ) {
     when (selectedTab) {
-        DASHBOARD -> DashboardScreen(modifier = modifier, windowSizeClass = windowSizeClass)
+        DASHBOARD -> DashboardScreen(
+            modifier = modifier,
+            windowSizeClass = windowSizeClass
+        )
         INVENTORY -> InventoryScreen(
             modifier = modifier,
             windowSizeClass = windowSizeClass,
@@ -613,12 +619,20 @@ fun MainContent(
         )
 
         SALES -> SalesScreen(
-            modifier = modifier, windowSizeClass = windowSizeClass, mainViewModel = mainViewModel
+            modifier = modifier,
+            windowSizeClass = windowSizeClass,
+            mainViewModel = mainViewModel
         )
 
-        REPORTS -> ReportsScreen(modifier = modifier, windowSizeClass = windowSizeClass)
+        REPORTS -> ReportsScreen(
+            modifier = modifier,
+            windowSizeClass = windowSizeClass
+        )
         DEBT -> DebtScreen(
-            mainViewModel = mainViewModel, modifier = modifier, windowSizeClass = windowSizeClass
+            mainViewModel = mainViewModel,
+            modifier = modifier,
+            windowSizeClass = windowSizeClass,
+            debtViewModel =debtViewModel
         )
 
         PROFILE -> ProfileScreen(

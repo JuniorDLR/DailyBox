@@ -281,32 +281,34 @@ class SalesViewModel(
     }
 
 
-    fun onFieldSearchChange(name: String, isClick: Boolean = false) {
+    fun onFieldSearchChange(name: String, isClick: Boolean = false, idProductInput: Long? = null) {
         viewModelScope.launch {
-            var idProduct: Long? = null
+            var idProduct: Long? = idProductInput
             var unitPrice: Double? = null
             var unitBox: Double? = null
             var stockAvailable: Int? = null
             var unitsPerBox: Int? = null
 
             if (isClick) {
-                val searchName = name.trim()
-                val nameSub = searchName.substringBeforeLast(" ").trim().lowercase()
-                val measureSub = searchName.substringAfterLast(" ").trim().lowercase()
+                if (idProduct == null) {
+                    val searchName = name.trim()
+                    val nameSub = searchName.substringBeforeLast(" ").trim().lowercase()
+                    val measureSub = searchName.substringAfterLast(" ").trim().lowercase()
 
-                idProduct = saleUseCase.getIdProductById(name = nameSub, measure = measureSub)
+                    idProduct = saleUseCase.getIdProductById(name = nameSub, measure = measureSub)
+                }
 
                 stockAvailable = saleUseCase.getStockById(idProduct) ?: 0
 
-                idProduct?.let { idProduct ->
-                    inventoryUseCase.getProductById(idProduct = idProduct)?.let { productWithUnits ->
+                idProduct?.let { id ->
+                    inventoryUseCase.getProductById(idProduct = id)?.let { productWithUnits ->
 
                         unitPrice = productWithUnits.units.find { u -> u.unitType == "Unidad" }?.sellingPrice
                         unitBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.sellingPrice
                         unitsPerBox = productWithUnits.units.find { u -> u.unitType == "Cajilla" }?.quantityUnits ?: 1
 
                         val quantityInCart = _salesUIState.value.cartItems
-                            .filter { it.idProduct.value == idProduct }
+                            .filter { it.idProduct.value == id }
                             .sumOf { item ->
                                 val amount = item.amount.value ?: 0
 

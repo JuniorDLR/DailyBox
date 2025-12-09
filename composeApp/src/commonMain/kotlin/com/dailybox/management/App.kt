@@ -26,7 +26,9 @@ import com.dailybox.management.presentation.route.screentab.salesScreen.AddSales
 import com.dailybox.management.presentation.route.screentab.salesScreen.DetailSalesScreen
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.AdjustStockRoute
+import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
+import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.ReceiptScreen
 import org.koin.compose.viewmodel.koinViewModel
@@ -41,6 +43,7 @@ fun App() {
         //https://developer.android.com/develop/ui/compose/components/menu?hl=es-419
         val mainViewModel: MainViewModel = koinViewModel()
         val inventoryViewModel: InventoryViewModel = koinViewModel()
+        val debtViewModel: DebtViewModel = koinViewModel()
         val windowSizeClass = calculateWindowSizeClass()
         val navController = rememberNavController()
 
@@ -104,11 +107,16 @@ fun App() {
                 )
             }
             composable(route = AppScreen.DebtScreen.route) {
-                DebtScreen(mainViewModel = mainViewModel, windowSizeClass = windowSizeClass)
+                DebtScreen(
+                    mainViewModel = mainViewModel,
+                    windowSizeClass = windowSizeClass,
+                    debtViewModel = debtViewModel
+                )
             }
             composable(route = AppScreen.InventoryScreen.route) {
                 InventoryScreen(
-                    windowSizeClass = windowSizeClass, mainViewModel = mainViewModel,
+                    windowSizeClass = windowSizeClass,
+                    mainViewModel = mainViewModel,
                     inventoryViewModel = inventoryViewModel
                 )
             }
@@ -124,17 +132,17 @@ fun App() {
             }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen(
-                    onBackClick = { navController.popBackStack() },
                     windowSizeClass = windowSizeClass,
-                    inventoryViewModel = inventoryViewModel
+                    inventoryViewModel = inventoryViewModel,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
             composable(route = AppScreen.AddStockScreen.route) {
                 AddStockScreen(
+                    windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    windowSizeClass = windowSizeClass,
                 )
             }
             composable(route = AppScreen.AddSalesScreen.route) {
@@ -155,10 +163,11 @@ fun App() {
 
             composable(route = AppScreen.DetailDebtScreen.route) {
                 DetailDebtScreen(
+                    debtViewModel = debtViewModel,
                     windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()
-                    }
+                    },
                 )
             }
 
@@ -173,22 +182,34 @@ fun App() {
 
             composable(route = AppScreen.ReceiptScreen.route) {
                 ReceiptScreen(
+                    windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()
-                    },
-                    windowSizeClass = windowSizeClass
+                    }
+                )
+            }
+
+            composable<DetailDebt> { backStackEntry ->
+                val debtId: DetailDebt = backStackEntry.toRoute()
+                DetailDebtScreen(
+                    debtId = debtId,
+                    windowSizeClass = windowSizeClass,
+                    debtViewModel = debtViewModel,
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
                 )
             }
 
             composable<UpdateProductRoute> { backStackEntry ->
                 val productId: UpdateProductRoute = backStackEntry.toRoute()
                 AddProductScreen(
+                    productId = productId,
+                    windowSizeClass = windowSizeClass,
+                    inventoryViewModel = inventoryViewModel,
                     onBackClick = {
                         navController.popBackStack()
-                    },
-                    windowSizeClass = windowSizeClass,
-                    productId = productId,
-                    inventoryViewModel = inventoryViewModel
+                    }
                 )
             }
 
@@ -197,10 +218,10 @@ fun App() {
                 AddStockScreen(
                     idStock = idStock,
                     inventoryViewModel = inventoryViewModel,
+                    windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()
-                    },
-                    windowSizeClass = windowSizeClass
+                    }
                 )
 
             }

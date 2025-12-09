@@ -304,10 +304,7 @@ private fun SuccessProductContent(
                 isExpanded = name == expandedProductName,
                 onDelete = {},
                 onEdit = {
-                    inventoryViewModel.enableUpdate(
-                        isUpdate = true,
-                        field = HandleProcessField.PRODUCT
-                    )
+                    inventoryViewModel.enableUpdate(isUpdate = true, field = HandleProcessField.PRODUCT)
                     mainViewModel.navigateTo(route = UpdateProductRoute(idProduct = item.product.idProduct))
                 },
                 onToggleExpanded = {
@@ -490,7 +487,11 @@ fun ProductCardActions(
         ) + fadeOut(animationSpec = tween(durationMillis = 300))
     ) {
         SeparatorLine()
-        ActionButtons(onDelete = onDelete, onEdit = onEdit, designTokens = designTokens)
+        ActionButtons(
+            onDelete = onDelete,
+            onEdit = onEdit,
+            designTokens = designTokens
+        )
     }
 }
 

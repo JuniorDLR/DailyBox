@@ -69,18 +69,26 @@ import dailybox.composeapp.generated.resources.ic_calendar
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
+import com.dailybox.management.util.ToastManager
+import com.dailybox.management.util.ToastDurationType
+import org.koin.compose.getKoin
+import androidx.compose.runtime.LaunchedEffect
+
+
 @Composable
 fun ReceiptScreen(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    receiptViewModel: ReceiptViewModel = koinViewModel()
+    receiptViewModel: ReceiptViewModel = koinViewModel(),
+    toastManager: ToastManager = getKoin().get()
 ) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         ReceiptBody(
             onBackClick = onBackClick,
             windowSizeClass = windowSizeClass,
-            receiptViewModel = receiptViewModel
+            receiptViewModel = receiptViewModel,
+            toastManager = toastManager
         )
     }
 }
@@ -89,11 +97,23 @@ fun ReceiptScreen(
 fun ReceiptBody(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    receiptViewModel: ReceiptViewModel
+    receiptViewModel: ReceiptViewModel,
+    toastManager: ToastManager
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var isAddFab by remember { mutableStateOf(value = false) }
     val receiptUIState by receiptViewModel.receiptUIState.collectAsState()
+    
+    var amount by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+
+    LaunchedEffect(receiptUIState.isAddSuccess) {
+        if (receiptUIState.isAddSuccess) {
+            toastManager.showToast("Gasto Agregado Exitosamente", ToastDurationType.SHORT)
+            isAddFab = false
+            receiptViewModel.resetAddSuccess()
+        }
+    }
 
     val listChip = listOf(
         TabItemShared(
@@ -122,32 +142,37 @@ fun ReceiptBody(
     HandledCustomScreen(
         title = "Historial de Gastos",
         content = {
-            item {
-                EmptyFilter(
-                    title = "Aún no tienes gastos.",
-                    designTokens = designTokens
-                )
-            }
-            item {
-                ReceiptItemCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    title = "Gastos de hoy",
-                    primaryInfo = "$300.00",
-                    secondaryInfo = "2 gastos",
-                    isHeader = true,
-                    designTokens = designTokens,
-                )
-            }
-
-            items(count = 100) {
-                ReceiptItemCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    title = "Frijoles",
-                    primaryInfo = "14/05/2023, 02:51 pm",
-                    secondaryInfo = "$200.00",
-                    isHeader = false,
-                    designTokens = designTokens,
-                )
+            if (receiptUIState.filteredExpenses.isEmpty()) {
+                item {
+                    EmptyFilter(
+                        title = "Aún no tienes gastos.",
+                        designTokens = designTokens
+                    )
+                }
+            } else {
+                 item {
+                    ReceiptItemCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = "Total gastos",
+                        primaryInfo = "$${receiptUIState.totalAmount}",
+                        secondaryInfo = "${receiptUIState.filteredExpenses.size} gastos",
+                        isHeader = true,
+                        designTokens = designTokens,
+                    )
+                }
+                
+                items(items = receiptUIState.filteredExpenses) { expense ->
+                     val date = expense.movementDate
+                     val formattedDate = "${date.dayOfMonth}/${date.monthNumber}/${date.year}, ${date.hour}:${date.minute}"
+                    ReceiptItemCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = expense.description,
+                        primaryInfo = formattedDate,
+                        secondaryInfo = "$${expense.expenseAmount}",
+                        isHeader = false,
+                        designTokens = designTokens,
+                    )
+                }
             }
         },
         onBackClick = onBackClick,
@@ -167,6 +192,7 @@ fun ReceiptBody(
         showFloating = true,
         onAdd = {
             isAddFab = !isAddFab
+            receiptViewModel.clearError()
         }
     )
 
@@ -176,16 +202,21 @@ fun ReceiptBody(
             onDismissRequest = {
                 isAddFab = !isAddFab
             },
-            amount = "0.00",
-            onAmountChange = {},
-            description = "",
-            onDescriptionChange = {},
-            onConfirm = {},
+            amount = receiptUIState.receiptFields.amount,
+            onAmountChange = { receiptViewModel.onAmountChange(it) },
+            description = receiptUIState.receiptFields.description,
+            onDescriptionChange = { receiptViewModel.onDescriptionChange(it) },
+            errorMessage = receiptUIState.addButtonError,
+            onConfirm = {
+                receiptViewModel.addExpense()
+
+            },
             onCancel = {
                 isAddFab = !isAddFab
             },
             isLoading = false,
         )
+
     }
 
 }
@@ -298,12 +329,10 @@ fun ReceiptItemCard(
                 )
             }
 
-            // Contenido Derecho (Info Secundaria)
+
             if (isHeader) {
-                // Chip para el contador de gastos
                 Box(
                     modifier = Modifier
-                        // Ajustado el alpha del chip para que sea menos verde
                         .background(
                             color = splashBackground.copy(alpha = 0.10f),
                             shape = RoundedCornerShape(8.dp)
@@ -319,7 +348,7 @@ fun ReceiptItemCard(
                     )
                 }
             } else {
-                // Texto para el monto del item
+
                 Text(
                     text = secondaryInfo,
                     color = secondaryInfoColor,
@@ -514,6 +543,7 @@ fun DialogReceipt(
     onAmountChange: (String) -> Unit,
     description: String,
     onDescriptionChange: (String) -> Unit,
+    errorMessage: String? = null,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     isLoading: Boolean = false,
@@ -579,7 +609,7 @@ fun DialogReceipt(
                     placeholder = "Ej: Pan, frijoles....",
                     onValueChange = onDescriptionChange,
                     isLoading = isLoading,
-                    warningError = null,
+                    warningError = errorMessage,
                     designTokens = designTokens
                 )
             )
@@ -589,6 +619,7 @@ fun DialogReceipt(
                 onConfirm = onConfirm,
                 isLoading = isLoading,
                 designTokens = designTokens,
+                isTwoButton = false
             )
         }
 

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "090b3068cbe8b6aac77cf26db8e37d60",
+    "identityHash": "a6361110258cae32f706158c4cc69eec",
     "entities": [
       {
         "tableName": "admin",
@@ -126,7 +126,7 @@
       },
       {
         "tableName": "expense",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_expense` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `description` TEXT NOT NULL COLLATE NOCASE, `movement_date` INTEGER NOT NULL, `expense_amount` REAL NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_expense` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `description` TEXT NOT NULL, `movement_date` INTEGER NOT NULL, `expense_amount` REAL NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -158,18 +158,7 @@
           "columnNames": [
             "id_expense"
           ]
-        },
-        "indices": [
-          {
-            "name": "index_expense_description",
-            "unique": true,
-            "columnNames": [
-              "description"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_expense_description` ON `${TABLE_NAME}` (`description`)"
-          }
-        ]
+        }
       },
       {
         "tableName": "inventory_movement",
@@ -460,7 +449,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '090b3068cbe8b6aac77cf26db8e37d60')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a6361110258cae32f706158c4cc69eec')"
     ]
   }
 }

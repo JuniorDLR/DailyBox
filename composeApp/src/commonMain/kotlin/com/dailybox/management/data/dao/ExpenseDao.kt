@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.dailybox.management.data.entities.ExpenseEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExpenseDao {
@@ -22,4 +23,7 @@ interface ExpenseDao {
 
     @Query(value="DELETE FROM expense WHERE id_expense=:idExpense")
     suspend fun deleteExpenseById(idExpense:Long)
+
+    @Query("SELECT * FROM expense ORDER BY movement_date DESC")
+    fun getAllExpenses(): Flow<List<ExpenseEntity>>
 }

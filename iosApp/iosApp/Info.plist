@@ -8,6 +8,8 @@
 	<dict>
 		<key>UIImageName</key>
 		<string>Splash</string>
+		<key>UIColorName</key>
+		<string>SplashBackground</string>
 	</dict>
 </dict>
 </plist>

@@ -425,7 +425,8 @@ fun ProductCard(
                     item = TabData.WithProduct(
                         productNameAndVolume = productNameAndVolume,
                         unitPrice = unitPrice?.sellingPrice.toString(),
-                        casePrice = casePrice?.sellingPrice.toString()
+                        casePrice = casePrice?.sellingPrice.toString(),
+                        quantityPerCase = casePrice?.quantityUnits ?: 0
                     ), modifier = Modifier.weight(weight = 1f),
                     designTokens = designTokens
                 )

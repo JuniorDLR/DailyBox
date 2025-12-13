@@ -116,7 +116,7 @@ fun SharedInfo(
 
                 )
                 TypeDesign(
-                    type = "12",
+                    type = item.quantityPerCase.toString(),
                     price = item.casePrice,
                     designTokens = designTokens
                 )

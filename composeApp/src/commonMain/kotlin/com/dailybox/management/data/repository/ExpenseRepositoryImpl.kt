@@ -12,6 +12,10 @@ class ExpenseRepositoryImpl(
         expenseDao.addExpense(expense)
     }
 
+    override suspend fun updateExpense(expense: ExpenseEntity) {
+        expenseDao.updateExpense(expense)
+    }
+
     override fun getAllExpenses(): Flow<List<ExpenseEntity>> {
         return expenseDao.getAllExpenses()
     }

@@ -379,7 +379,7 @@ fun SectionDateSales(
         val datePickerState = rememberDatePickerState(
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return true // Permitir todas las fechas para ventas
+                    return true
                 }
             }
         )

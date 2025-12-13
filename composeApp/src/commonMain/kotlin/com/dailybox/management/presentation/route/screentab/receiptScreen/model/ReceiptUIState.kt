@@ -10,10 +10,14 @@ data class ReceiptUIState(
     val totalAmount: Double = 0.0,
     val addButtonError: String? = null,
     val isAddSuccess: Boolean = false,
-    val receiptFields: ReceiptFields = ReceiptFields()
+    val receiptFields: ReceiptFields = ReceiptFields(),
+    val startDateFilter: String = "",
+    val endDateFilter: String = "",
+    val customFilterError: String? = null
 )
 
 data class ReceiptFields(
+    val id: Long = 0,
     val amount: String = "",
     val description: String = ""
 )
@@ -22,6 +26,7 @@ enum class SelectedChipReceipt {
     ALL,
     THIS_WEEK,
     THIS_MONTH,
-    TODAY
+    TODAY,
+    CUSTOM
 
 }

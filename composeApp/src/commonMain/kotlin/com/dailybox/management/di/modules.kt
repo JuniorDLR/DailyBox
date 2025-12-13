@@ -23,6 +23,7 @@ import com.dailybox.management.domain.user.usecase.SaveSessionUseCase
 import com.dailybox.management.data.repository.ExpenseRepositoryImpl
 import com.dailybox.management.domain.repository.ExpenseRepository
 import com.dailybox.management.domain.usecase.expense.AddExpenseUseCase
+import com.dailybox.management.domain.usecase.expense.UpdateExpenseUseCase
 import com.dailybox.management.domain.usecase.expense.GetExpensesUseCase
 import com.dailybox.management.presentation.authentication.login.LoginViewModel
 import com.dailybox.management.presentation.authentication.signup.SigUpViewModel
@@ -64,6 +65,7 @@ val useCaseModule = module {
     factory<SaleDetailUseCase> { SaleDetailUseCase(salesDetailRepository = get()) }
     factory<BaseOfDebUseCase> { BaseOfDebUseCase(baseOfDebRepository = get()) }
     factory<AddExpenseUseCase> { AddExpenseUseCase(expenseRepository = get()) }
+    factory<UpdateExpenseUseCase> { UpdateExpenseUseCase(expenseRepository = get()) }
     factory<GetExpensesUseCase> { GetExpensesUseCase(expenseRepository = get()) }
 
 

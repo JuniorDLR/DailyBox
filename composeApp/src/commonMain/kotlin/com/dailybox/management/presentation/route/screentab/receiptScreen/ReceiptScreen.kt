@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
@@ -73,13 +75,26 @@ import com.dailybox.management.util.ToastManager
 import com.dailybox.management.util.ToastDurationType
 import org.koin.compose.getKoin
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.CalendarLocale
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerFormatter
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 
 @Composable
 fun ReceiptScreen(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    receiptViewModel: ReceiptViewModel = koinViewModel(),
+    viewModel: ReceiptViewModel = koinViewModel(),
     toastManager: ToastManager = getKoin().get()
 ) {
 
@@ -87,7 +102,7 @@ fun ReceiptScreen(
         ReceiptBody(
             onBackClick = onBackClick,
             windowSizeClass = windowSizeClass,
-            receiptViewModel = receiptViewModel,
+            viewModel = viewModel,
             toastManager = toastManager
         )
     }
@@ -97,21 +112,19 @@ fun ReceiptScreen(
 fun ReceiptBody(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    receiptViewModel: ReceiptViewModel,
+    viewModel: ReceiptViewModel,
     toastManager: ToastManager
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var isAddFab by remember { mutableStateOf(value = false) }
-    val receiptUIState by receiptViewModel.receiptUIState.collectAsState()
-    
-    var amount by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    val receiptUIState by viewModel.receiptUIState.collectAsState()
+
 
     LaunchedEffect(receiptUIState.isAddSuccess) {
         if (receiptUIState.isAddSuccess) {
             toastManager.showToast("Gasto Agregado Exitosamente", ToastDurationType.SHORT)
             isAddFab = false
-            receiptViewModel.resetAddSuccess()
+            viewModel.resetAddSuccess()
         }
     }
 
@@ -119,22 +132,22 @@ fun ReceiptBody(
         TabItemShared(
             isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.TODAY,
             textTab = "Hoy",
-            onClick = { receiptViewModel.selectedChip(chip = SelectedChipReceipt.TODAY) }
+            onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.TODAY) }
         ),
         TabItemShared(
             isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.THIS_WEEK,
             textTab = "Esta Semana",
-            onClick = { receiptViewModel.selectedChip(chip = SelectedChipReceipt.THIS_WEEK) }
+            onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.THIS_WEEK) }
         ),
         TabItemShared(
             isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.THIS_MONTH,
             textTab = "Este Mes",
-            onClick = { receiptViewModel.selectedChip(chip = SelectedChipReceipt.THIS_MONTH) }
+            onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.THIS_MONTH) }
         ),
         TabItemShared(
             isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.ALL,
             textTab = "Todos",
-            onClick = { receiptViewModel.selectedChip(chip = SelectedChipReceipt.ALL) }
+            onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.ALL) }
         ),
 
         )
@@ -171,6 +184,10 @@ fun ReceiptBody(
                         secondaryInfo = "$${expense.expenseAmount}",
                         isHeader = false,
                         designTokens = designTokens,
+                        onDoubleClick = {
+                            viewModel.startEditing(expense)
+                            isAddFab = true
+                        }
                     )
                 }
             }
@@ -179,7 +196,7 @@ fun ReceiptBody(
         contentHeader = {
             FilterCustom(
                 designTokens = designTokens,
-                receiptViewModel = receiptViewModel,
+                viewModel = viewModel,
                 receiptUIState = receiptUIState
             )
             Spacer(modifier = Modifier.padding(vertical = designTokens.spacing.verticalCardContentSpacing))
@@ -192,7 +209,7 @@ fun ReceiptBody(
         showFloating = true,
         onAdd = {
             isAddFab = !isAddFab
-            receiptViewModel.clearError()
+            viewModel.clearError()
         }
     )
 
@@ -203,17 +220,19 @@ fun ReceiptBody(
                 isAddFab = !isAddFab
             },
             amount = receiptUIState.receiptFields.amount,
-            onAmountChange = { receiptViewModel.onAmountChange(it) },
+            onAmountChange = { viewModel.onAmountChange(it) },
             description = receiptUIState.receiptFields.description,
-            onDescriptionChange = { receiptViewModel.onDescriptionChange(it) },
+            onDescriptionChange = { viewModel.onDescriptionChange(it) },
             errorMessage = receiptUIState.addButtonError,
             onConfirm = {
-                receiptViewModel.addExpense()
+                viewModel.addExpense()
 
             },
             onCancel = {
                 isAddFab = !isAddFab
             },
+
+            isEditing = receiptUIState.receiptFields.id != 0L,
             isLoading = false,
         )
 
@@ -224,7 +243,7 @@ fun ReceiptBody(
 @Composable
 fun FilterCustom(
     designTokens: DesignTokens,
-    receiptViewModel: ReceiptViewModel,
+    viewModel: ReceiptViewModel,
     receiptUIState: ReceiptUIState
 ) {
     SharedCardDesign(
@@ -250,7 +269,7 @@ fun FilterCustom(
             ) {
                 PeriodoBox(
                     designTokens = designTokens,
-                    onClick = { receiptViewModel.changeFilterDate() }
+                    onClick = { viewModel.changeFilterDate() }
                 )
             }
 
@@ -263,13 +282,19 @@ fun FilterCustom(
                 FilterDateCustom(
                     designTokens = designTokens,
                     onCancel = {
-                        receiptViewModel.changeFilterDate()
-                    })
+                        viewModel.changeFilterDate()
+                    },
+                    state = receiptUIState,
+                    onStartDateChange = viewModel::onStartDateFilterChange,
+                    onEndDateChange = viewModel::onEndDateFilterChange,
+                    onApply = viewModel::applyCustomDateFilter
+                )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReceiptItemCard(
     modifier: Modifier = Modifier,
@@ -278,7 +303,8 @@ fun ReceiptItemCard(
     secondaryInfo: String,
     isHeader: Boolean = false,
     designTokens: DesignTokens,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onDoubleClick: () -> Unit = {}
 ) {
 
     val cardBackgroundColor: Color =
@@ -301,7 +327,10 @@ fun ReceiptItemCard(
                 border = BorderStroke(width = 1.dp, color = cardBorderColor),
                 shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
             )
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onDoubleClick = onDoubleClick
+            )
             .padding(all = designTokens.spacing.cardPadding)
     ) {
         Row(
@@ -360,8 +389,47 @@ fun ReceiptItemCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterDateCustom(designTokens: DesignTokens, onCancel: () -> Unit) {
+fun FilterDateCustom(
+    designTokens: DesignTokens,
+    onCancel: () -> Unit,
+    state: ReceiptUIState,
+    onStartDateChange: (String) -> Unit,
+    onEndDateChange: (String) -> Unit,
+    onApply: () -> Unit
+) {
+    var showDatePicker by rememberSaveable { mutableStateOf(value = false) }
+    var showError by rememberSaveable { mutableStateOf(value = false) }
+    var editingField by rememberSaveable { mutableStateOf<FilterReceiptField?>(null) }
+
+    val customPickerColors = DatePickerDefaults.colors(
+        containerColor = Color.White,
+        titleContentColor = Color.Black,
+        headlineContentColor = Color.Black,
+        weekdayContentColor = Color.Gray,
+        subheadContentColor = Color.Gray,
+        navigationContentColor = Color.Black,
+        yearContentColor = Color.Black,
+        disabledYearContentColor = Color.LightGray,
+        currentYearContentColor = Color.Black,
+        selectedYearContentColor = Color.White,
+        disabledSelectedYearContentColor = Color.LightGray,
+        selectedYearContainerColor = splashBackground,
+        disabledSelectedYearContainerColor = Color(0xFFE0E0E0),
+        dayContentColor = Color.Black,
+        disabledDayContentColor = Color.LightGray,
+        selectedDayContentColor = Color.White,
+        disabledSelectedDayContentColor = Color.LightGray,
+        selectedDayContainerColor = splashBackground,
+        disabledSelectedDayContainerColor = Color(0xFFE0E0E0),
+        todayContentColor = splashBackground,
+        todayDateBorderColor = splashBackground,
+        dayInSelectionRangeContainerColor = splashBackground.copy(alpha = 0.12f),
+        dayInSelectionRangeContentColor = splashBackground,
+        dividerColor = Color(0xFFBDBDBD),
+    )
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
@@ -375,40 +443,163 @@ fun FilterDateCustom(designTokens: DesignTokens, onCancel: () -> Unit) {
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = "",
+                    value = state.startDateFilter,
                     text = "Fecha inicio",
                     placeholder = "dd/mm/aaaa",
                     onValueChange = {},
                     isLoading = false,
                     warningError = null,
                     trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onClick = {
+                        editingField = FilterReceiptField.START_DATE
+                        showDatePicker = true
+                    },
+                    isFilterMovement = true
                 )
             )
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = "",
+                    value = state.endDateFilter,
                     text = "Fecha fin",
                     placeholder = "dd/mm/aaaa",
                     onValueChange = {},
                     isLoading = false,
                     warningError = null,
                     trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onClick = {
+                        editingField = FilterReceiptField.END_DATE
+                        showDatePicker = true
+                    },
+                    isFilterMovement = true
                 )
+            )
+        }
+        
+        if (state.customFilterError != null) {
+            Text(
+                text = state.customFilterError,
+                color = Color.Red,
+                fontSize = designTokens.typography.textSmall,
+                modifier = Modifier.padding(start = 4.dp)
             )
         }
 
         ButtonReceipt(
             onCancel = onCancel,
-            onConfirm = {},
+            onConfirm = onApply,
             designTokens = designTokens
         )
 
 
     }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return true
+                }
+            }
+        )
+
+        DatePickerDialog(
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            ),
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val selectedMillis = datePickerState.selectedDateMillis
+                        val formattedDate = formatMillisToSpanish(selectedMillis)
+                        if (formattedDate != null && editingField != null) {
+                             when (editingField) {
+                                FilterReceiptField.START_DATE -> onStartDateChange(formattedDate)
+                                FilterReceiptField.END_DATE -> onEndDateChange(formattedDate)
+                                null -> {}
+                            }
+                            showDatePicker = false
+                            showError = false
+                        } else {
+                            showDatePicker = false
+                        }
+                    }
+                ) {
+                    Text(
+                        text = "Seleccionar", color = splashBackground,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = designTokens.typography.bodyFontSize,
+                        fontFamily = FontFamily.SansSerif,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(
+                        text = "Cancelar",
+                        color = Color.Black,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = designTokens.typography.bodyFontSize,
+                        fontFamily = FontFamily.SansSerif,
+                    )
+                }
+            },
+            colors = customPickerColors
+        ) {
+            Column(
+                modifier = Modifier.padding(all = designTokens.spacing.contentSpacing),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+            ) {
+                DatePicker(
+                    title = null,
+                    dateFormatter = object : DatePickerFormatter {
+                        override fun formatDate(
+                            dateMillis: Long?,
+                            locale: CalendarLocale,
+                            forContentDescription: Boolean
+                        ): String? {
+                            return formatMillisToSpanish(dateMillis)
+                        }
+
+                        override fun formatMonthYear(
+                            monthMillis: Long?,
+                            locale: CalendarLocale
+                        ): String? {
+                            return formatMillisToMonthYear(monthMillis)
+                        }
+                    },
+                    state = datePickerState,
+                    headline = {
+                        Text(
+                            text = "Selecciona una fecha o escríbela",
+                            fontWeight = FontWeight.Medium,
+                            fontSize = designTokens.typography.bodyFontSize,
+                            fontFamily = FontFamily.SansSerif,
+                            color = Color.Black
+                        )
+                    },
+                    modifier = Modifier,
+                    colors = customPickerColors
+                )
+
+                if (showError) {
+                    Text(
+                        text = "La fecha seleccionada no es válida. Por favor elige una fecha correcta.",
+                        color = Color.Red,
+                        fontSize = designTokens.typography.textSmall,
+                        fontFamily = FontFamily.SansSerif
+                    )
+                }
+            }
+        }
+    }
 }
+
 
 
 @Composable
@@ -547,6 +738,7 @@ fun DialogReceipt(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     isLoading: Boolean = false,
+    isEditing: Boolean = false
 ) {
     Dialog(
         onDismissRequest = onDismissRequest, properties = DialogProperties(
@@ -572,7 +764,7 @@ fun DialogReceipt(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Agregar Gasto",
+                    text = if (isEditing) "Editar Gasto" else "Agregar Gasto",
                     fontFamily = FontFamily.SansSerif,
                     fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold,
@@ -619,10 +811,31 @@ fun DialogReceipt(
                 onConfirm = onConfirm,
                 isLoading = isLoading,
                 designTokens = designTokens,
-                isTwoButton = false
+                isTwoButton = false,
+                buttonText = if (isEditing) "Guardar Cambios" else "Aplicar Cambios"
             )
         }
 
     }
 
+}
+
+private enum class FilterReceiptField {
+    START_DATE, END_DATE
+}
+
+private fun formatMillisToSpanish(millis: Long?): String? {
+    if (millis == null) return null
+    val date = Instant.fromEpochMilliseconds(millis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+            "${date.monthNumber.toString().padStart(2, '0')}/" +
+            "${date.year}"
+}
+
+private fun formatMillisToMonthYear(millis: Long?): String? {
+    if (millis == null) return null
+    val date = Instant.fromEpochMilliseconds(millis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
 }

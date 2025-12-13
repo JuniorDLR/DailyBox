@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.ExpenseEntity
 import com.dailybox.management.domain.usecase.expense.AddExpenseUseCase
 import com.dailybox.management.domain.usecase.expense.GetExpensesUseCase
+import com.dailybox.management.domain.usecase.expense.UpdateExpenseUseCase
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.ReceiptUIState
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.SelectedChipReceipt
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,9 +17,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.LocalDate
 
 class ReceiptViewModel(
     private val addExpenseUseCase: AddExpenseUseCase,
+    private val updateExpenseUseCase: UpdateExpenseUseCase,
     private val getExpensesUseCase: GetExpensesUseCase
 ) : ViewModel() {
 
@@ -56,6 +59,7 @@ class ReceiptViewModel(
         val currentState = _receiptUIState.value
         val amount = currentState.receiptFields.amount
         val description = currentState.receiptFields.description
+        val id = currentState.receiptFields.id
 
         viewModelScope.launch {
             try {
@@ -71,11 +75,16 @@ class ReceiptViewModel(
 
                 val currentDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
                 val expense = ExpenseEntity(
+                    id = id,
                     description = description,
                     expenseAmount = expenseAmount,
                     movementDate = currentDateTime
                 )
-                addExpenseUseCase(expense)
+                if (id == 0L) {
+                    addExpenseUseCase(expense)
+                } else {
+                    updateExpenseUseCase(expense)
+                }
                 _receiptUIState.update { it.copy(addButtonError = null, isAddSuccess = true) }
             } catch (e: Exception) {
                 if (e.message?.contains("CONSTRAINT") == true || e::class.simpleName?.contains("Constraint") == true) {
@@ -91,7 +100,7 @@ class ReceiptViewModel(
         _receiptUIState.update { 
             it.copy(
                 isAddSuccess = false,
-                receiptFields = it.receiptFields.copy(amount = "", description = "") // Reset fields here
+                receiptFields = it.receiptFields.copy(id = 0, amount = "", description = "") // Reset fields here
             ) 
         }
     }
@@ -128,6 +137,18 @@ class ReceiptViewModel(
                      it.movementDate.month == today.month && it.movementDate.year == today.year
                  }
             }
+            SelectedChipReceipt.CUSTOM -> {
+                val startDate = parseDate(currentState.startDateFilter)
+                val endDate = parseDate(currentState.endDateFilter)
+                if (startDate != null && endDate != null) {
+                    allExpenses.filter {
+                        val expenseDate = it.movementDate.date
+                        expenseDate in startDate..endDate
+                    }
+                } else {
+                    allExpenses // Fallback if parsing fails unexpectedly
+                }
+            }
         }
         
         val total = filtered.sumOf { it.expenseAmount }
@@ -143,6 +164,71 @@ class ReceiptViewModel(
     fun changeFilterDate() {
         _receiptUIState.update { state ->
             state.copy(showFilterCustom = !state.showFilterCustom)
+        }
+    }
+
+    fun startEditing(expense: ExpenseEntity) {
+        _receiptUIState.update {
+            it.copy(
+                receiptFields = it.receiptFields.copy(
+                    id = expense.id,
+                    amount = expense.expenseAmount.toString(),
+                    description = expense.description
+                )
+            )
+    }
+    }
+
+    fun onStartDateFilterChange(date: String) {
+        _receiptUIState.update {
+            it.copy(startDateFilter = date, customFilterError = null)
+        }
+    }
+
+    fun onEndDateFilterChange(date: String) {
+        _receiptUIState.update {
+            it.copy(endDateFilter = date, customFilterError = null)
+        }
+    }
+
+    fun applyCustomDateFilter() {
+        val currentState = _receiptUIState.value
+        val startDateStr = currentState.startDateFilter
+        val endDateStr = currentState.endDateFilter
+
+        val startDate = parseDate(startDateStr)
+        val endDate = parseDate(endDateStr)
+
+        if (startDate == null || endDate == null) {
+            _receiptUIState.update { it.copy(customFilterError = "Formato inválido (dd/mm/aaaa)") }
+            return
+        }
+
+        if (startDate > endDate) {
+            _receiptUIState.update { it.copy(customFilterError = "Fecha inicio debe ser menor a fin") }
+            return
+        }
+
+        _receiptUIState.update { 
+            it.copy(
+                selectedChipReceipt = SelectedChipReceipt.CUSTOM,
+                showFilterCustom = false // Hide filter panel after applying
+            ) 
+        }
+        filterExpenses()
+    }
+
+    private fun parseDate(dateStr: String): LocalDate? {
+        // Simple parser for dd/MM/yyyy
+        val parts = dateStr.split("/")
+        if (parts.size != 3) return null
+        return try {
+            val day = parts[0].toInt()
+            val month = parts[1].toInt()
+            val year = parts[2].toInt()
+            LocalDate(year, month, day)
+        } catch (e: Exception) {
+            null
         }
     }
 

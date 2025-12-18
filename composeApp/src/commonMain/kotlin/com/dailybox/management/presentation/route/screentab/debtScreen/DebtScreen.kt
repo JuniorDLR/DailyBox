@@ -43,6 +43,7 @@ import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
 import com.dailybox.management.presentation.route.shared.ChipDesign
 import com.dailybox.management.presentation.route.shared.SelectedCard
@@ -84,6 +85,7 @@ fun DebtBody(
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
     val filterDebt by debtViewModel.filterDebt.collectAsState()
+    val isLoading = debtUIState.processState == ProcessState.Loading
 
     Column(
         modifier = Modifier
@@ -119,40 +121,48 @@ fun DebtBody(
     }
 
 
-    if (debtUIState.showDialog) {
-        val isLoading = debtUIState.processState == ProcessState.Loading
-        AddDebtorDialog(
-            onDismissRequest = {
-                debtViewModel.showDialog(showDialog = false)
-            },
-            name = debtUIState.debtsFields.firstName,
-            onNameChange = { newValue ->
-                debtViewModel.onValueChanged(
-                    newValue = newValue,
-                    field = DebtsField.FIRST_NAME
-                )
-            },
-            lastName = debtUIState.debtsFields.lastName,
-            onLastNameChange = { newValue ->
-                debtViewModel.onValueChanged(
-                    newValue = newValue,
-                    field = DebtsField.LAST_NAME
-                )
-            },
-            onConfirm = {
-                debtViewModel.insertDebt {
-                    debtViewModel.showDialog(showDialog = false)
-                }
-            },
-            onCancel = {
-                debtViewModel.showDialog(showDialog = false)
-            },
-            isLoading = isLoading,
-            nameError = debtUIState.debtsFields.firstNameError,
-            lastNameError = debtUIState.debtsFields.lastNameError,
-            designTokens = designTokens
-        )
+
+
+    when (debtUIState.handleButtonDebt) {
+        HandledButtonDebt.IDL -> {}
+        HandledButtonDebt.ADD -> {
+            UpsertDebtDialog(
+                onDismissRequest = {
+                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                },
+                name = debtUIState.debtsFields.firstName,
+                onNameChange = { newValue ->
+                    debtViewModel.onValueChanged(
+                        newValue = newValue,
+                        field = DebtsField.FIRST_NAME
+                    )
+                },
+                lastName = debtUIState.debtsFields.lastName,
+                onLastNameChange = { newValue ->
+                    debtViewModel.onValueChanged(
+                        newValue = newValue,
+                        field = DebtsField.LAST_NAME
+                    )
+                },
+                onConfirm = {
+                    debtViewModel.upsertDebt {
+                        debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                    }
+                },
+                onCancel = {
+                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                },
+                isLoading = isLoading,
+                nameError = debtUIState.debtsFields.firstNameError,
+                lastNameError = debtUIState.debtsFields.lastNameError,
+                designTokens = designTokens
+            )
+        }
+
+        HandledButtonDebt.EDIT -> {}
+        HandledButtonDebt.DISMISS -> {}
     }
+
 
 }
 
@@ -190,7 +200,7 @@ fun FilterDebt(
 }
 
 @Composable
-fun AddDebtorDialog(
+fun UpsertDebtDialog(
     onDismissRequest: () -> Unit,
     name: String,
     onNameChange: (String) -> Unit,
@@ -201,7 +211,8 @@ fun AddDebtorDialog(
     isLoading: Boolean = false,
     nameError: String? = null,
     lastNameError: String? = null,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    isUpdate: Boolean = false
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -216,7 +227,10 @@ fun AddDebtorDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = designTokens.spacing.dialogPadding)
-                .background(color = Color.White, shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape))
+                .background(
+                    color = Color.White,
+                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+                )
                 .padding(all = designTokens.spacing.dialogPadding)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
@@ -227,7 +241,7 @@ fun AddDebtorDialog(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Agregar Moroso",
+                    text = if (isUpdate) "Editar Moroso" else "Agregar Moroso",
                     fontFamily = FontFamily.SansSerif,
                     fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold,
@@ -271,6 +285,7 @@ fun AddDebtorDialog(
             )
 
             SectionButton(
+                buttonText = if (isUpdate) "Editar Moroso" else "Agregar Moroso",
                 onCancel = onCancel,
                 onConfirm = onConfirm,
                 isLoading = isLoading,

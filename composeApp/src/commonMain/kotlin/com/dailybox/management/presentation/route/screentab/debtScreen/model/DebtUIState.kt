@@ -5,20 +5,21 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 
 data class DebtUIState(
     val searchName: String = "",
-    val showDialog: Boolean = false,
     val isUpdate: Boolean = false,
     val debtsFields: DebtsFields = DebtsFields(),
     val selectedChipDebt: SelectedChipDebt = SelectedChipDebt.ALL,
     val processState: ProcessState = ProcessState.Idle,
     val uiState: UiState = UiState.LOADING,
+    val handleButtonDebt: HandledButtonDebt = HandledButtonDebt.IDL,
     val debtDetails: List<DebtItem> = emptyList(),
     val debtDetailTotal: Double = 0.0,
     val debtDetailActiveCount: Int = 0
 )
 
 
-
 data class DebtsFields(
+    val idDebt: Long? = null,
+    val fullName: String = "",
     val firstName: String = "",
     val firstNameError: String? = null,
     val lastName: String = "",
@@ -35,6 +36,13 @@ enum class DebtsField {
     FIRST_NAME,
     LAST_NAME,
     SEARCH
+}
+
+enum class HandledButtonDebt {
+    IDL,
+    ADD,
+    EDIT,
+    DISMISS
 }
 
 data class DebtCounts(

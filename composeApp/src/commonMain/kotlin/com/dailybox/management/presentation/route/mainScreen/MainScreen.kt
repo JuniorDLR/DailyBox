@@ -75,6 +75,7 @@ import com.dailybox.management.presentation.route.screentab.dashboardScreen.Dash
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.TopSellingProductsDialogContent
 import com.dailybox.management.presentation.route.screentab.debtScreen.DebtScreen
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.InventoryScreen
 import com.dailybox.management.presentation.route.screentab.profileScreen.ProfileScreen
 import com.dailybox.management.presentation.route.screentab.reportScreen.ReportsScreen
@@ -277,7 +278,7 @@ fun CompactLayout(
                         }
 
                         DEBT -> {
-                            debtViewModel.showDialog(showDialog = true)
+                            debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.ADD)
                         }
 
                         else -> {}
@@ -449,7 +450,7 @@ fun ExpandedLayout(
                                     }
 
                                     DEBT -> {
-                                        debtViewModel.showDialog(showDialog = true)
+                                        debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.ADD)
                                     }
 
 

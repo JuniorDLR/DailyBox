@@ -25,9 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtItem
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
@@ -66,6 +69,7 @@ fun DetailDebtBody(
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
     val isUpdate = debtUIState.isUpdate
+    val isLoading = debtUIState.processState == ProcessState.Loading
 
     LaunchedEffect(isUpdate && idDebt != null) {
         debtViewModel.restoreToField(idDebt = idDebt)
@@ -119,26 +123,76 @@ fun DetailDebtBody(
         contentHeader = {
             DetailDebtHeader(
                 debtUIState = debtUIState,
-                designTokens = designTokens
+                designTokens = designTokens,
+                onClick = {
+                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.EDIT)
+                }
             )
             DebtHistorySection()
         },
         designTokens = designTokens,
     )
+
+
+    when (debtUIState.handleButtonDebt) {
+        HandledButtonDebt.IDL -> {}
+        HandledButtonDebt.ADD -> {}
+        HandledButtonDebt.EDIT -> {
+            UpsertDebtDialog(
+                isUpdate = true,
+                onDismissRequest = {
+                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                },
+                name = debtUIState.debtsFields.firstName,
+                onNameChange = { newValue ->
+                    debtViewModel.onValueChanged(
+                        newValue = newValue,
+                        field = DebtsField.FIRST_NAME
+                    )
+                },
+                lastName = debtUIState.debtsFields.lastName,
+                onLastNameChange = { newValue ->
+                    debtViewModel.onValueChanged(
+                        newValue = newValue,
+                        field = DebtsField.LAST_NAME
+                    )
+                },
+                onConfirm = {
+                    debtViewModel.upsertDebt(isUpdate = true) {
+                        debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                    }
+                },
+                onCancel = {
+                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.DISMISS)
+                },
+                isLoading = isLoading,
+                nameError = debtUIState.debtsFields.firstNameError,
+                lastNameError = debtUIState.debtsFields.lastNameError,
+                designTokens = designTokens
+            )
+        }
+
+        HandledButtonDebt.DISMISS -> {}
+    }
 }
 
 
 @Composable
 fun DetailDebtHeader(
     designTokens: DesignTokens,
-    debtUIState: DebtUIState
+    debtUIState: DebtUIState,
+    onClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        HeaderCardDetail(debtUIState = debtUIState, designTokens = designTokens)
+        HeaderCardDetail(
+            debtUIState = debtUIState,
+            designTokens = designTokens,
+            onClick = onClick
+        )
         if (debtUIState.debtDetailActiveCount > 0) {
             MarkAllAsPaidButton()
         }
@@ -327,7 +381,8 @@ fun PayButton(
 @Composable
 fun HeaderCardDetail(
     designTokens: DesignTokens,
-    debtUIState: DebtUIState
+    debtUIState: DebtUIState,
+    onClick: () -> Unit,
 ) {
 
     val isClient = true
@@ -352,7 +407,7 @@ fun HeaderCardDetail(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "${debtUIState.debtsFields.firstName} ${debtUIState.debtsFields.lastName}",
+                        text = debtUIState.debtsFields.fullName,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black
@@ -367,7 +422,7 @@ fun HeaderCardDetail(
                 }
 
                 TextButton(
-                    onClick = { },
+                    onClick = onClick,
                     contentPadding = PaddingValues(
                         horizontal = 8.dp,
                         vertical = 4.dp

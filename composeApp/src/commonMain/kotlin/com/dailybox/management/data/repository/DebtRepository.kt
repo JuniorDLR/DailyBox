@@ -13,6 +13,9 @@ class DebtRepository(
     suspend fun addDebtor(debtorEntity: DebtorEntity) =
         debtorDao.addDebtor(debtorEntity = debtorEntity)
 
+    suspend fun updateDebtor(debtorEntity: DebtorEntity) =
+        debtorDao.updateDebtor(debtorEntity = debtorEntity)
+
     fun getDebt(): Flow<List<DebtUI>> = debtorDao.getDebt()
 
     fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>> =

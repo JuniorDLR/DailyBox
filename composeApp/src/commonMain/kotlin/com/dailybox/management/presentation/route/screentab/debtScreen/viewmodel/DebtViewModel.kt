@@ -12,6 +12,7 @@ import com.dailybox.management.presentation.route.screentab.debtScreen.model.Deb
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField.*
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -71,6 +72,8 @@ class DebtViewModel(
                                 _debtUIState.update {
                                     it.copy(
                                         debtsFields = it.debtsFields.copy(
+                                            idDebt = debt.debtor.id,
+                                            fullName= "${debt.debtor.firstName} ${debt.debtor.lastName}",
                                             firstName = debt.debtor.firstName,
                                             lastName = debt.debtor.lastName
                                         )
@@ -83,31 +86,33 @@ class DebtViewModel(
 
                 launch {
                     debtUseCase.getDebtDetails(debtorId = idDebt.idDebt).collect { details ->
-                            
-                            val activeCount = details.count { it.isPaid == false }
-                            val totalActiveDebt = details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
-                            
-                            val historyItems = details.map { item ->
-                                val date = kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
+
+                        val activeCount = details.count { it.isPaid == false }
+                        val totalActiveDebt =
+                            details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
+
+                        val historyItems = details.map { item ->
+                            val date =
+                                kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
                                     .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                                val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
-                                DebtItem(
-                                    product = "${item.productName} ${item.productMeasure}",
-                                    quantity = item.quantity ?: 0,
-                                    date = dateStr,
-                                    total = item.total ?: 0.0,
+                            val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
+                            DebtItem(
+                                product = "${item.productName} ${item.productMeasure}",
+                                quantity = item.quantity ?: 0,
+                                date = dateStr,
+                                total = item.total ?: 0.0,
 
                                 )
-                            }
-
-                            _debtUIState.update {
-                                it.copy(
-                                    debtDetails = historyItems,
-                                    debtDetailTotal = totalActiveDebt,
-                                    debtDetailActiveCount = activeCount
-                                )
-                            }
                         }
+
+                        _debtUIState.update {
+                            it.copy(
+                                debtDetails = historyItems,
+                                debtDetailTotal = totalActiveDebt,
+                                debtDetailActiveCount = activeCount
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -167,8 +172,12 @@ class DebtViewModel(
         _debtUIState.update { it.copy(selectedChipDebt = chipDebt) }
     }
 
-    fun showDialog(showDialog: Boolean) {
-        _debtUIState.update { it.copy(showDialog = showDialog) }
+    fun showDialog(handledButtonDebt: HandledButtonDebt) {
+        _debtUIState.update { debtUIState ->
+            debtUIState.copy(
+                handleButtonDebt = handledButtonDebt
+            )
+        }
     }
 
     fun onValueChanged(newValue: String, field: DebtsField) {
@@ -198,9 +207,11 @@ class DebtViewModel(
         }
     }
 
-    fun insertDebt(onSuccess: () -> Unit) {
+    fun upsertDebt(isUpdate: Boolean = false, onSuccess: () -> Unit) {
         viewModelScope.launch {
             val currentState = _debtUIState.value.debtsFields
+
+            val idDebt = currentState.idDebt
             val firstName = currentState.firstName
             val lastName = currentState.lastName
 
@@ -227,12 +238,16 @@ class DebtViewModel(
 
             try {
                 val debtModel = DebtModel(
-                    id = 0,
+                    id = idDebt ?: 0,
                     firstName = firstName.trim().lowercase(),
                     lastName = lastName.trim().lowercase()
                 )
                 setProcessState(ProcessState.Idle)
-                debtUseCase.addDebtor(debtModel)
+                if (isUpdate) {
+                    debtUseCase.updateDebtor(debtModel)
+                } else {
+                    debtUseCase.addDebtor(debtModel)
+                }
                 clearDebtFields()
                 onSuccess()
 

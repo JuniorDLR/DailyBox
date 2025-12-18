@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -202,91 +204,83 @@ fun AddDebtorDialog(
     designTokens: DesignTokens
 ) {
     Dialog(
-        onDismissRequest = onDismissRequest, properties = DialogProperties(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(
             dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false
         )
     ) {
 
-        LazyColumn(
+        Column(
             modifier = Modifier
-                .padding(horizontal = designTokens.spacing.dialogPadding)
                 .fillMaxWidth()
-                .background(
-                    color = Color.White,
-                    shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
-                )
-                .padding(all = designTokens.spacing.dialogPadding),
+                .padding(horizontal = designTokens.spacing.dialogPadding)
+                .background(color = Color.White, shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape))
+                .padding(all = designTokens.spacing.dialogPadding)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         ) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Agregar Moroso",
-                        fontFamily = FontFamily.SansSerif,
-                        fontSize = designTokens.typography.headerTitleFontSize,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                        modifier = Modifier.weight(weight = 1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Agregar Moroso",
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = designTokens.typography.headerTitleFontSize,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    modifier = Modifier.weight(weight = 1f)
+                )
+                IconButton(onClick = onDismissRequest) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Cerrar Diálogo",
+                        tint = Color.Gray
                     )
-                    IconButton(onClick = onDismissRequest) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Cerrar Diálogo",
-                            tint = Color.Gray
-                        )
-                    }
                 }
             }
 
-            item {
-                CustomOutlinedTextField(
-                    textFieldData = TextFieldData(
-                        modifier = Modifier.fillMaxWidth(),
-                        value = name,
-                        text = "Nombre",
-                        placeholder = "Ingrese el nombre",
-                        onValueChange = onNameChange,
-                        isLoading = isLoading,
-                        warningError = nameError,
-                        designTokens = designTokens
-                    )
-                )
-            }
-            item {
-
-                CustomOutlinedTextField(
-                    textFieldData = TextFieldData(
-                        modifier = Modifier.fillMaxWidth(),
-                        value = lastName,
-                        text = "Apellido",
-                        placeholder = "Ingrese el apellido",
-                        onValueChange = onLastNameChange,
-                        isLoading = isLoading,
-                        warningError = lastNameError,
-                        designTokens = designTokens,
-                        imeAction = ImeAction.Done
-                    )
-                )
-            }
-
-            item {
-                SectionButton(
-                    onCancel = onCancel,
-                    onConfirm = onConfirm,
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = name,
+                    text = "Nombre",
+                    placeholder = "Ingrese el nombre",
+                    onValueChange = onNameChange,
                     isLoading = isLoading,
-                    designTokens = designTokens,
+                    warningError = nameError,
+                    designTokens = designTokens
                 )
-            }
+            )
+
+            CustomOutlinedTextField(
+                textFieldData = TextFieldData(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = lastName,
+                    text = "Apellido",
+                    placeholder = "Ingrese el apellido",
+                    onValueChange = onLastNameChange,
+                    isLoading = isLoading,
+                    warningError = lastNameError,
+                    designTokens = designTokens,
+                    imeAction = ImeAction.Done
+                )
+            )
+
+            SectionButton(
+                onCancel = onCancel,
+                onConfirm = onConfirm,
+                isLoading = isLoading,
+                isTwoButton = false,
+                designTokens = designTokens,
+            )
         }
     }
-
 }
+
 
 @Composable
 fun CardDebtDesign(

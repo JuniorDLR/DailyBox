@@ -115,13 +115,12 @@ import dailybox.composeapp.generated.resources.tab_sales
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    debtViewModel: DebtViewModel = koinViewModel(),
+    debtViewModel: DebtViewModel,
     inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel

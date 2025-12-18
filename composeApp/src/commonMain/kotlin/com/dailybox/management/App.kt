@@ -103,7 +103,8 @@ fun App() {
                 MainScreen(
                     windowSizeClass = windowSizeClass,
                     mainViewModel = mainViewModel,
-                    inventoryViewModel = inventoryViewModel
+                    inventoryViewModel = inventoryViewModel,
+                    debtViewModel = debtViewModel
                 )
             }
             composable(route = AppScreen.DebtScreen.route) {

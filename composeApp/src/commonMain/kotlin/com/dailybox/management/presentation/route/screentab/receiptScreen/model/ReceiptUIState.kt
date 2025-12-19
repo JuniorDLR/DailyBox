@@ -3,17 +3,31 @@ package com.dailybox.management.presentation.route.screentab.receiptScreen.model
 import com.dailybox.management.data.entities.ExpenseEntity
 
 data class ReceiptUIState(
-    val selectedChipReceipt: SelectedChipReceipt = SelectedChipReceipt.TODAY,
-    val showFilterCustom: Boolean = false,
+    val dataState: ReceiptDataState = ReceiptDataState(),
+    val filterState: ReceiptFilterState = ReceiptFilterState(),
+    val formState: ReceiptFormState = ReceiptFormState()
+)
+
+data class ReceiptDataState(
     val expenses: List<ExpenseEntity> = emptyList(),
     val filteredExpenses: List<ExpenseEntity> = emptyList(),
-    val totalAmount: Double = 0.0,
-    val addButtonError: String? = null,
-    val isAddSuccess: Boolean = false,
-    val receiptFields: ReceiptFields = ReceiptFields(),
-    val startDateFilter: String = "",
-    val endDateFilter: String = "",
-    val customFilterError: String? = null
+    val totalAmount: Double = 0.0
+)
+
+data class ReceiptFilterState(
+    val selectedChip: SelectedChipReceipt = SelectedChipReceipt.TODAY,
+    val showCustomRange: Boolean = false,
+    val startDate: String = "",
+    val endDate: String = "",
+    val error: String? = null,
+
+)
+
+data class ReceiptFormState(
+    val fields: ReceiptFields = ReceiptFields(),
+    val expenseAmountError: String? = null,
+    val descriptionError: String? = null,
+    val isAddSuccess: Boolean = false
 )
 
 data class ReceiptFields(

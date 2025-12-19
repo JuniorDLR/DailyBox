@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -118,10 +119,12 @@ fun ReceiptBody(
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var isAddFab by remember { mutableStateOf(value = false) }
     val receiptUIState by viewModel.receiptUIState.collectAsState()
+    val selectedChip = receiptUIState.filterState.selectedChip
+    val isAddSuccess = receiptUIState.formState.isAddSuccess
 
 
-    LaunchedEffect(receiptUIState.isAddSuccess) {
-        if (receiptUIState.isAddSuccess) {
+    LaunchedEffect(isAddSuccess) {
+        if (isAddSuccess) {
             toastManager.showToast("Gasto Agregado Exitosamente", ToastDurationType.SHORT)
             isAddFab = false
             viewModel.resetAddSuccess()
@@ -130,22 +133,22 @@ fun ReceiptBody(
 
     val listChip = listOf(
         TabItemShared(
-            isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.TODAY,
+            isSelected = selectedChip == SelectedChipReceipt.TODAY,
             textTab = "Hoy",
             onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.TODAY) }
         ),
         TabItemShared(
-            isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.THIS_WEEK,
+            isSelected = selectedChip == SelectedChipReceipt.THIS_WEEK,
             textTab = "Esta Semana",
             onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.THIS_WEEK) }
         ),
         TabItemShared(
-            isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.THIS_MONTH,
+            isSelected = selectedChip == SelectedChipReceipt.THIS_MONTH,
             textTab = "Este Mes",
             onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.THIS_MONTH) }
         ),
         TabItemShared(
-            isSelected = receiptUIState.selectedChipReceipt == SelectedChipReceipt.ALL,
+            isSelected = selectedChip == SelectedChipReceipt.ALL,
             textTab = "Todos",
             onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.ALL) }
         ),
@@ -155,7 +158,7 @@ fun ReceiptBody(
     HandledCustomScreen(
         title = "Historial de Gastos",
         content = {
-            if (receiptUIState.filteredExpenses.isEmpty()) {
+            if (receiptUIState.dataState.filteredExpenses.isEmpty()) {
                 item {
                     EmptyFilter(
                         title = "Aún no tienes gastos.",
@@ -163,20 +166,21 @@ fun ReceiptBody(
                     )
                 }
             } else {
-                 item {
+                item {
                     ReceiptItemCard(
                         modifier = Modifier.fillMaxWidth(),
                         title = "Total gastos",
-                        primaryInfo = "$${receiptUIState.totalAmount}",
-                        secondaryInfo = "${receiptUIState.filteredExpenses.size} gastos",
+                        primaryInfo = "$${receiptUIState.dataState.totalAmount}",
+                        secondaryInfo = "${receiptUIState.dataState.filteredExpenses.size} gastos",
                         isHeader = true,
                         designTokens = designTokens,
                     )
                 }
-                
-                items(items = receiptUIState.filteredExpenses) { expense ->
-                     val date = expense.movementDate
-                     val formattedDate = "${date.dayOfMonth}/${date.monthNumber}/${date.year}, ${date.hour}:${date.minute}"
+
+                items(items = receiptUIState.dataState.filteredExpenses) { expense ->
+                    val date = expense.movementDate
+                    val formattedDate =
+                        "${date.dayOfMonth}/${date.monthNumber}/${date.year}, ${date.hour}:${date.minute}"
                     ReceiptItemCard(
                         modifier = Modifier.fillMaxWidth(),
                         title = expense.description,
@@ -219,11 +223,14 @@ fun ReceiptBody(
             onDismissRequest = {
                 isAddFab = !isAddFab
             },
-            amount = receiptUIState.receiptFields.amount,
+            amount = receiptUIState.formState.fields.amount,
             onAmountChange = { viewModel.onAmountChange(it) },
-            description = receiptUIState.receiptFields.description,
+            description = receiptUIState.formState.fields.description,
             onDescriptionChange = { viewModel.onDescriptionChange(it) },
-            errorMessage = receiptUIState.addButtonError,
+            errorMessage = Pair(
+                first = receiptUIState.formState.expenseAmountError,
+                second = receiptUIState.formState.descriptionError
+            ),
             onConfirm = {
                 viewModel.addExpense()
 
@@ -232,7 +239,7 @@ fun ReceiptBody(
                 isAddFab = !isAddFab
             },
 
-            isEditing = receiptUIState.receiptFields.id != 0L,
+            isEditing = receiptUIState.formState.fields.id != 0L,
             isLoading = false,
         )
 
@@ -246,6 +253,7 @@ fun FilterCustom(
     viewModel: ReceiptViewModel,
     receiptUIState: ReceiptUIState
 ) {
+    val showCustomRange = receiptUIState.filterState.showCustomRange
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         designTokens = designTokens
@@ -263,7 +271,7 @@ fun FilterCustom(
 
 
             AnimatedVisibility(
-                visible = !receiptUIState.showFilterCustom,
+                visible = !showCustomRange,
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
@@ -275,7 +283,7 @@ fun FilterCustom(
 
 
             AnimatedVisibility(
-                visible = receiptUIState.showFilterCustom,
+                visible = showCustomRange,
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
@@ -314,7 +322,8 @@ fun ReceiptItemCard(
     val titleFontWeight: FontWeight = if (isHeader) FontWeight.Medium else FontWeight.SemiBold
     val primaryInfoColor: Color = if (isHeader) splashBackground else Color.Gray
     val primaryInfoFontWeight: FontWeight = if (isHeader) FontWeight.Bold else FontWeight.Normal
-    val primaryInfoFontSize = if (isHeader) designTokens.typography.headerTitleFontSize else designTokens.typography.textSmall
+    val primaryInfoFontSize =
+        if (isHeader) designTokens.typography.headerTitleFontSize else designTokens.typography.textSmall
     val secondaryInfoColor: Color = splashBackground
 
 
@@ -443,7 +452,7 @@ fun FilterDateCustom(
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = state.startDateFilter,
+                    value = state.filterState.startDate,
                     text = "Fecha inicio",
                     placeholder = "dd/mm/aaaa",
                     onValueChange = {},
@@ -461,7 +470,7 @@ fun FilterDateCustom(
             CustomOutlinedTextField(
                 textFieldData = TextFieldData(
                     modifier = Modifier.weight(weight = 1f),
-                    value = state.endDateFilter,
+                    value = state.filterState.endDate,
                     text = "Fecha fin",
                     placeholder = "dd/mm/aaaa",
                     onValueChange = {},
@@ -477,10 +486,10 @@ fun FilterDateCustom(
                 )
             )
         }
-        
-        if (state.customFilterError != null) {
+
+        state.filterState.error?.let {
             Text(
-                text = state.customFilterError,
+                text = it,
                 color = Color.Red,
                 fontSize = designTokens.typography.textSmall,
                 modifier = Modifier.padding(start = 4.dp)
@@ -518,7 +527,7 @@ fun FilterDateCustom(
                         val selectedMillis = datePickerState.selectedDateMillis
                         val formattedDate = formatMillisToSpanish(selectedMillis)
                         if (formattedDate != null && editingField != null) {
-                             when (editingField) {
+                            when (editingField) {
                                 FilterReceiptField.START_DATE -> onStartDateChange(formattedDate)
                                 FilterReceiptField.END_DATE -> onEndDateChange(formattedDate)
                                 null -> {}
@@ -599,7 +608,6 @@ fun FilterDateCustom(
         }
     }
 }
-
 
 
 @Composable
@@ -734,7 +742,7 @@ fun DialogReceipt(
     onAmountChange: (String) -> Unit,
     description: String,
     onDescriptionChange: (String) -> Unit,
-    errorMessage: String? = null,
+    errorMessage: Pair<String?, String?>? = null,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     isLoading: Boolean = false,
@@ -787,8 +795,9 @@ fun DialogReceipt(
                     text = "Monto",
                     placeholder = "0.00",
                     onValueChange = onAmountChange,
+                    keyboardType = KeyboardType.Decimal,
                     isLoading = isLoading,
-                    warningError = null,
+                    warningError = errorMessage?.first,
                     designTokens = designTokens
                 )
             )
@@ -801,7 +810,7 @@ fun DialogReceipt(
                     placeholder = "Ej: Pan, frijoles....",
                     onValueChange = onDescriptionChange,
                     isLoading = isLoading,
-                    warningError = errorMessage,
+                    warningError = errorMessage?.second,
                     designTokens = designTokens
                 )
             )

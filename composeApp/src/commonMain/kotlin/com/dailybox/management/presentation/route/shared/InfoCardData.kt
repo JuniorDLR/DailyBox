@@ -11,6 +11,7 @@ data class InfoCardData(
     val iconRes: DrawableResource? = null,
     val isActiveDebts: Boolean,
     val selectedCard: SelectedCard,
+    val containerDebts: Int = 0
 )
 
 

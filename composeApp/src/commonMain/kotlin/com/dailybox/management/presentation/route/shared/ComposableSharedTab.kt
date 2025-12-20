@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.LocalDrink
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Card
@@ -868,6 +869,8 @@ fun HeaderInfoCard(
             fontFamily = FontFamily.SansSerif,
             color = Color(color = 0xFF333333)
         )
+        
+        // Monetary debt badge
         data.badgeText?.let { badgeText ->
 
             val text = if (data.selectedCard == SelectedCard.SALE) badgeText else "$badgeText Activas"
@@ -887,6 +890,33 @@ fun HeaderInfoCard(
             ) {
                 Text(
                     text = text,
+                    color = Color.White,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
+
+        if (data.selectedCard == SelectedCard.DEBT && data.containerDebts > 0) {
+            Row(
+                modifier = Modifier
+                    .background(
+                        color = Color(0xFF0891b2),
+                        shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
+                    )
+                    .padding(horizontal = designTokens.spacing.contentSpacing),
+                horizontalArrangement = Arrangement.spacedBy(space = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LocalDrink,
+                    contentDescription = "Envases",
+                    tint = Color.White,
+                    modifier = Modifier.size(size = 14.dp)
+                )
+                Text(
+                    text = "${data.containerDebts}",
                     color = Color.White,
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.SemiBold,

@@ -305,27 +305,31 @@ fun CardDebtDesign(
     item: DebtUI
 ) {
 
+    val hasMonetaryDebts = item.activeDebts > 0
+    val hasContainerDebts = item.containerDebts > 0
+    val hasAnyDebts = hasMonetaryDebts || hasContainerDebts
+
     val badgeText = when {
-        item.activeDebts == 0 -> null
-        else -> item.activeDebts.toString()
+        hasMonetaryDebts -> item.activeDebts.toString()
+        else -> null
     }
+
     val iconRes = when {
-        item.activeDebts > 0 -> Res.drawable.ic_alert
+        hasMonetaryDebts -> Res.drawable.ic_alert
         else -> null
     }
 
     val label = when {
-        item.activeDebts == 0 -> "Sin movimientos"
-        else -> "Deudas activas"
+        !hasAnyDebts -> "Sin movimientos"
+        hasMonetaryDebts -> "Deudas activas"
+        hasContainerDebts -> "Envases pendientes"
+        else -> "Sin movimientos"
     }
 
     val value = when {
-        item.activeDebts == 0 -> null
-        else -> item.totalDebt.toString()
+        hasMonetaryDebts -> item.totalDebt.toString()
+        else -> null
     }
-
-
-
 
     InfoCard(
         data = InfoCardData(
@@ -335,7 +339,8 @@ fun CardDebtDesign(
             value = value,
             iconRes = iconRes,
             selectedCard = SelectedCard.DEBT,
-            isActiveDebts = item.activeDebts > 0,
+            isActiveDebts = hasMonetaryDebts,
+            containerDebts = item.containerDebts
         ),
         onDoubleTap = {
             debtViewModel.enableUpdate(isUpdate = true)

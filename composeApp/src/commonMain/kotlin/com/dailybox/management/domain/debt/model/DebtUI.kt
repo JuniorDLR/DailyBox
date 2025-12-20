@@ -5,5 +5,6 @@ data class DebtUI(
     val firstName: String,
     val lastName: String,
     val totalDebt: Double,
-    val activeDebts: Int
+    val activeDebts: Int,
+    val containerDebts: Int
 )

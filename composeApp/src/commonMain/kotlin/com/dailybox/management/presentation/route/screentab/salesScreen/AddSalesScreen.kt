@@ -488,6 +488,25 @@ fun CreditSection(
     salesUIState: SalesUIState,
     salesViewModel: SalesViewModel
 ) {
+
+    val hasReturnableProducts = salesUIState.cartItems.any { 
+        it.typeOfUnit.value == TypeOfUnit.UNIT 
+    }
+
+    LaunchedEffect(hasReturnableProducts) {
+        if (!hasReturnableProducts && salesUIState.salesField.isBaseOfDeb.value == true) {
+            salesViewModel.onValueSaleChanged(
+                field = SaleField.BASE_OF_DEBT,
+                value = false
+            )
+        }
+    }
+    val description = if (hasReturnableProducts) {
+        "El cliente se llevará el producto retornable sin pagar el envase ahora"
+    } else {
+        "No hay productos retornables en el carrito (solo cajillas)"
+    }
+    
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth().heightIn(min = 250.dp), designTokens = designTokens
     ) {
@@ -518,12 +537,13 @@ fun CreditSection(
                             designTokens = designTokens,
                             title = "Deberá envase en esta venta",
                             titleColor = Color(0XFF1d5cbb),
-                            description = "El cliente se llevará el producto retornable sin pagar el envase ahora",
+                            description = description,
                             descriptionColor = Color(0XFF1463ed),
                             backgroundColor = Color(0XFFeff7ff),
                             borderColor = Color(0XFFbedbff),
                             showCheckbox = true,
                             checkboxChecked = salesUIState.salesField.isBaseOfDeb.value == true,
+                            checkboxEnabled = hasReturnableProducts,
                             checkboxCheckedColor = Color(0XFF145dfd),
                             onCheckboxChange = {
                                 salesViewModel.onValueSaleChanged(
@@ -546,7 +566,7 @@ fun CreditSection(
 fun InfoCardWithOptionalElements(
     salesInfoCardContent: SalesInfoCardContent
 ) {
-    val (modifier, designTokens, title, titleColor, description, descriptionColor, backgroundColor, borderColor, icon, iconTint, showDetailsButton, detailsButtonTextColor, onDetailsClick, showCheckbox, checkboxChecked, onCheckboxChange, checkboxCheckedColor) = salesInfoCardContent
+    val (modifier, designTokens, title, titleColor, description, descriptionColor, backgroundColor, borderColor, icon, iconTint, showDetailsButton, detailsButtonTextColor, onDetailsClick, showCheckbox, checkboxChecked, checkboxEnabled, onCheckboxChange, checkboxCheckedColor) = salesInfoCardContent
     Box(
         modifier = modifier.fillMaxWidth().background(
             color = backgroundColor,
@@ -600,9 +620,13 @@ fun InfoCardWithOptionalElements(
                 if (showCheckbox) {
                     Checkbox(
                         checked = checkboxChecked,
-                        onCheckedChange = onCheckboxChange,
+                        onCheckedChange = if (checkboxEnabled) onCheckboxChange else null,
+                        enabled = checkboxEnabled,
                         colors = CheckboxDefaults.colors(
-                            checkedColor = checkboxCheckedColor, uncheckedColor = Color.Gray
+                            checkedColor = checkboxCheckedColor,
+                            uncheckedColor = Color.Gray,
+                            disabledCheckedColor = Color.Gray.copy(alpha = 0.5f),
+                            disabledUncheckedColor = Color.Gray.copy(alpha = 0.3f)
                         )
                     )
                 }

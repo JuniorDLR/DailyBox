@@ -30,7 +30,7 @@ interface SaleDao {
     @Query("SELECT id_product FROM products WHERE name = :name AND measure = :measure LIMIT 1")
     suspend fun getIdProductById(name: String, measure: String): Long?
 
-    @Query("SELECT quantity_unit_per_box FROM stocks WHERE id_product=:idProduct LIMIT 1")
+    @Query("SELECT SUM(quantity_unit_per_box) FROM stocks WHERE id_product=:idProduct")
     suspend fun getStockById(idProduct: Long?): Int?
 
     @Query(

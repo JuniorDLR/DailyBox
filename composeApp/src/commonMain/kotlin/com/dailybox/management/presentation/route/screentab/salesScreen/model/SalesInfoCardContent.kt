@@ -21,6 +21,7 @@ data class SalesInfoCardContent(
     val onDetailsClick: () -> Unit = {},
     val showCheckbox: Boolean = false,
     val checkboxChecked: Boolean = false,
+    val checkboxEnabled: Boolean = true,
     val onCheckboxChange: (Boolean) -> Unit = {},
     val checkboxCheckedColor:Color = Color.Unspecified
 )

@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.model.DashboardUiState
 import com.dailybox.management.util.NumberFormatter
+import com.dailybox.management.domain.debt.model.DebtorSummary
 
 
 @Composable
@@ -84,7 +85,7 @@ fun DashboardBody(
             )
         }
         item { WeeklySalesAndProductsRow(designTokens) }
-        item { DebtorsCard(designTokens) }
+        item { DebtorsCard(designTokens = designTokens, uiState = uiState) }
     }
 }
 
@@ -197,7 +198,7 @@ fun ProductsSoldCard(
 }
 
 @Composable
-fun DebtorsCard(designTokens: DesignTokens) {
+fun DebtorsCard(designTokens: DesignTokens, uiState: DashboardUiState) {
     CardDesign(
         containerColor = Color.White,
         header = {
@@ -216,7 +217,8 @@ fun DebtorsCard(designTokens: DesignTokens) {
             ) {
                 DebtorsLeftColumn(
                     modifier = Modifier.weight(weight = 1f),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    count = uiState.debtorsCount
                 )
                 VerticalSeparator(
                     color = Color(color = 0xFFE5E7EB),
@@ -224,7 +226,8 @@ fun DebtorsCard(designTokens: DesignTokens) {
                 )
                 DebtorsRightColumn(
                     modifier = Modifier.weight(weight = 1f),
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    topDebtors = uiState.topDebtors
                 )
             }
         },
@@ -233,10 +236,10 @@ fun DebtorsCard(designTokens: DesignTokens) {
 }
 
 @Composable
-fun DebtorsLeftColumn(modifier: Modifier, designTokens: DesignTokens) {
+fun DebtorsLeftColumn(modifier: Modifier, designTokens: DesignTokens, count: Int) {
     Column(modifier = modifier) {
         Text(
-            text = "5",
+            text = count.toString(),
             color = Color(0xFF111827),
             fontSize = designTokens.typography.dashboardValueFontSize,
             fontWeight = FontWeight.Bold,
@@ -253,7 +256,11 @@ fun DebtorsLeftColumn(modifier: Modifier, designTokens: DesignTokens) {
 }
 
 @Composable
-fun DebtorsRightColumn(modifier: Modifier, designTokens: DesignTokens) {
+fun DebtorsRightColumn(
+    modifier: Modifier,
+    designTokens: DesignTokens,
+    topDebtors: List<DebtorSummary>
+) {
     Column(modifier = modifier) {
         Text(
             text = "Top 3 Deudores",
@@ -265,18 +272,23 @@ fun DebtorsRightColumn(modifier: Modifier, designTokens: DesignTokens) {
                 .padding(bottom = 5.dp),
             textAlign = TextAlign.Center
         )
-        TopDebt(
-            name = "Juan Pérez", amount = "$250",
-            designTokens = designTokens
-        )
-        TopDebt(
-            name = "María López", amount = "$180",
-            designTokens = designTokens
-        )
-        TopDebt(
-            name = "Carlos Ruíz", amount = "$120",
-            designTokens = designTokens
-        )
+        if (topDebtors.isEmpty()) {
+             Text(
+                 text = "Sin deudas",
+                 color = Color.Gray,
+                 modifier = Modifier.fillMaxWidth(),
+                 textAlign = TextAlign.Center,
+                 fontSize = designTokens.typography.supportingContentFontSize
+             )
+        } else {
+             topDebtors.forEach { debtor ->
+                 TopDebt(
+                     name = "${debtor.firstName} ${debtor.lastName}",
+                     amount = "C$" + NumberFormatter.formatCurrency(debtor.totalDebt),
+                     designTokens = designTokens
+                 )
+             }
+        }
     }
 }
 

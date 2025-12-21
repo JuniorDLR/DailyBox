@@ -194,7 +194,7 @@ fun TopDebt(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = name,
@@ -202,14 +202,17 @@ fun TopDebt(
             fontSize = designTokens.typography.bodyFontSize,
             fontWeight = FontWeight.Normal,
             fontFamily = FontFamily.SansSerif,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 4.dp)
         )
-        Spacer(modifier = Modifier.weight(weight = 1f))
         Text(
             text = amount,
             color = inputIconErrorColor,
             fontWeight = FontWeight.SemiBold,
             fontSize = designTokens.typography.bodyFontSize,
             fontFamily = FontFamily.SansSerif,
+            maxLines = 1
         )
     }
 }

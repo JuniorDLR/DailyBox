@@ -36,6 +36,16 @@ class DashboardViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            salesRepository.getDebtorsCountWithPendingPayments().collect { count ->
+                _uiState.update { it.copy(debtorsCount = count) }
+            }
+        }
+        viewModelScope.launch {
+            salesRepository.getTopDebtors().collect { debtors ->
+                _uiState.update { it.copy(topDebtors = debtors) }
+            }
+        }
     }
 
 }

@@ -34,23 +34,11 @@ interface DebtorDao {
         d.id_debtor AS idDebt,
         d.first_name AS firstName,
         d.last_name AS lastName,
-        IFNULL(SUM(CASE 
-            WHEN s.is_credit = 1 AND s.is_paid = 0 THEN s.total_sale 
-            ELSE 0 
-        END), 0) AS totalDebt,
-        COUNT(CASE 
-            WHEN s.is_credit = 1 AND s.is_paid = 0 THEN 1 
-            ELSE NULL 
-        END) AS activeDebts,
-        IFNULL(SUM(CASE 
-            WHEN b.isEnable = 1 THEN b.amount 
-            ELSE 0 
-        END), 0) AS containerDebts
+        COALESCE((SELECT SUM(s.total_sale) FROM sales s WHERE s.id_debtor = d.id_debtor AND s.is_credit = 1 AND s.is_paid = 0), 0) AS totalDebt,
+        (SELECT COUNT(*) FROM sales s WHERE s.id_debtor = d.id_debtor AND s.is_credit = 1 AND s.is_paid = 0) AS activeDebts,
+        COALESCE((SELECT SUM(b.amount) FROM base_of_debt b WHERE b.id_debtor = d.id_debtor AND b.isEnable = 1), 0) AS containerDebts
     FROM debtor d
-    LEFT JOIN sales s ON d.id_debtor = s.id_debtor
-    LEFT JOIN base_of_debt b ON d.id_debtor = b.id_debtor
-    GROUP BY d.id_debtor
-    ORDER BY MAX(s.sale_date) DESC
+    ORDER BY (SELECT MAX(sale_date) FROM sales s WHERE s.id_debtor = d.id_debtor) DESC
     """
     )
     fun getDebt(): Flow<List<DebtUI>>

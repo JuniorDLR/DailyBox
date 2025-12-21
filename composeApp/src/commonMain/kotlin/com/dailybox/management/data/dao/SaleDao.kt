@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.domain.debt.model.DebtDetailModel
+import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.domain.sale.DailySalesSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -119,4 +120,29 @@ ORDER BY d.first_name, d.last_name;
     )
     fun getSalesSummaryByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<DailySalesSummary>
 
+    @Query(
+        """
+        SELECT COUNT(DISTINCT id_debtor) 
+        FROM sales 
+        WHERE is_paid = 0 AND is_credit = 1 AND id_debtor IS NOT NULL
+    """
+    )
+    fun getDebtorsCountWithPendingPayments(): Flow<Int>
+
+    @Query(
+        """
+        SELECT 
+            d.id_debtor as idDebtor,
+            d.first_name as firstName,
+            d.last_name as lastName,
+            SUM(s.total_sale) as totalDebt
+        FROM sales s
+        JOIN debtor d ON s.id_debtor = d.id_debtor
+        WHERE s.is_paid = 0 AND s.is_credit = 1
+        GROUP BY d.id_debtor
+        ORDER BY totalDebt DESC
+        LIMIT 3
+    """
+    )
+    fun getTopDebtors(): Flow<List<DebtorSummary>>
 }

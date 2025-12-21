@@ -5,6 +5,7 @@ import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.domain.debt.model.DebtDetailModel
+import com.dailybox.management.domain.sale.DailySalesSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -68,4 +69,10 @@ class SalesRepository(
 
     fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
         saleDao.getDebtDetails(debtorId = debtorId)
+
+    fun getDailySalesSummary(date: LocalDateTime): Flow<DailySalesSummary> {
+        val fromDate = LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0)
+        val toDate = LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
+        return saleDao.getSalesSummaryByDateRange(fromDate = fromDate, toDate = toDate)
+    }
 }

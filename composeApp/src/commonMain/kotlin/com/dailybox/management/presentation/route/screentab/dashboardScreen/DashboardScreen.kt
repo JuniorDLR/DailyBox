@@ -38,19 +38,37 @@ import dailybox.composeapp.generated.resources.ic_debt
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_sales
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.model.DashboardUiState
+import com.dailybox.management.util.NumberFormatter
 
 
 @Composable
-fun DashboardScreen(modifier: Modifier, windowSizeClass: WindowSizeClass) {
+fun DashboardScreen(
+    modifier: Modifier,
+    windowSizeClass: WindowSizeClass,
+    dashboardViewModel: DashboardViewModel = koinViewModel()
+) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val uiState by dashboardViewModel.uiState.collectAsState()
+    
     Box(modifier = modifier) {
-        DashboardBody(designTokens = designTokens)
+        DashboardBody(
+            designTokens = designTokens,
+            uiState = uiState
+        )
     }
 
 }
 
 @Composable
-fun DashboardBody(designTokens: DesignTokens) {
+fun DashboardBody(
+    designTokens: DesignTokens,
+    uiState: DashboardUiState
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
@@ -58,14 +76,24 @@ fun DashboardBody(designTokens: DesignTokens) {
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        item { DailySalesCard(designTokens) }
+        item {
+            DailySalesCard(
+                designTokens = designTokens,
+                total = uiState.dailySalesTotal,
+                count = uiState.dailySalesCount
+            )
+        }
         item { WeeklySalesAndProductsRow(designTokens) }
         item { DebtorsCard(designTokens) }
     }
 }
 
 @Composable
-fun DailySalesCard(designTokens: DesignTokens) {
+fun DailySalesCard(
+    designTokens: DesignTokens,
+    total: Double,
+    count: Int
+) {
     CardDesign(
         backgroundBrush = dashboardCardBrush,
         header = {
@@ -81,8 +109,8 @@ fun DailySalesCard(designTokens: DesignTokens) {
         content = {
             ContentPrimaryAndSupporting(
                 isDashboard = true,
-                primary = "$1,250.00",
-                supporting = "Total de 12 ventas hoy",
+                primary = "C$" + NumberFormatter.formatCurrency(total),
+                supporting = "Total de $count ventas hoy",
                 primaryColor = Color.White,
                 secondaryColor = Color.White.copy(alpha = 0.85f),
                 designTokens = designTokens

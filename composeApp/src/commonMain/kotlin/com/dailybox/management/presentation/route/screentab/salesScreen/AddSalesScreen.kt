@@ -118,6 +118,11 @@ import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
 import kotlinx.coroutines.delay
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.Month
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -127,6 +132,36 @@ fun formatCordobas(amount: Double?, fallback: String = "C$0"): String {
     val rounded = amount.toInt()
     val integerPart = rounded.toString().reversed().chunked(3).joinToString(",").reversed()
     return "C$$integerPart"
+}
+
+fun getCurrentDateInSpanish(): String {
+    val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+    val dayOfWeek = when (now.dayOfWeek) {
+        DayOfWeek.MONDAY -> "Lunes"
+        DayOfWeek.TUESDAY -> "Martes"
+        DayOfWeek.WEDNESDAY -> "Miércoles"
+        DayOfWeek.THURSDAY -> "Jueves"
+        DayOfWeek.FRIDAY -> "Viernes"
+        DayOfWeek.SATURDAY -> "Sábado"
+        DayOfWeek.SUNDAY -> "Domingo"
+        else -> ""
+    }
+    val month = when (now.month) {
+        Month.JANUARY -> "enero"
+        Month.FEBRUARY -> "febrero"
+        Month.MARCH -> "marzo"
+        Month.APRIL -> "abril"
+        Month.MAY -> "mayo"
+        Month.JUNE -> "junio"
+        Month.JULY -> "julio"
+        Month.AUGUST -> "agosto"
+        Month.SEPTEMBER -> "septiembre"
+        Month.OCTOBER -> "octubre"
+        Month.NOVEMBER -> "noviembre"
+        Month.DECEMBER -> "diciembre"
+        else -> ""
+    }
+    return "$dayOfWeek, ${now.dayOfMonth} de $month de ${now.year}"
 }
 
 
@@ -930,7 +965,7 @@ fun DateSales(designTokens: DesignTokens) {
                 modifier = Modifier.fillMaxWidth()
             )
             SectionSM(
-                title = "Viernes, 29 de agosto de 2025",
+                title = getCurrentDateInSpanish(),
                 description = "Fecha automática",
                 lastItem = null,
                 painter = painterResource(resource = Res.drawable.ic_calendar),

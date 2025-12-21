@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.domain.debt.model.DebtDetailModel
+import com.dailybox.management.domain.sale.DailySalesSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -106,5 +107,16 @@ ORDER BY d.first_name, d.last_name;
     """
     )
     fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>>
+
+    @Query(
+        """
+        SELECT 
+            COALESCE(SUM(total_sale), 0.0) as total, 
+            COUNT(*) as count 
+        FROM sales 
+        WHERE sale_date >= :fromDate AND sale_date <= :toDate
+    """
+    )
+    fun getSalesSummaryByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<DailySalesSummary>
 
 }

@@ -91,12 +91,16 @@ class DebtViewModel(
                         val totalActiveDebt =
                             details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
 
-                        val historyItems = details.map { item ->
+                        val historyItems = details
+                            .filter { it.isPaid == false } // Filter unpaid items
+                            .map { item ->
                             val date =
                                 kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
                                     .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
                             val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
                             DebtItem(
+                                detailId = item.detailId ?: 0L,
+                                saleId = item.idSale ?: 0L,
                                 product = "${item.productName} ${item.productMeasure}",
                                 quantity = item.quantity ?: 0,
                                 date = dateStr,
@@ -264,6 +268,49 @@ class DebtViewModel(
                 delay(timeMillis = 500)
                 setProcessState(ProcessState.Idle)
             }
+        }
+    }
+
+    fun payDebt() {
+        val detailId = _debtUIState.value.selectedDebtItemToPay?.detailId ?: return
+        val saleId = _debtUIState.value.selectedDebtItemToPay?.saleId ?: return
+
+        viewModelScope.launch {
+            try {
+                debtUseCase.payDebtDetail(detailId = detailId, saleId = saleId)
+                showDialog(HandledButtonDebt.DISMISS)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun payAllDebts() {
+        val currentDebtorId = _debtUIState.value.debtsFields.idDebt ?: return
+        viewModelScope.launch {
+            try {
+                debtUseCase.markAllDebtsAsPaid(currentDebtorId)
+                showDialog(HandledButtonDebt.DISMISS)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun onPaySingleClicked(item: DebtItem) {
+        _debtUIState.update {
+            it.copy(
+                handleButtonDebt = HandledButtonDebt.PAY_SINGLE,
+                selectedDebtItemToPay = item
+            )
+        }
+    }
+
+    fun onPayAllClicked() {
+        _debtUIState.update {
+            it.copy(
+                handleButtonDebt = HandledButtonDebt.PAY_ALL
+            )
         }
     }
 }

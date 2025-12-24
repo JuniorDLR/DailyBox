@@ -161,6 +161,8 @@ fun DebtBody(
 
         HandledButtonDebt.EDIT -> {}
         HandledButtonDebt.DISMISS -> {}
+        HandledButtonDebt.PAY_SINGLE -> {}
+        HandledButtonDebt.PAY_ALL -> {}
     }
 
 

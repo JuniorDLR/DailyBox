@@ -32,4 +32,16 @@ class DebtUseCase(
 
     fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
         salesRepository.getDebtDetails(debtorId)
+
+    suspend fun markSaleAsPaid(saleId: Long) {
+        salesRepository.markSaleAsPaid(saleId)
+    }
+
+    suspend fun payDebtDetail(detailId: Long, saleId: Long) {
+        salesRepository.payDebtDetail(detailId, saleId)
+    }
+
+    suspend fun markAllDebtsAsPaid(debtorId: Long) {
+        salesRepository.markAllDebtsAsPaid(debtorId)
+    }
 }

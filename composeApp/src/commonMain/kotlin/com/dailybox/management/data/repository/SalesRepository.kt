@@ -84,4 +84,43 @@ class SalesRepository(
     fun getTopDebtors(): Flow<List<DebtorSummary>> {
         return saleDao.getTopDebtors()
     }
+
+    suspend fun markSaleAsPaid(saleId: Long) {
+        saleDao.markSaleAsPaid(saleId)
+    }
+
+    suspend fun payDebtDetail(detailId: Long, saleId: Long) {
+        val count = saleDao.countItemsInSale(saleId)
+        if (count > 1) {
+            // Split logic
+            val originSale = saleDao.getSaleById(saleId) ?: return
+            val detail = saleDao.getDetailById(detailId) ?: return
+
+            // 1. Calculate new totals
+            val detailTotal = detail.total
+            val newOriginTotal = originSale.totalSale - detailTotal
+
+            // 2. Create new Sale (paid)
+            val newSale = originSale.copy(
+                id = 0, // AutoGen
+                totalSale = detailTotal,
+                isPaid = true
+            )
+            val newSaleId = saleDao.addSale(newSale)
+
+            // 3. Move detail to new Sale
+            saleDao.updateDetailSaleId(detailId = detailId, newSaleId = newSaleId)
+
+            // 4. Update origin Sale total
+            saleDao.updateSaleTotal(saleId = saleId, newTotal = newOriginTotal)
+
+        } else {
+            // Only 1 item, just mark sale as paid
+            saleDao.markSaleAsPaid(saleId)
+        }
+    }
+
+    suspend fun markAllDebtsAsPaid(debtorId: Long) {
+        saleDao.markAllDebtsAsPaid(debtorId)
+    }
 }

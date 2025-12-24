@@ -1,5 +1,6 @@
 package com.dailybox.management.presentation.route.screentab.debtScreen
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,7 +84,8 @@ fun DetailDebtBody(
                 if (debtUIState.debtDetails.isNotEmpty()) {
                     SharedCardDesign(
                         modifier = Modifier
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .animateContentSize(),
                         designTokens = designTokens,
                     ) {
                         TableHeader()
@@ -96,7 +98,9 @@ fun DetailDebtBody(
                         debtUIState.debtDetails.forEachIndexed { index, item ->
                             TableRow(
                                 item = item,
-                                onPayClicked = {}
+                                onPayClicked = {
+                                    debtViewModel.onPaySingleClicked(item)
+                                }
                             )
                             if (index < debtUIState.debtDetails.lastIndex) {
                                 HorizontalDivider(
@@ -126,6 +130,9 @@ fun DetailDebtBody(
                 designTokens = designTokens,
                 onClick = {
                     debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.EDIT)
+                },
+                onPayAllClick = {
+                    debtViewModel.onPayAllClicked()
                 }
             )
             DebtHistorySection()
@@ -173,6 +180,31 @@ fun DetailDebtBody(
         }
 
         HandledButtonDebt.DISMISS -> {}
+        HandledButtonDebt.PAY_SINGLE -> {
+            ConfirmationDialog(
+                title = "Confirmar pago",
+                text = "¿Estás seguro de que deseas marcar este producto como pagado?",
+                onConfirm = {
+                    debtViewModel.payDebt()
+                },
+                onDismiss = {
+                    debtViewModel.showDialog(HandledButtonDebt.DISMISS)
+                }
+            )
+        }
+
+        HandledButtonDebt.PAY_ALL -> {
+            ConfirmationDialog(
+                title = "Confirmar pago total",
+                text = "¿Estás seguro de que deseas marcar todas las deudas activas como pagadas?",
+                onConfirm = {
+                    debtViewModel.payAllDebts()
+                },
+                onDismiss = {
+                    debtViewModel.showDialog(HandledButtonDebt.DISMISS)
+                }
+            )
+        }
     }
 }
 
@@ -181,7 +213,8 @@ fun DetailDebtBody(
 fun DetailDebtHeader(
     designTokens: DesignTokens,
     debtUIState: DebtUIState,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onPayAllClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -194,15 +227,15 @@ fun DetailDebtHeader(
             onClick = onClick
         )
         if (debtUIState.debtDetailActiveCount > 0) {
-            MarkAllAsPaidButton()
+            MarkAllAsPaidButton(onClick = onPayAllClick)
         }
     }
 }
 
 @Composable
-fun MarkAllAsPaidButton() {
+fun MarkAllAsPaidButton(onClick: () -> Unit) {
     Button(
-        onClick = { },
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF07966a)),
         shape = RoundedCornerShape(size = 8.dp),
@@ -529,3 +562,45 @@ fun HeaderCardDetail(
     }
 }
 
+@Composable
+fun ConfirmationDialog(
+    title: String,
+    text: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF07966a))
+            ) {
+                Text("Confirmar")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color.Red)
+            ) {
+                Text("Cancelar")
+            }
+        },
+        containerColor = Color.White,
+        shape = RoundedCornerShape(16.dp)
+    )
+}

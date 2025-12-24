@@ -94,6 +94,8 @@ ORDER BY d.first_name, d.last_name;
     @Query(
         """
         SELECT 
+            sd.id as detailId,
+            s.id_sale as idSale,
             p.name as productName,
             p.measure as productMeasure,
             sd.quantity as quantity, 
@@ -145,4 +147,25 @@ ORDER BY d.first_name, d.last_name;
     """
     )
     fun getTopDebtors(): Flow<List<DebtorSummary>>
+
+    @Query("UPDATE sales SET is_paid = 1 WHERE id_sale = :saleId")
+    suspend fun markSaleAsPaid(saleId: Long)
+
+    @Query("UPDATE sales SET is_paid = 1 WHERE id_debtor = :debtorId AND is_credit = 1 AND is_paid = 0")
+    suspend fun markAllDebtsAsPaid(debtorId: Long)
+
+    @Query("SELECT * FROM sales WHERE id_sale = :saleId")
+    suspend fun getSaleById(saleId: Long): SalesEntity?
+
+    @Query("SELECT * FROM sales_detail WHERE id = :detailId")
+    suspend fun getDetailById(detailId: Long): com.dailybox.management.data.entities.SalesDetailEntity?
+
+    @Query("SELECT COUNT(*) FROM sales_detail WHERE id_sale = :saleId")
+    suspend fun countItemsInSale(saleId: Long): Int
+
+    @Query("UPDATE sales_detail SET id_sale = :newSaleId WHERE id = :detailId")
+    suspend fun updateDetailSaleId(detailId: Long, newSaleId: Long)
+
+    @Query("UPDATE sales SET total_sale = :newTotal WHERE id_sale = :saleId")
+    suspend fun updateSaleTotal(saleId: Long, newTotal: Double)
 }

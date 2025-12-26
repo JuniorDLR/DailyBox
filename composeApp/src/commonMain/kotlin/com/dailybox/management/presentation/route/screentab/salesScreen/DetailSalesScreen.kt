@@ -153,7 +153,9 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
     )
 
     when (deviceConfiguration) {
-        DeviceConfiguration.MOBILE_PORTRAIT -> {
+        DeviceConfiguration.MOBILE_PORTRAIT,
+        DeviceConfiguration.TABLET_PORTRAIT,
+        DeviceConfiguration.TABLET_LANDSCAPE -> {
             HandledCustomScreen(
                 title = "Detalles de Venta",
                 content = {
@@ -208,8 +210,6 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
                 )
         }
 
-        DeviceConfiguration.TABLET_PORTRAIT,
-        DeviceConfiguration.TABLET_LANDSCAPE,
         DeviceConfiguration.DESKTOP -> {
 
             HandledCustomScreen(

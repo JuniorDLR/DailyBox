@@ -22,6 +22,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,8 +33,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.dailybox.management.data.relations.DetailWithProduct
+import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
-import com.dailybox.management.presentation.route.screentab.salesScreen.model.DetailModel
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
+import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -42,115 +48,63 @@ import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+
+private fun formatDateTimeToSpanish(dateTime: LocalDateTime): String {
+    val day = dateTime.dayOfMonth.toString().padStart(2, '0')
+    val month = dateTime.monthNumber.toString().padStart(2, '0')
+    val year = dateTime.year
+    val hour = if (dateTime.hour > 12) dateTime.hour - 12 else if (dateTime.hour == 0) 12 else dateTime.hour
+    val minute = dateTime.minute.toString().padStart(2, '0')
+    val amPm = if (dateTime.hour >= 12) "PM" else "AM"
+    
+    return "$day/$month/$year $hour:$minute $amPm"
+}
 
 @Composable
-fun DetailSalesScreen(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
+fun DetailSalesScreen(
+    onBackClick: () -> Unit,
+    windowSizeClass: WindowSizeClass,
+    saleId: Long,
+    salesViewModel: SalesViewModel = koinViewModel()
+) {
 
+    LaunchedEffect(saleId) {
+        salesViewModel.loadSaleDetails(saleId)
+    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        DetailSalesBody(
-            onBackClick = onBackClick,
-            windowSizeClass = windowSizeClass
-        )
+    val salesUIState by salesViewModel.salesUIState.collectAsState()
+    val selectedSale = salesUIState.selectedSale
+    val detailsList = salesUIState.selectedSaleDetails
 
+    if (selectedSale == null) {
+        LoadingContent()
+    } else {
+        Box(modifier = Modifier.fillMaxSize()) {
+            DetailSalesBody(
+                onBackClick = onBackClick,
+                windowSizeClass = windowSizeClass,
+                sale = selectedSale,
+                list = detailsList
+            )
+        }
     }
 
 }
 
 @Composable
-fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
+fun DetailSalesBody(
+    onBackClick: () -> Unit,
+    windowSizeClass: WindowSizeClass,
+    sale: SaleWithClient,
+    list: List<DetailWithProduct>
+) {
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
-    val deviceConfiguration =
-        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
 
-    val list = listOf(
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-        DetailModel(
-            title = "Coca Cola",
-            amount = 2,
-            unit = "1L. Unidad",
-            totalPrice = 60.0,
-            price = 30.0
-        ),
-    )
 
     when (deviceConfiguration) {
         DeviceConfiguration.MOBILE_PORTRAIT,
@@ -160,12 +114,13 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
                 title = "Detalles de Venta",
                 content = {
                     item { ProductsSold(list = list, designTokens = designTokens) }
-                    item { TotalPriceCard(designTokens = designTokens) }
+                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
                     ContentDesign(
+                        sale = sale,
                         designTokens = designTokens
                     )
                 },
@@ -196,12 +151,13 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
                         }
 
                     }
-                    item { TotalPriceCard(designTokens = designTokens) }
+                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
                     ContentDesign(
+                        sale = sale,
                         designTokens = designTokens
                     )
                 },
@@ -217,8 +173,8 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
                 onBackClick = onBackClick,
                 designTokens = designTokens,
                 content = {
-                    item { SectionLandscape(list = list, designTokens = designTokens) }
-                    item { TotalPriceCard(designTokens = designTokens) }
+                    item { SectionLandscape(sale = sale, list = list, designTokens = designTokens) }
+                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 }
             )
@@ -230,7 +186,8 @@ fun DetailSalesBody(onBackClick: () -> Unit, windowSizeClass: WindowSizeClass) {
 
 @Composable
 fun SectionLandscape(
-    list: List<DetailModel>,
+    sale: SaleWithClient,
+    list: List<DetailWithProduct>,
     designTokens: DesignTokens
 ) {
     Row(
@@ -244,6 +201,7 @@ fun SectionLandscape(
                 .height(height = 250.dp)
         ) {
             ContentDesign(
+                sale = sale,
                 designTokens = designTokens,
             )
         }
@@ -268,7 +226,7 @@ fun ActionButtonDetail() {
 }
 
 @Composable
-fun TotalPriceCard(designTokens: DesignTokens) {
+fun TotalPriceCard(total: Double, designTokens: DesignTokens) {
     SharedCardDesign(
         modifier = Modifier.fillMaxWidth(),
         containerColor = Color(color = 0XFFf1fcf4),
@@ -293,7 +251,7 @@ fun TotalPriceCard(designTokens: DesignTokens) {
                     fontFamily = FontFamily.SansSerif,
                 )
                 Text(
-                    text = "$47.40",
+                    text = "$${total}",
                     color = Color.Black,
                     fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold,
@@ -308,7 +266,7 @@ fun TotalPriceCard(designTokens: DesignTokens) {
 
 @Composable
 fun ProductsSold(
-    list: List<DetailModel>,
+    list: List<DetailWithProduct>,
     designTokens: DesignTokens
 ) {
     SharedCardDesign(
@@ -376,7 +334,7 @@ fun HeaderDetail(designTokens: DesignTokens) {
 
 @Composable
 fun ItemSummary(
-    model: DetailModel,
+    model: DetailWithProduct,
     designTokens: DesignTokens
 ) {
     Column(
@@ -394,7 +352,7 @@ fun ItemSummary(
 
 @Composable
 fun SummaryRow(
-    isColumn: Boolean = false, model: DetailModel, designTokens: DesignTokens
+    isColumn: Boolean = false, model: DetailWithProduct, designTokens: DesignTokens
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -406,14 +364,14 @@ fun SummaryRow(
                 verticalArrangement = Arrangement.spacedBy(space = 8.dp),
             ) {
                 Text(
-                    text = model.title,
+                    text = model.productName,
                     color = Color.Black,
                     fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif
                 )
                 Text(
-                    text = model.unit,
+                    text = "${model.productMeasure}. ${model.unitType}",
                     color = Color.Gray,
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.Normal,
@@ -422,7 +380,7 @@ fun SummaryRow(
             }
 
             Text(
-                text = "$${model.totalPrice}",
+                text = "$${model.detail.total}",
                 color = Color.Black,
                 fontSize = designTokens.typography.headerTitleFontSize,
                 fontWeight = FontWeight.Bold,
@@ -431,14 +389,14 @@ fun SummaryRow(
 
         } else {
             Text(
-                text = "Cantidad: ${model.amount}",
+                text = "Cantidad: ${model.detail.quantity}",
                 color = Color.Gray,
                 fontSize = designTokens.typography.bodyFontSize,
                 fontWeight = FontWeight.Normal,
                 fontFamily = FontFamily.SansSerif,
             )
             Text(
-                text = "Precio unitario: ${model.price}",
+                text = "Precio unitario: ${model.detail.unitPrice}",
                 color = Color.Gray,
                 fontSize = designTokens.typography.bodyFontSize,
                 fontWeight = FontWeight.Normal,
@@ -450,6 +408,7 @@ fun SummaryRow(
 
 @Composable
 fun ContentDesign(
+    sale: SaleWithClient,
     designTokens: DesignTokens
 ) {
 
@@ -472,7 +431,7 @@ fun ContentDesign(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$15.80",
+                    text = "$${sale.sale.totalSale}",
                     fontSize = designTokens.typography.headerTitleFontSize,
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
@@ -489,7 +448,7 @@ fun ContentDesign(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Text(
-                        text = "Contado",
+                        text = if (sale.sale.isCredit) "Crédito" else "Contado",
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
@@ -500,19 +459,24 @@ fun ContentDesign(
 
             ChildContent(
                 title = "Fecha:",
-                value = "24/10/2023",
+                value = formatDateTimeToSpanish(sale.sale.saleDate),
                 painter = painterResource(resource = Res.drawable.ic_calendar),
                 designTokens = designTokens
             )
+            val clientName = if (sale.clientFirstName != null && sale.clientLastName != null) {
+                "${sale.clientFirstName} ${sale.clientLastName}"
+            } else {
+                "Público General"
+            }
             ChildContent(
                 title = "Client:",
-                value = "Juan Pérez",
+                value = clientName,
                 painter = painterResource(resource = Res.drawable.ic_profile),
                 designTokens = designTokens
             )
             ChildContent(
                 title = "Tipo:",
-                value = "Contado",
+                value = if (sale.sale.isCredit) "Crédito" else "Contado",
                 painter = painterResource(resource = Res.drawable.ic_credit_card),
                 designTokens = designTokens
             )

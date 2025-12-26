@@ -27,6 +27,7 @@ import com.dailybox.management.presentation.route.screentab.salesScreen.DetailSa
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.AdjustStockRoute
 import com.dailybox.management.presentation.route.model.DetailDebt
+import com.dailybox.management.presentation.route.model.DetailSalesRoute
 import com.dailybox.management.presentation.route.model.UpdateProductRoute
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
@@ -172,8 +173,10 @@ fun App() {
                 )
             }
 
-            composable(route = AppScreen.DetailSalesScreen.route) {
+            composable<DetailSalesRoute> { backStackEntry ->
+                val route: DetailSalesRoute = backStackEntry.toRoute()
                 DetailSalesScreen(
+                    saleId = route.idSale,
                     windowSizeClass = windowSizeClass,
                     onBackClick = {
                         navController.popBackStack()

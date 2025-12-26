@@ -123,4 +123,10 @@ class SalesRepository(
     suspend fun markAllDebtsAsPaid(debtorId: Long) {
         saleDao.markAllDebtsAsPaid(debtorId)
     }
+
+    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?> =
+        saleDao.getSaleWithClientById(saleId)
+
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
+        saleDao.getSaleDetailsWithProduct(saleId)
 }

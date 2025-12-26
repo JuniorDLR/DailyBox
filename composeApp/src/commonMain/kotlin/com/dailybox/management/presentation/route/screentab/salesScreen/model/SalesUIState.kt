@@ -1,5 +1,7 @@
 package com.dailybox.management.presentation.route.screentab.salesScreen.model
 
+import com.dailybox.management.data.relations.DetailWithProduct
+import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
@@ -17,7 +19,9 @@ data class SalesUIState(
     val uiState: UiState = UiState.LOADING,
     val fromDate: String = "",
     val toDate: String = "",
-    val filterSaleField: FilterSaleField = FilterSaleField.NONE
+    val filterSaleField: FilterSaleField = FilterSaleField.NONE,
+    val selectedSale: SaleWithClient? = null,
+    val selectedSaleDetails: List<DetailWithProduct> = emptyList()
 )
 
 data class ValidateField<T>(

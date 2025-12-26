@@ -36,4 +36,10 @@ class SaleUseCase(
         toDate = toDate
     )
 
+    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?> =
+        salesRepository.getSaleWithClientById(saleId)
+
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
+        salesRepository.getSaleDetailsWithProduct(saleId)
+
 }

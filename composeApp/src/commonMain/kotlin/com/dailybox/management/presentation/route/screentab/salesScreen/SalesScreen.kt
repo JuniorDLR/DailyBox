@@ -41,7 +41,6 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.FilterSaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SelectedChipSales
@@ -52,6 +51,7 @@ import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.DetailSalesRoute
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.ErrorContent
@@ -109,6 +109,7 @@ fun SalesBody(
             } else null
 
             InfoCardData(
+                id = sale.id,
                 title = formatCordobas(sale.totalSale),
                 badgeText = if (sale.isCredit) "Crédito" else "Contado",
                 label = "Fecha:",
@@ -231,7 +232,13 @@ fun SalesBody(
                     items(salesCards) { cardData ->
                         InfoCard(
                             data = cardData,
-                            onDoubleTap = { mainViewModel.navigateTo(AppScreen.DetailSalesScreen.route) },
+                            onDoubleTap = {
+                                cardData.id?.let { id ->
+                                    mainViewModel.navigateTo(
+                                        route = DetailSalesRoute(idSale = id)
+                                    )
+                                }
+                            },
                             designTokens = designTokens
                         )
                     }

@@ -770,4 +770,22 @@ class SalesViewModel(
             null
         }
     }
+
+    fun loadSaleDetails(saleId: Long) {
+        viewModelScope.launch {
+            val saleFlow = saleUseCase.getSaleWithClientById(saleId)
+            val detailsFlow = saleUseCase.getSaleDetailsWithProduct(saleId)
+
+            combine(saleFlow, detailsFlow) { sale, details ->
+                Pair(sale, details)
+            }.collect { (sale, details) ->
+                _salesUIState.update { current ->
+                    current.copy(
+                        selectedSale = sale,
+                        selectedSaleDetails = details
+                    )
+                }
+            }
+        }
+    }
 }

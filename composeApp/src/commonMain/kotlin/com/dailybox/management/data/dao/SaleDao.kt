@@ -168,4 +168,32 @@ ORDER BY d.first_name, d.last_name;
 
     @Query("UPDATE sales SET total_sale = :newTotal WHERE id_sale = :saleId")
     suspend fun updateSaleTotal(saleId: Long, newTotal: Double)
+
+    @Query(
+        """
+        SELECT 
+            s.*, 
+            d.first_name as clientFirstName, 
+            d.last_name as clientLastName 
+        FROM sales s
+        LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
+        WHERE s.id_sale = :saleId
+    """
+    )
+    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?>
+
+    @Query(
+        """
+        SELECT 
+            sd.*, 
+            p.name as productName, 
+            p.measure as productMeasure, 
+            u.unit_type as unitType
+        FROM sales_detail sd
+        JOIN products p ON sd.id_product = p.id_product
+        JOIN units u ON sd.id_unit = u.id_unit
+        WHERE sd.id_sale = :saleId
+    """
+    )
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>>
 }

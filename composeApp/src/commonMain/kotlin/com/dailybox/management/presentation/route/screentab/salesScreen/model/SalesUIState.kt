@@ -5,20 +5,32 @@ import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
 
+
 data class SalesUIState(
+    // General state
     val isClick: Boolean = false,
-    val idClient: Long? = null,
     val isUpdate: Boolean = false,
-    val salesField: SalesField = SalesField(),
-    val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL,
-    val salesType: SalesType = SalesType.CASH,
     val processState: ProcessState = ProcessState.Idle,
+    val uiState: UiState = UiState.LOADING,
+    
+    // Sales form fields
+    val salesField: SalesField = SalesField(),
+    val idClient: Long? = null,
+    val salesType: SalesType = SalesType.CASH,
     val cartItems: List<SalesField> = emptyList(),
     val cartItemsError: String? = null,
-    val uiState: UiState = UiState.LOADING,
+    
+    // Filter fields
+    val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL,
     val fromDate: String = "",
     val toDate: String = "",
     val filterSaleField: FilterSaleField = FilterSaleField.NONE,
+    
+    // Detail screen fields
+    val saleDetailData: SaleDetailData = SaleDetailData()
+)
+
+data class SaleDetailData(
     val saleDetails: List<DetailWithProduct> = emptyList(),
     val saleDate: String = "",
     val clientName: String = "",

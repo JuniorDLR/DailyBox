@@ -68,11 +68,11 @@ fun DetailSalesScreen(
         DetailSalesBody(
             onBackClick = onBackClick,
             windowSizeClass = windowSizeClass,
-            saleDate = salesUIState.saleDate,
-            clientName = salesUIState.clientName,
-            saleTotal = salesUIState.saleTotal,
-            isCredit = salesUIState.isCredit,
-            list = salesUIState.saleDetails
+            saleDate = salesUIState.saleDetailData.saleDate,
+            clientName = salesUIState.saleDetailData.clientName,
+            saleTotal = salesUIState.saleDetailData.saleTotal,
+            isCredit = salesUIState.saleDetailData.isCredit,
+            list = salesUIState.saleDetailData.saleDetails
         )
     }
 }

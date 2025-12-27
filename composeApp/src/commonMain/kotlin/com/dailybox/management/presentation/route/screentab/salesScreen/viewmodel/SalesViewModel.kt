@@ -781,15 +781,17 @@ class SalesViewModel(
             }.collect { (sale, details) ->
                 _salesUIState.update { current ->
                     current.copy(
-                        saleDetails = details,
-                        saleDate = sale?.sale?.saleDate?.let { formatDateTimeToSpanish(it) } ?: "",
-                        clientName = if (sale?.clientFirstName != null && sale.clientLastName != null) {
-                            "${sale.clientFirstName} ${sale.clientLastName}"
-                        } else {
-                            "Público General"
-                        },
-                        saleTotal = sale?.sale?.totalSale ?: 0.0,
-                        isCredit = sale?.sale?.isCredit ?: false
+                        saleDetailData = current.saleDetailData.copy(
+                            saleDetails = details,
+                            saleDate = sale?.sale?.saleDate?.let { formatDateTimeToSpanish(it) } ?: "",
+                            clientName = if (sale?.clientFirstName != null && sale.clientLastName != null) {
+                                "${sale.clientFirstName} ${sale.clientLastName}"
+                            } else {
+                                "Público General"
+                            },
+                            saleTotal = sale?.sale?.totalSale ?: 0.0,
+                            isCredit = sale?.sale?.isCredit ?: false
+                        )
                     )
                 }
             }

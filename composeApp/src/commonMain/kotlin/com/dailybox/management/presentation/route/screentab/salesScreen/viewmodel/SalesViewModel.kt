@@ -781,11 +781,29 @@ class SalesViewModel(
             }.collect { (sale, details) ->
                 _salesUIState.update { current ->
                     current.copy(
-                        selectedSale = sale,
-                        selectedSaleDetails = details
+                        saleDetails = details,
+                        saleDate = sale?.sale?.saleDate?.let { formatDateTimeToSpanish(it) } ?: "",
+                        clientName = if (sale?.clientFirstName != null && sale.clientLastName != null) {
+                            "${sale.clientFirstName} ${sale.clientLastName}"
+                        } else {
+                            "Público General"
+                        },
+                        saleTotal = sale?.sale?.totalSale ?: 0.0,
+                        isCredit = sale?.sale?.isCredit ?: false
                     )
                 }
             }
         }
+    }
+
+    private fun formatDateTimeToSpanish(dateTime:LocalDateTime): String {
+        val day = dateTime.dayOfMonth.toString().padStart(2, '0')
+        val month = dateTime.monthNumber.toString().padStart(2, '0')
+        val year = dateTime.year
+        val hour = if (dateTime.hour > 12) dateTime.hour - 12 else if (dateTime.hour == 0) 12 else dateTime.hour
+        val minute = dateTime.minute.toString().padStart(2, '0')
+        val amPm = if (dateTime.hour >= 12) "PM" else "AM"
+        
+        return "$day/$month/$year $hour:$minute $amPm"
     }
 }

@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -34,9 +35,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.data.relations.DetailWithProduct
-import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.theme.DesignTokens
@@ -48,20 +47,8 @@ import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
-import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private fun formatDateTimeToSpanish(dateTime: LocalDateTime): String {
-    val day = dateTime.dayOfMonth.toString().padStart(2, '0')
-    val month = dateTime.monthNumber.toString().padStart(2, '0')
-    val year = dateTime.year
-    val hour = if (dateTime.hour > 12) dateTime.hour - 12 else if (dateTime.hour == 0) 12 else dateTime.hour
-    val minute = dateTime.minute.toString().padStart(2, '0')
-    val amPm = if (dateTime.hour >= 12) "PM" else "AM"
-    
-    return "$day/$month/$year $hour:$minute $amPm"
-}
 
 @Composable
 fun DetailSalesScreen(
@@ -71,34 +58,33 @@ fun DetailSalesScreen(
     salesViewModel: SalesViewModel = koinViewModel()
 ) {
 
+    val salesUIState by salesViewModel.salesUIState.collectAsState()
+    
     LaunchedEffect(saleId) {
         salesViewModel.loadSaleDetails(saleId)
     }
 
-    val salesUIState by salesViewModel.salesUIState.collectAsState()
-    val selectedSale = salesUIState.selectedSale
-    val detailsList = salesUIState.selectedSaleDetails
-
-    if (selectedSale == null) {
-        LoadingContent()
-    } else {
-        Box(modifier = Modifier.fillMaxSize()) {
-            DetailSalesBody(
-                onBackClick = onBackClick,
-                windowSizeClass = windowSizeClass,
-                sale = selectedSale,
-                list = detailsList
-            )
-        }
+    Box(modifier = Modifier.fillMaxSize()) {
+        DetailSalesBody(
+            onBackClick = onBackClick,
+            windowSizeClass = windowSizeClass,
+            saleDate = salesUIState.saleDate,
+            clientName = salesUIState.clientName,
+            saleTotal = salesUIState.saleTotal,
+            isCredit = salesUIState.isCredit,
+            list = salesUIState.saleDetails
+        )
     }
-
 }
 
 @Composable
 fun DetailSalesBody(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    sale: SaleWithClient,
+    saleDate: String,
+    clientName: String,
+    saleTotal: Double,
+    isCredit: Boolean,
     list: List<DetailWithProduct>
 ) {
 
@@ -114,13 +100,16 @@ fun DetailSalesBody(
                 title = "Detalles de Venta",
                 content = {
                     item { ProductsSold(list = list, designTokens = designTokens) }
-                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
+                    item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
                     ContentDesign(
-                        sale = sale,
+                        saleDate = saleDate,
+                        clientName = clientName,
+                        saleTotal = saleTotal,
+                        isCredit = isCredit,
                         designTokens = designTokens
                     )
                 },
@@ -151,13 +140,16 @@ fun DetailSalesBody(
                         }
 
                     }
-                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
+                    item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
                     ContentDesign(
-                        sale = sale,
+                        saleDate = saleDate,
+                        clientName = clientName,
+                        saleTotal = saleTotal,
+                        isCredit = isCredit,
                         designTokens = designTokens
                     )
                 },
@@ -173,8 +165,8 @@ fun DetailSalesBody(
                 onBackClick = onBackClick,
                 designTokens = designTokens,
                 content = {
-                    item { SectionLandscape(sale = sale, list = list, designTokens = designTokens) }
-                    item { TotalPriceCard(total = sale.sale.totalSale, designTokens = designTokens) }
+                    item { SectionLandscape(saleDate = saleDate, clientName = clientName, saleTotal = saleTotal, isCredit = isCredit, list = list, designTokens = designTokens) }
+                    item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
                     item { ActionButtonDetail() }
                 }
             )
@@ -186,7 +178,10 @@ fun DetailSalesBody(
 
 @Composable
 fun SectionLandscape(
-    sale: SaleWithClient,
+    saleDate: String,
+    clientName: String,
+    saleTotal: Double,
+    isCredit: Boolean,
     list: List<DetailWithProduct>,
     designTokens: DesignTokens
 ) {
@@ -201,7 +196,10 @@ fun SectionLandscape(
                 .height(height = 250.dp)
         ) {
             ContentDesign(
-                sale = sale,
+                saleDate = saleDate,
+                clientName = clientName,
+                saleTotal = saleTotal,
+                isCredit = isCredit,
                 designTokens = designTokens,
             )
         }
@@ -274,17 +272,16 @@ fun ProductsSold(
         designTokens = designTokens
     ) {
         HeaderDetail(designTokens = designTokens)
-        LazyColumn(
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .height(height = 400.dp)
+                .fillMaxWidth()
+                .heightIn(max = 400.dp)
+                .verticalScroll(rememberScrollState())
                 .padding(all = designTokens.spacing.screenPadding),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            itemsIndexed(
-                items = list
-            ) { index, model ->
+            list.forEachIndexed { index, model ->
                 ItemSummary(
                     model = model,
                     designTokens = designTokens
@@ -408,14 +405,17 @@ fun SummaryRow(
 
 @Composable
 fun ContentDesign(
-    sale: SaleWithClient,
+    saleDate: String,
+    clientName: String,
+    saleTotal: Double,
+    isCredit: Boolean,
     designTokens: DesignTokens
 ) {
 
     SharedCardDesign(
         modifier = Modifier
             .fillMaxWidth(),
-        borderStroke = loginButtonBackground,
+        borderStroke = if (isCredit) Color.Red else loginButtonBackground,
         designTokens = designTokens
     ) {
         Column(
@@ -431,25 +431,28 @@ fun ContentDesign(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$${sale.sale.totalSale}",
+                    text = "$${saleTotal}",
                     fontSize = designTokens.typography.headerTitleFontSize,
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
                 )
 
+                val badgeBackgroundColor = if (isCredit) Color.Red else loginButtonBackground
+                val badgeTextColor = Color.White
+
                 Box(
                     modifier = Modifier
                         .background(
-                            color = loginButtonBackground,
+                            color = badgeBackgroundColor,
                             shape = RoundedCornerShape(size = designTokens.components.shapeRoundedBox)
                         )
                         .padding(all = designTokens.spacing.contentSpacing),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Text(
-                        text = if (sale.sale.isCredit) "Crédito" else "Contado",
-                        color = Color.White,
+                        text = if (isCredit) "Crédito" else "Contado",
+                        color = badgeTextColor,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
                         fontSize = designTokens.typography.supportingContentFontSize
@@ -459,24 +462,19 @@ fun ContentDesign(
 
             ChildContent(
                 title = "Fecha:",
-                value = formatDateTimeToSpanish(sale.sale.saleDate),
+                value = saleDate,
                 painter = painterResource(resource = Res.drawable.ic_calendar),
                 designTokens = designTokens
             )
-            val clientName = if (sale.clientFirstName != null && sale.clientLastName != null) {
-                "${sale.clientFirstName} ${sale.clientLastName}"
-            } else {
-                "Público General"
-            }
             ChildContent(
-                title = "Client:",
+                title = "Cliente:",
                 value = clientName,
                 painter = painterResource(resource = Res.drawable.ic_profile),
                 designTokens = designTokens
             )
             ChildContent(
                 title = "Tipo:",
-                value = if (sale.sale.isCredit) "Crédito" else "Contado",
+                value = if (isCredit) "Crédito" else "Contado",
                 painter = painterResource(resource = Res.drawable.ic_credit_card),
                 designTokens = designTokens
             )

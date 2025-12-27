@@ -67,14 +67,35 @@ class SalesViewModel(
             val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }
                 ?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
 
-            // Solo filtrar si AMBAS fechas están presentes
             if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
                 saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
                     fromDate = fromDateLocalDateTime,
                     toDate = toDateLocalDateTime
                 )
             } else {
-                saleUseCase.getDebtorsWithSalesAndDebt()
+                val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+                val startOfDay = LocalDateTime(
+                    year = now.year,
+                    monthNumber = now.monthNumber,
+                    dayOfMonth = now.dayOfMonth,
+                    hour = 0,
+                    minute = 0,
+                    second = 0,
+                    nanosecond = 0
+                )
+                val endOfDay = LocalDateTime(
+                    year = now.year,
+                    monthNumber = now.monthNumber,
+                    dayOfMonth = now.dayOfMonth,
+                    hour = 23,
+                    minute = 59,
+                    second = 59,
+                    nanosecond = 999_999_999
+                )
+                saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
+                    fromDate = startOfDay,
+                    toDate = endOfDay
+                )
             }
         }
 

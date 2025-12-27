@@ -171,6 +171,24 @@ class DebtViewModel(
             initialValue = DebtCounts(0, 0, 0)
         )
 
+    val totalDebtCounts: StateFlow<DebtCounts> = allDebt
+        .map { list ->
+            val activeCount = list.count { it.activeDebts > 0 }
+            val withoutDebtCount = list.count { it.activeDebts == 0 }
+            val totalCount = list.size
+
+            DebtCounts(
+                active = activeCount,
+                withoutDebt = withoutDebtCount,
+                total = totalCount
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
+            initialValue = DebtCounts(0, 0, 0)
+        )
+
 
     fun selectChipDebt(chipDebt: SelectedChipDebt) {
         _debtUIState.update { it.copy(selectedChipDebt = chipDebt) }

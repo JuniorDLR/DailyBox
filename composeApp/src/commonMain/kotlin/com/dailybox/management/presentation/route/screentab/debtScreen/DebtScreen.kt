@@ -1,5 +1,6 @@
 package com.dailybox.management.presentation.route.screentab.debtScreen
 
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.domain.debt.model.DebtUI
@@ -41,6 +46,7 @@ import com.dailybox.management.presentation.route.shared.SharedSearchBar
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.DetailDebt
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
@@ -69,7 +75,8 @@ fun DebtScreen(
         DebtBody(
             debtViewModel = debtViewModel,
             mainViewModel = mainViewModel,
-            designTokens = designTokens
+            designTokens = designTokens,
+            windowSizeClass = windowSizeClass
         )
     }
 
@@ -80,12 +87,16 @@ fun DebtScreen(
 fun DebtBody(
     debtViewModel: DebtViewModel,
     mainViewModel: MainViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    windowSizeClass: WindowSizeClass
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
     val filterDebt by debtViewModel.filterDebt.collectAsState()
+    val totalDebtCounts by debtViewModel.totalDebtCounts.collectAsState()
     val isLoading = debtUIState.processState == ProcessState.Loading
+    val isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium || 
+                   windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
 
     Column(
         modifier = Modifier
@@ -93,6 +104,13 @@ fun DebtBody(
             .padding(all = designTokens.spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
+
+        if (isTablet) {
+            DebtStatsHeader(
+                debtCounts = totalDebtCounts,
+                designTokens = designTokens
+            )
+        }
 
         FilterDebt(
             debtUIState = debtUIState,
@@ -396,3 +414,81 @@ fun FilterChipDebt(
     }
 }
 
+@Composable
+fun DebtStatsHeader(
+    debtCounts: DebtCounts,
+    designTokens: DesignTokens
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        StatCard(
+            modifier = Modifier.weight(1f),
+            title = "Con deudas",
+            count = debtCounts.active,
+            backgroundColor = Color(0xFFFFEBEE),
+            iconTint = Color(0xFFD32F2F),
+            designTokens = designTokens
+        )
+
+        StatCard(
+            modifier = Modifier.weight(1f),
+            title = "Sin deudas",
+            count = debtCounts.withoutDebt,
+            backgroundColor = Color(0xFFE8F5E9),
+            iconTint = Color(0xFF388E3C),
+            designTokens = designTokens
+        )
+
+        StatCard(
+            modifier = Modifier.weight(1f),
+            title = "Total",
+            count = debtCounts.total,
+            backgroundColor = Color(0xFFE3F2FD),
+            iconTint = Color(0xFF1976D2),
+            designTokens = designTokens
+        )
+    }
+}
+
+@Composable
+fun StatCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    count: Int,
+    backgroundColor: Color,
+    iconTint: Color,
+    designTokens: DesignTokens
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = backgroundColor
+        ),
+        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(space = 4.dp)
+        ) {
+            Text(
+                text = title,
+                fontSize = designTokens.typography.bodyFontSize,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.SansSerif,
+                color = Color(0xFF424242)
+            )
+            Text(
+                text = count.toString(),
+                fontSize = designTokens.typography.headerTitleFontSize,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif,
+                color = iconTint
+            )
+        }
+    }
+}

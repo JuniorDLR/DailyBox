@@ -87,7 +87,6 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.view
 import com.dailybox.management.presentation.route.shared.DialogActionShared
 import com.dailybox.management.presentation.route.shared.GetOptionByScreen
 import com.dailybox.management.presentation.route.shared.IconTabNavigation
-import com.dailybox.management.presentation.route.shared.InfoDefaulter
 import com.dailybox.management.presentation.route.shared.MainBottomNavigation
 import com.dailybox.management.presentation.route.shared.MainFabForTab
 import com.dailybox.management.presentation.route.shared.MainTopBar
@@ -407,15 +406,7 @@ fun ExpandedLayout(
                                 }
                             }
 
-                            DEBT -> {
-                                InfoDefaulter(
-                                    value1 = "Activos: ",
-                                    value3 = filteredCount.toString(),
-                                    designTokens = designTokens,
-                                    isRail = true,
-                                )
-                            }
-
+                            DEBT -> {}
                             SALES -> {
                                 IconButton(onClick = {
                                     mainViewModel.navigateTo(route = AppScreen.ReceiptScreen.route)

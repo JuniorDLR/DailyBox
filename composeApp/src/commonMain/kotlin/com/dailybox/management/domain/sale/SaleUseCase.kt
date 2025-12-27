@@ -42,4 +42,13 @@ class SaleUseCase(
     fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
         salesRepository.getSaleDetailsWithProduct(saleId)
 
+    fun getDailySalesSummary(date: LocalDateTime): Flow<com.dailybox.management.domain.sale.DailySalesSummary> =
+        salesRepository.getDailySalesSummary(date)
+
+    fun getWeeklySalesSummary(startOfWeek: LocalDateTime, endOfWeek: LocalDateTime): Flow<com.dailybox.management.domain.sale.DailySalesSummary> =
+        salesRepository.getWeeklySalesSummary(startOfWeek, endOfWeek)
+
+    fun getMonthlyProductsSold(startOfMonth: LocalDateTime, endOfMonth: LocalDateTime): Flow<Int> =
+        salesRepository.getMonthlyProductsSold(startOfMonth, endOfMonth)
+
 }

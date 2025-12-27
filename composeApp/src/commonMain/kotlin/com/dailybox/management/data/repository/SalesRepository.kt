@@ -129,4 +129,18 @@ class SalesRepository(
 
     fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
         saleDao.getSaleDetailsWithProduct(saleId)
+
+    fun getWeeklySalesSummary(
+        startOfWeek: LocalDateTime,
+        endOfWeek: LocalDateTime
+    ): Flow<DailySalesSummary> {
+        return saleDao.getSalesSummaryByDateRange(fromDate = startOfWeek, toDate = endOfWeek)
+    }
+
+    fun getMonthlyProductsSold(
+        startOfMonth: LocalDateTime,
+        endOfMonth: LocalDateTime
+    ): Flow<Int> {
+        return saleDao.getProductsSoldQuantity(fromDate = startOfMonth, toDate = endOfMonth)
+    }
 }

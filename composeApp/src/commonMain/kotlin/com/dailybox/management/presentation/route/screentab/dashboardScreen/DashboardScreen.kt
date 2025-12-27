@@ -84,7 +84,7 @@ fun DashboardBody(
                 count = uiState.dailySalesCount
             )
         }
-        item { WeeklySalesAndProductsRow(designTokens) }
+        item { WeeklySalesAndProductsRow(designTokens, uiState) }
         item { DebtorsCard(designTokens = designTokens, uiState = uiState) }
     }
 }
@@ -123,15 +123,26 @@ fun DailySalesCard(
 }
 
 @Composable
-fun WeeklySalesAndProductsRow(designTokens: DesignTokens) {
+fun WeeklySalesAndProductsRow(
+    designTokens: DesignTokens,
+    uiState: DashboardUiState
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(height = designTokens.components.dashboardCardHeight),
         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalItemSpacing)
     ) {
-        WeeklySalesCard(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
-        ProductsSoldCard(modifier = Modifier.weight(weight = 1f), designTokens = designTokens)
+        WeeklySalesCard(
+            modifier = Modifier.weight(weight = 1f),
+            designTokens = designTokens,
+            total = uiState.weeklySalesTotal
+        )
+        ProductsSoldCard(
+            modifier = Modifier.weight(weight = 1f),
+            designTokens = designTokens,
+            count = uiState.monthlyProductsSold
+        )
     }
 }
 
@@ -139,7 +150,8 @@ fun WeeklySalesAndProductsRow(designTokens: DesignTokens) {
 @Composable
 fun WeeklySalesCard(
     modifier: Modifier,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    total: Double
 ) {
     CardDesign(
         modifier = modifier,
@@ -155,8 +167,8 @@ fun WeeklySalesCard(
         },
         content = {
             ContentPrimaryAndSupporting(
-                primary = "$4,500",
-                supporting = "Comparado con la semana anterior",
+                primary = "C$" + NumberFormatter.formatCurrency(total),
+                supporting = "Esta semana",
                 primaryColor = Color(0xFF111827),
                 secondaryColor = Color(0xFF6B7280),
                 designTokens = designTokens,
@@ -169,7 +181,8 @@ fun WeeklySalesCard(
 @Composable
 fun ProductsSoldCard(
     modifier: Modifier,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    count: Int
 ) {
     CardDesign(
         modifier = modifier,
@@ -185,7 +198,7 @@ fun ProductsSoldCard(
         },
         content = {
             ContentPrimaryAndSupporting(
-                primary = "145",
+                primary = count.toString(),
                 supporting = "Este mes",
                 primaryColor = Color(color = 0xFF111827),
                 secondaryColor = Color(color = 0xFF6B7280),

@@ -44,4 +44,8 @@ class DebtUseCase(
     suspend fun markAllDebtsAsPaid(debtorId: Long) {
         salesRepository.markAllDebtsAsPaid(debtorId)
     }
+
+    fun getDebtorsCountWithPendingPayments(): Flow<Int> = salesRepository.getDebtorsCountWithPendingPayments()
+
+    fun getTopDebtors(): Flow<List<com.dailybox.management.domain.debt.model.DebtorSummary>> = salesRepository.getTopDebtors()
 }

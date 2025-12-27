@@ -196,4 +196,14 @@ ORDER BY d.first_name, d.last_name;
     """
     )
     fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>>
+    @Query(
+        """
+        SELECT 
+            COALESCE(SUM(quantity), 0) 
+        FROM sales_detail sd
+        JOIN sales s ON sd.id_sale = s.id_sale
+        WHERE s.sale_date >= :fromDate AND s.sale_date <= :toDate
+    """
+    )
+    fun getProductsSoldQuantity(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<Int>
 }

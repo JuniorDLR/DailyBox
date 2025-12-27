@@ -6,5 +6,7 @@ data class DashboardUiState(
     val dailySalesTotal: Double = 0.0,
     val dailySalesCount: Int = 0,
     val debtorsCount: Int = 0,
-    val topDebtors: List<DebtorSummary> = emptyList()
+    val topDebtors: List<DebtorSummary> = emptyList(),
+    val weeklySalesTotal: Double = 0.0,
+    val monthlyProductsSold: Int = 0
 )

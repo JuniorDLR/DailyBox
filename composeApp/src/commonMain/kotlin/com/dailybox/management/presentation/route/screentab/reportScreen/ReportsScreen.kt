@@ -27,6 +27,8 @@ import com.dailybox.management.presentation.route.screentab.reportScreen.model.S
 import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.presentation.route.screentab.salesScreen.ItemSalesTab
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
+import com.dailybox.management.presentation.route.shared.SharedTable
+import com.dailybox.management.presentation.route.shared.TableItem
 import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -112,6 +114,100 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
             EarningsSummary(designTokens = designTokens)
         }
 
+        item {
+            // Reporte por Producto
+            val productHeaders = listOf("PRODUCTO", "VENTAS", "INVERSIÓN", "GANANCIA")
+            // Static data for demo as requested
+            val productRows = listOf(
+                listOf(
+                    TableItem(text = "Batido de Fresa", isBold = true),
+                    TableItem(text = "$117.00", isBold = true),
+                    TableItem(text = "$35.10"),
+                    TableItem(text = "$81.90", color = Color(0xFF10B981), isBold = true) // Green
+                ),
+                listOf(
+                    TableItem(text = "Té Helado", isBold = true),
+                    TableItem(text = "$76.00", isBold = true),
+                    TableItem(text = "$22.80"),
+                    TableItem(text = "$53.20", color = Color(0xFF10B981), isBold = true)
+                ),
+                listOf(
+                    TableItem(text = "Jugo de Naranja", isBold = true),
+                    TableItem(text = "$69.00", isBold = true),
+                    TableItem(text = "$20.70"),
+                    TableItem(text = "$48.30", color = Color(0xFF10B981), isBold = true)
+                ),
+                listOf(
+                    TableItem(text = "Café Americano", isBold = true),
+                    TableItem(text = "$62.50", isBold = true),
+                    TableItem(text = "$18.75"),
+                    TableItem(text = "$43.75", color = Color(0xFF10B981), isBold = true)
+                ),
+                listOf(
+                    TableItem(text = "Agua Mineral", isBold = true),
+                    TableItem(text = "$52.50", isBold = true),
+                    TableItem(text = "$15.75"),
+                    TableItem(text = "$36.75", color = Color(0xFF10B981), isBold = true)
+                )
+            )
+
+            SharedTable(
+                title = "Reporte por Producto",
+                headers = productHeaders,
+                rows = productRows,
+                designTokens = designTokens
+            )
+        }
+
+        item {
+            // Reporte de Gastos
+            val expenseHeaders = listOf("DESCRIPCIÓN", "CATEGORÍA", "FECHA", "MONTO")
+            val expenseRows = listOf(
+                listOf(
+                    TableItem(text = "Pago de Luz", isBold = true),
+                    TableItem(text = "Servicios"),
+                    TableItem(text = "2025-12-28", textAlign = TextAlign.End),
+                    TableItem(text = "-$150.00", color = Color(0xFFEF4444), isBold = true) // Red
+                ),
+                listOf(
+                    TableItem(text = "Compra de Vasos", isBold = true),
+                    TableItem(text = "Insumos"),
+                    TableItem(text = "2025-12-27", textAlign = TextAlign.End),
+                    TableItem(text = "-$45.50", color = Color(0xFFEF4444), isBold = true)
+                ),
+                listOf(
+                    TableItem(text = "Internet", isBold = true),
+                    TableItem(text = "Servicios"),
+                    TableItem(text = "2025-12-23", textAlign = TextAlign.End),
+                    TableItem(text = "-$30.00", color = Color(0xFFEF4444), isBold = true) // Red
+                ),
+                listOf(
+                    TableItem(text = "Limpieza", isBold = true),
+                    TableItem(text = "Mantenimiento"),
+                    TableItem(text = "2025-12-26", textAlign = TextAlign.End),
+                    TableItem(text = "-$20.00", color = Color(0xFFEF4444), isBold = true)
+                ),
+                listOf(
+                    TableItem(
+                        text = "Total Gastos",
+                        isBold = true,
+                        color = Color(0xFF7F1D1D)
+                    ), // Dark Red text
+                    TableItem(text = ""),
+                    TableItem(text = ""),
+                    TableItem(text = "-$245.50", color = Color(0xFF7F1D1D), isBold = true)
+                )
+            )
+
+            SharedTable(
+                title = "Reporte de Gastos",
+                headers = expenseHeaders,
+                rows = expenseRows,
+                designTokens = designTokens,
+                columnWeights = listOf(2.5f, 2f, 2f, 2f),
+                modifier = Modifier.padding(bottom = designTokens.spacing.screenPadding)
+            )
+        }
     }
 }
 
@@ -197,4 +293,5 @@ fun FilterTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
         )
     }
 }
+
 

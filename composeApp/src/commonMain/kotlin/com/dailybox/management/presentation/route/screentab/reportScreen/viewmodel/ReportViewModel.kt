@@ -1,6 +1,7 @@
 package com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportType
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportUIState
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.SelectedChipReport
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,5 +18,13 @@ class ReportViewModel : ViewModel() {
         _reportUIState.update { salesUIState ->
             salesUIState.copy(selectedChipReport = chip)
         }
+    }
+
+    fun openFullReportUI(type: ReportType) {
+        _reportUIState.update { it.copy(showFullReport = type) }
+    }
+
+    fun dismissFullReportUI() {
+        _reportUIState.update { it.copy(showFullReport = null) }
     }
 }

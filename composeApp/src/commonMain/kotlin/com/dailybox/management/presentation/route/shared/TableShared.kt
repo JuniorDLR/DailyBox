@@ -12,6 +12,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ fun SharedTable(
     rows: List<List<TableItem>>,
     designTokens: DesignTokens,
     columnWeights: List<Float> = listOf(2f, 1f, 1f, 1f),
+    onViewAllClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -116,6 +118,29 @@ fun SharedTable(
                         thickness = 0.5.dp,
                          modifier = Modifier.padding(top = 12.dp)
                     )
+                }
+            }
+
+            if (onViewAllClick != null) {
+                HorizontalDivider(
+                    color = tableBorderColor,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    TextButton(onClick = onViewAllClick) {
+                        Text(
+                            text = "Ver todos",
+                            color = com.dailybox.management.presentation.theme.linkTextColor,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = designTokens.typography.bodyFontSize
+                        )
+                    }
                 }
             }
         }

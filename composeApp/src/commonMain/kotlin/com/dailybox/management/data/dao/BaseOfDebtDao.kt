@@ -18,8 +18,8 @@ interface BaseOfDebtDao {
     suspend fun updateBaseOfDebt(baseOfDebtEntity: BaseOfDebtEntity)
 
     @Delete
-    suspend fun deleteProduct(baseOfDebtEntity: BaseOfDebtEntity)
+    suspend fun deleteBaseOfDebt(baseOfDebtEntity: BaseOfDebtEntity)
 
-    @Query("DELETE FROM base_of_debt WHERE id_product =:idBaseOfDebt")
-    suspend fun deleteBaseOfDebtById(idBaseOfDebt: Int): Int
+    @Query("DELETE FROM base_of_debt WHERE id_product =:productId")
+    suspend fun deleteBaseOfDebtByProductId(productId: Long): Int
 }

@@ -68,4 +68,7 @@ interface ProductDao {
 
     @Query("SELECT name, measure FROM products WHERE id_product=:idProduct")
     suspend fun getProductNameById(idProduct: Long): ProductNameMeasure
+
+    @Query("SELECT id_product FROM products WHERE name = :name AND measure = :measure LIMIT 1")
+    suspend fun getIdProductById(name: String, measure: String): Long?
 }

@@ -1,6 +1,9 @@
 package com.dailybox.management.data.repository
 
+import com.dailybox.management.data.dao.DebtorDao
+import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.dao.SaleDao
+import com.dailybox.management.data.dao.StockDao
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.data.relations.DebtorWithSales
@@ -14,25 +17,28 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 
 class SalesRepository(
-    private val saleDao: SaleDao
+    private val saleDao: SaleDao,
+    private val debtorDao: DebtorDao,
+    private val productDao: ProductDao,
+    private val stockDao: StockDao
 ) {
     suspend fun addSale(salesEntity: SalesEntity): Long = saleDao.addSale(salesEntity = salesEntity)
 
     suspend fun getIdProductById(name: String, measure: String): Long? =
-        saleDao.getIdProductById(name = name, measure = measure)
+        productDao.getIdProductById(name = name, measure = measure)
 
     fun searchDebtorsByFullName(fullName: String?): Flow<List<DebtorEntity>> =
-        saleDao.searchDebtorsByFullName(
+        debtorDao.searchDebtorsByFullName(
             fullName = fullName
         )
 
     suspend fun getIdByFullName(firstName: String, lastName: String): Long? =
-        saleDao.getIdByFullName(
+        debtorDao.getIdByFullName(
             firstName = firstName,
             lastName = lastName
         )
 
-    suspend fun getStockById(idProduct: Long?): Int? = saleDao.getStockById(idProduct = idProduct)
+    suspend fun getStockById(idProduct: Long?): Int? = if(idProduct != null) stockDao.getTotalStockForProduct(idProduct = idProduct) else 0
 
     fun getDebtorsWithSalesAndDebt(): Flow<List<DebtorWithSales>> = combine(
         flow = saleDao.getAllDebtorsIncludingCashSales(),
@@ -83,7 +89,7 @@ class SalesRepository(
     }
 
     fun getTopDebtors(): Flow<List<DebtorSummary>> {
-        return saleDao.getTopDebtors()
+        return debtorDao.getTopDebtors()
     }
 
     suspend fun markSaleAsPaid(saleId: Long) {

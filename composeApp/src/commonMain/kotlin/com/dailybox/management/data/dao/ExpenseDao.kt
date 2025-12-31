@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.dailybox.management.data.entities.ExpenseEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface ExpenseDao {
@@ -26,4 +27,11 @@ interface ExpenseDao {
 
     @Query("SELECT * FROM expense ORDER BY movement_date DESC")
     fun getAllExpenses(): Flow<List<ExpenseEntity>>
+
+    @Query("""
+        SELECT * FROM expense 
+        WHERE movement_date >= :fromDate AND movement_date <= :toDate 
+        ORDER BY movement_date DESC
+    """)
+    fun getExpensesByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ExpenseEntity>>
 }

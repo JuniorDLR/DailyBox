@@ -3,9 +3,7 @@ package com.dailybox.management.presentation.route.screentab.receiptScreen.viewm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.ExpenseEntity
-import com.dailybox.management.domain.usecase.expense.AddExpenseUseCase
-import com.dailybox.management.domain.usecase.expense.GetExpensesUseCase
-import com.dailybox.management.domain.usecase.expense.UpdateExpenseUseCase
+import com.dailybox.management.domain.expense.ExpenseUseCase
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.ReceiptDataState
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.ReceiptFields
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.ReceiptFilterState
@@ -24,9 +22,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.LocalDate
 
 class ReceiptViewModel(
-    private val addExpenseUseCase: AddExpenseUseCase,
-    private val updateExpenseUseCase: UpdateExpenseUseCase,
-    private val getExpensesUseCase: GetExpensesUseCase
+    private val expenseUseCase: ExpenseUseCase
 ) : ViewModel() {
 
     private val _receiptUIState = MutableStateFlow(value = ReceiptUIState())
@@ -38,7 +34,7 @@ class ReceiptViewModel(
 
     private fun getExpenses() {
         viewModelScope.launch {
-            getExpensesUseCase().collectLatest { expenses ->
+            expenseUseCase.getAllExpenses().collectLatest { expenses ->
                 _receiptUIState.update { receiptUIState ->
                     receiptUIState.copy(
                         dataState = receiptUIState.dataState.copy(
@@ -123,9 +119,9 @@ class ReceiptViewModel(
                     movementDate = currentDateTime
                 )
                 if (id == 0L) {
-                    addExpenseUseCase(expense)
+                    expenseUseCase.addExpense(expense)
                 } else {
-                    updateExpenseUseCase(expense)
+                    expenseUseCase.updateExpense(expense)
                 }
                 updateFormState {
                     it.copy(

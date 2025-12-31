@@ -7,6 +7,7 @@ import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.domain.sale.DailySalesSummary
+import com.dailybox.management.domain.sale.ProductReportSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -142,5 +143,12 @@ class SalesRepository(
         endOfMonth: LocalDateTime
     ): Flow<Int> {
         return saleDao.getProductsSoldQuantity(fromDate = startOfMonth, toDate = endOfMonth)
+    }
+
+    fun getProductReports(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime
+    ): Flow<List<ProductReportSummary>> {
+        return saleDao.getProductReportsByDateRange(fromDate, toDate)
     }
 }

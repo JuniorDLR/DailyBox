@@ -11,6 +11,7 @@ import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.domain.sale.DailySalesSummary
+import com.dailybox.management.domain.sale.ProductReportSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -206,4 +207,26 @@ ORDER BY d.first_name, d.last_name;
     """
     )
     fun getProductsSoldQuantity(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<Int>
+
+    @Query(
+        """
+        SELECT 
+            p.name as productName,
+            COALESCE(SUM(sd.quantity), 0) as quantitySold,
+            COALESCE(SUM(sd.total), 0.0) as totalSales,
+            (
+                SELECT SUM(st.total_purchase_price) * 1.0 / SUM(st.quantity_unit_per_box) 
+                FROM stocks st 
+                WHERE st.id_product = p.id_product AND st.quantity_unit_per_box > 0
+            ) as averageCost
+        FROM sales_detail sd
+        JOIN sales s ON sd.id_sale = s.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.sale_date >= :fromDate AND s.sale_date <= :toDate
+        GROUP BY p.id_product
+        ORDER BY totalSales DESC
+    """
+    )
+    fun getProductReportsByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ProductReportSummary>>
+
 }

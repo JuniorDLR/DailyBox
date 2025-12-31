@@ -1,8 +1,16 @@
 package com.dailybox.management.presentation.route.screentab.reportScreen.model
 
+import com.dailybox.management.data.entities.ExpenseEntity
+import com.dailybox.management.domain.sale.ProductReportSummary
+
 data class ReportUIState(
     val selectedChipReport: SelectedChipReport = SelectedChipReport.TODAY,
-    val showFullReport: ReportType? = null
+    val showFullReport: ReportType? = null,
+    val productReports: List<ProductReportSummary> = emptyList(),
+    val expenseReports: List<ExpenseEntity> = emptyList(),
+    val totalSales: Double = 0.0,
+    val totalProfit: Double = 0.0,
+    val isLoading: Boolean = false
 )
 
 enum class SelectedChipReport {

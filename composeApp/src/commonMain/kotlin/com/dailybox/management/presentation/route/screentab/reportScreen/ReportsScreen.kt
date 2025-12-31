@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportType
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.SelectedChipReport
 import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
@@ -34,6 +33,7 @@ import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
+import com.dailybox.management.util.NumberFormatter
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -55,7 +55,6 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     val reportUIState by reportViewModel.reportUIState.collectAsState()
-    val state by reportViewModel.reportUIState.collectAsState() // Assuming reportUIState contains showFullReport
 
     val listChip = listOf(
         TabItemShared(
@@ -80,86 +79,50 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         ),
 
         )
-    // Move static data here to be accessible for both tables and full view
-    // Reporte por Producto
-    val productHeaders = listOf("PRODUCTO", "VENTAS", "INVERSIÓN", "GANANCIA")
-    val productRows = listOf(
-        listOf(
-            TableItem(text = "Batido de Fresa", isBold = true),
-            TableItem(text = "$117.00", isBold = true),
-            TableItem(text = "$35.10"),
-            TableItem(text = "$81.90", color = Color(0xFF10B981), isBold = true)
-        ),
-         listOf(
-            TableItem(text = "Protein Bar", isBold = true),
-            TableItem(text = "$50.00", isBold = true),
-            TableItem(text = "$15.00"),
-            TableItem(text = "$35.00", color = Color(0xFF10B981), isBold = true)
-        ),
-         listOf(
-            TableItem(text = "Agua Mineral", isBold = true),
-            TableItem(text = "$20.00", isBold = true),
-            TableItem(text = "$8.00"),
-            TableItem(text = "$12.00", color = Color(0xFF10B981), isBold = true)
-        ),
-         listOf(
-            TableItem(text = "Avena", isBold = true),
-            TableItem(text = "$15.00", isBold = true),
-            TableItem(text = "$5.00"),
-            TableItem(text = "$10.00", color = Color(0xFF10B981), isBold = true)
-        ),
-         listOf(
-            TableItem(text = "Yogurt", isBold = true),
-            TableItem(text = "$25.00", isBold = true),
-            TableItem(text = "$10.00"),
-            TableItem(text = "$15.00", color = Color(0xFF10B981), isBold = true)
-        ),
-         listOf(
-            TableItem(text = "Granola", isBold = true),
-            TableItem(text = "$18.00", isBold = true),
-            TableItem(text = "$7.00"),
-            TableItem(text = "$11.00", color = Color(0xFF10B981), isBold = true)
-        )
-    )
 
-    // Reporte de Gastos
-    val expenseHeaders = listOf("DESCRIPCIÓN", "CATEGORÍA", "FECHA", "MONTO")
-    val expenseRows = listOf(
+    // Dynamic Data Mapping
+    val productHeaders = listOf("PRODUCTO", "VENTAS", "INVERSIÓN", "GANANCIA")
+    val productRows = reportUIState.productReports.map { item ->
         listOf(
-            TableItem(text = "Pago de Luz", isBold = true),
-            TableItem(text = "Servicios"),
-            TableItem(text = "2025-12-28", textAlign = TextAlign.End),
-            TableItem(text = "-$150.00", color = Color(0xFFEF4444), isBold = true)
-        ),
-        listOf(
-            TableItem(text = "Agua Potable", isBold = true),
-            TableItem(text = "Servicios"),
-            TableItem(text = "2025-12-27", textAlign = TextAlign.End),
-            TableItem(text = "-$45.50", color = Color(0xFFEF4444), isBold = true)
-        ),
-        listOf(
-            TableItem(text = "Internet", isBold = true),
-            TableItem(text = "Servicios"),
-            TableItem(text = "2025-12-23", textAlign = TextAlign.End),
-            TableItem(text = "-$30.00", color = Color(0xFFEF4444), isBold = true)
-        ),
-        listOf(
-            TableItem(text = "Gas", isBold = true),
-            TableItem(text = "Servicios"),
-            TableItem(text = "2025-12-26", textAlign = TextAlign.End),
-            TableItem(text = "-$20.00", color = Color(0xFFEF4444), isBold = true)
-        ),
-        listOf(
-            TableItem(
-                text = "Total Gastos",
-                isBold = true,
-                color = Color(0xFF7F1D1D)
-            ),
-            TableItem(text = ""),
-            TableItem(text = ""),
-            TableItem(text = "-$245.50", color = Color(0xFF7F1D1D), isBold = true)
+            TableItem(text = item.productName, isBold = true),
+            TableItem(text = formatCurrency(item.totalSales), isBold = true),
+            TableItem(text = formatCurrency(item.totalInvestment)),
+            TableItem(text = formatCurrency(item.profit), color = if (item.profit >= 0) Color(0xFF10B981) else Color(0xFFEF4444), isBold = true)
         )
-    )
+    } + if (reportUIState.productReports.isNotEmpty()) {
+        listOf(
+             listOf(
+                TableItem(text = "Total", isBold = true),
+                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.totalSales }), isBold = true),
+                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.totalInvestment }), isBold = true),
+                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.profit }), color = Color(0xFF10B981), isBold = true)
+            )
+        )
+    } else emptyList()
+
+    val expenseHeaders = listOf("DESCRIPCIÓN", "CATEGORÍA", "FECHA", "MONTO")
+    val expenseRows = reportUIState.expenseReports.map { item ->
+        listOf(
+            TableItem(text = item.description, isBold = true),
+            TableItem(text = "General"), // Placeholder for Category
+            TableItem(text = formatDate(item.movementDate), textAlign = TextAlign.End),
+            TableItem(text = "-" + formatCurrency(item.expenseAmount), color = Color(0xFFEF4444), isBold = true)
+        )
+    } + if (reportUIState.expenseReports.isNotEmpty()) {
+        listOf(
+            listOf(
+                TableItem(
+                    text = "Total Gastos",
+                    isBold = true,
+                    color = Color(0xFF7F1D1D)
+                ),
+                TableItem(text = ""),
+                TableItem(text = ""),
+                TableItem(text = "-" + formatCurrency(reportUIState.expenseReports.sumOf { it.expenseAmount }), color = Color(0xFF7F1D1D), isBold = true)
+            )
+        )
+    } else emptyList()
+
 
     LazyColumn(
         modifier = Modifier
@@ -181,20 +144,16 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     FilterTab(listChip = listChip, designTokens = designTokens)
-                    //FilterDate(designTokens = designTokens)
-                    ButtonSharedLS(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        buttonText = "Aplicar filtros",
-                        onClicked = {},
-                        isLoading = false,
-                        designTokens = designTokens
-                    )
+                    // Removed redundant Apply button as chips apply immediately
                 }
             }
         }
         item {
-            EarningsSummary(designTokens = designTokens)
+            EarningsSummary(
+                designTokens = designTokens,
+                totalSales = reportUIState.totalSales,
+                netProfit = reportUIState.totalProfit
+            )
         }
 
         item {
@@ -202,7 +161,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
             SharedTable(
                 title = "Reporte por Producto",
                 headers = productHeaders,
-                rows = productRows.take(5),
+                rows = productRows.take(5), // Preview first 5
                 designTokens = designTokens,
                 onViewAllClick = { reportViewModel.openFullReportUI(ReportType.PRODUCTS) }
             )
@@ -213,7 +172,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
             SharedTable(
                 title = "Reporte de Gastos",
                 headers = expenseHeaders,
-                rows = expenseRows.take(5),
+                rows = expenseRows.take(5), // Preview first 5
                 designTokens = designTokens,
                 columnWeights = listOf(2.5f, 2f, 2f, 2f),
                 onViewAllClick = { reportViewModel.openFullReportUI(ReportType.EXPENSES) },
@@ -223,26 +182,32 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     }
 
     // Full Report Dialog Logic
-    if (state.showFullReport != null) {
-        val (headers, rows, weights) = when (state.showFullReport) {
+    if (reportUIState.showFullReport != null) {
+        val (headers, rows, weights) = when (reportUIState.showFullReport) {
             ReportType.PRODUCTS -> Triple(productHeaders, productRows, listOf(2f, 1f, 1f, 1f))
             ReportType.EXPENSES -> Triple(expenseHeaders, expenseRows, listOf(2.5f, 2f, 2f, 2f))
             null -> Triple(emptyList(), emptyList(), emptyList()) // Should not happen
         }
 
-        FullReportView(
-            type = state.showFullReport!!,
-            onDismiss = { reportViewModel.dismissFullReportUI() },
-            designTokens = designTokens,
-            headers = headers,
-            rows = rows,
-            columnWeights = weights
-        )
+        androidx.compose.runtime.key(reportUIState.showFullReport) {
+            FullReportView(
+                type = reportUIState.showFullReport!!,
+                onDismiss = { reportViewModel.dismissFullReportUI() },
+                designTokens = designTokens,
+                headers = headers,
+                rows = rows,
+                columnWeights = weights
+            )
+        }
     }
 }
 
 @Composable
-fun EarningsSummary(designTokens: DesignTokens) {
+fun EarningsSummary(
+    designTokens: DesignTokens,
+    totalSales: Double,
+    netProfit: Double
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -252,14 +217,14 @@ fun EarningsSummary(designTokens: DesignTokens) {
         SharedSummary(
             modifier = Modifier.weight(weight = 1f),
             title = "Ventas totales",
-            amount = "$1530.00",
+            amount = formatCurrency(totalSales),
             designTokens = designTokens
         )
 
         SharedSummary(
             modifier = Modifier.weight(weight = 1f),
             title = "Ganancias neto",
-            amount = "$1392.08",
+            amount = formatCurrency(netProfit),
             designTokens = designTokens
         )
     }
@@ -324,4 +289,10 @@ fun FilterTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
     }
 }
 
+fun formatCurrency(amount: Double): String {
+    return NumberFormatter.formatCurrency(amount)
+}
 
+fun formatDate(date: kotlinx.datetime.LocalDateTime): String {
+    return "${date.year}-${date.monthNumber.toString().padStart(2, '0')}-${date.dayOfMonth.toString().padStart(2, '0')}"
+}

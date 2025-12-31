@@ -4,6 +4,7 @@ import com.dailybox.management.data.dao.ExpenseDao
 import com.dailybox.management.data.entities.ExpenseEntity
 import com.dailybox.management.domain.repository.ExpenseRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 class ExpenseRepositoryImpl(
     private val expenseDao: ExpenseDao
@@ -26,5 +27,12 @@ class ExpenseRepositoryImpl(
 
     override suspend fun deleteExpenseById(idExpense: Long) {
         expenseDao.deleteExpenseById(idExpense)
+    }
+
+    override fun getExpensesByDateRange(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime
+    ): Flow<List<ExpenseEntity>> {
+        return expenseDao.getExpensesByDateRange(fromDate, toDate)
     }
 }

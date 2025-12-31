@@ -557,8 +557,20 @@ class SalesViewModel(
                     val stockToUpdate = stocks.firstOrNull()
 
                     if (stockToUpdate != null) {
-                        val newQuantity = stockToUpdate.quantityUnitPerBox - quantityToDeduct
-                        val updatedStock = stockToUpdate.copy(quantityUnitPerBox = newQuantity)
+                        val currentQuantity = stockToUpdate.quantityUnitPerBox
+                        val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
+                        
+                        val newQuantity = currentQuantity - quantityToDeduct
+                        val newTotalPurchasePrice = if (currentQuantity > 0) {
+                             (currentTotalPurchasePrice * newQuantity) / currentQuantity
+                        } else {
+                            0.0
+                        }
+
+                        val updatedStock = stockToUpdate.copy(
+                            quantityUnitPerBox = newQuantity,
+                            totalPurchasePrice = newTotalPurchasePrice
+                        )
 
                         val movement = InventoryMovementModel(
                             id = 0,

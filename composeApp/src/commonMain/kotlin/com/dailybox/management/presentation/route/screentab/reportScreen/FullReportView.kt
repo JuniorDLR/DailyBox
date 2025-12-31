@@ -1,11 +1,9 @@
 package com.dailybox.management.presentation.route.screentab.reportScreen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -43,8 +41,6 @@ fun FullReportView(
     type: ReportType,
     onDismiss: () -> Unit,
     designTokens: DesignTokens,
-    // In a real app, you might pass the list data directly here
-    // For this demo, we'll reuse the static lists from ReportsScreen based on type or just accept them as params
     headers: List<String>,
     rows: List<List<TableItem>>,
     columnWeights: List<Float>
@@ -123,7 +119,7 @@ fun FullReportView(
 
                 // Scrollable List
                 LazyColumn(
-                    modifier = Modifier.weight(1f, fill = false), // Take remaining space but strictly wrap content if less
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(rows.size) { rowIndex ->

@@ -51,4 +51,6 @@ class SaleUseCase(
     fun getMonthlyProductsSold(startOfMonth: LocalDateTime, endOfMonth: LocalDateTime): Flow<Int> =
         salesRepository.getMonthlyProductsSold(startOfMonth, endOfMonth)
 
+    fun getProductReports(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ProductReportSummary>> =
+        salesRepository.getProductReports(fromDate, toDate)
 }

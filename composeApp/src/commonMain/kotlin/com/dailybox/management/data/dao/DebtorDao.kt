@@ -9,7 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
-import com.dailybox.management.domain.debt.model.DebtUI
+import com.dailybox.management.data.model.DebtorOverviewData
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import kotlinx.coroutines.flow.Flow
 
@@ -42,7 +42,7 @@ interface DebtorDao {
     ORDER BY (SELECT MAX(sale_date) FROM sales s WHERE s.id_debtor = d.id_debtor) DESC
     """
     )
-    fun getDebt(): Flow<List<DebtUI>>
+    fun getDebt(): Flow<List<DebtorOverviewData>>
 
     @Transaction
     @Query("SELECT * FROM debtor WHERE id_debtor=:idDebtor")

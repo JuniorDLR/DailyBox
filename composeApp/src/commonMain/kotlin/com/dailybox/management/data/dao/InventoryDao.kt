@@ -10,9 +10,9 @@ import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.entities.StockEntity
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
-import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import com.dailybox.management.data.model.InventoryMovementOverviewData
 
 @Dao
 interface InventoryDao {
@@ -84,7 +84,7 @@ interface InventoryDao {
     ORDER BY im.movement_date DESC
 """
     )
-    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>>
+    fun getMovementsByType(type: String?): Flow<List<InventoryMovementOverviewData>>
 
 
     @Query("""
@@ -112,7 +112,7 @@ interface InventoryDao {
         toDate: LocalDateTime?,
         productId: Long?,
         movementType: String?
-    ): Flow<List<InventoryMovementUI>>
+    ): Flow<List<InventoryMovementOverviewData>>
 
 
 }

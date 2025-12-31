@@ -8,6 +8,7 @@ import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import kotlinx.coroutines.flow.map
 
 class InventoryRepository(
     private val inventoryDao: InventoryDao
@@ -40,7 +41,21 @@ class InventoryRepository(
             movementEntity = movementEntity
         )
      fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
-        inventoryDao.getMovementsByType(type = type)
+        inventoryDao.getMovementsByType(type = type).map { list ->
+            list.map { data ->
+                InventoryMovementUI(
+                    productName = data.productName,
+                    productMeasure = data.productMeasure,
+                    movementType = data.movementType,
+                    amount = data.amount,
+                    movementDate = data.movementDate,
+                    total = data.total,
+                    description = data.description,
+                    saleId = data.saleId,
+                    saleTotal = data.saleTotal
+                )
+            }
+        }
 
     fun getFilteredMovements(
         fromDate: LocalDateTime?,
@@ -48,7 +63,21 @@ class InventoryRepository(
         productId: Long?,
         movementType: String?
     ): Flow<List<InventoryMovementUI>> =
-        inventoryDao.getFilteredMovements(fromDate, toDate, productId, movementType)
+        inventoryDao.getFilteredMovements(fromDate, toDate, productId, movementType).map { list ->
+            list.map { data ->
+                InventoryMovementUI(
+                    productName = data.productName,
+                    productMeasure = data.productMeasure,
+                    movementType = data.movementType,
+                    amount = data.amount,
+                    movementDate = data.movementDate,
+                    total = data.total,
+                    description = data.description,
+                    saleId = data.saleId,
+                    saleTotal = data.saleTotal
+                )
+            }
+        }
 
 
 

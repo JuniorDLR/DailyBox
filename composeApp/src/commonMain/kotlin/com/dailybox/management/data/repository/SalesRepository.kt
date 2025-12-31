@@ -4,8 +4,14 @@ import com.dailybox.management.data.dao.DebtorDao
 import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.dao.SaleDao
 import com.dailybox.management.data.dao.StockDao
+import com.dailybox.management.data.dao.InventoryDao
+import com.dailybox.management.data.dao.SalesDetailDao
+import com.dailybox.management.data.dao.BaseOfDebtDao
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.entities.SalesEntity
+import com.dailybox.management.data.entities.SalesDetailEntity
+import com.dailybox.management.data.entities.BaseOfDebtEntity
+import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.debt.model.DebtorSummary
@@ -20,9 +26,77 @@ class SalesRepository(
     private val saleDao: SaleDao,
     private val debtorDao: DebtorDao,
     private val productDao: ProductDao,
-    private val stockDao: StockDao
+    private val stockDao: StockDao,
+    private val inventoryDao: InventoryDao,
+    private val salesDetailDao: SalesDetailDao,
+    private val baseOfDebtDao: BaseOfDebtDao
 ) {
     suspend fun addSale(salesEntity: SalesEntity): Long = saleDao.addSale(salesEntity = salesEntity)
+
+    suspend fun confirmSale(
+        sale: SalesEntity,
+        details: List<SalesDetailEntity>,
+        createBaseDebt: Boolean
+    ) {
+        val idSale = saleDao.addSale(sale)
+        val detailsWithId = details.map { it.copy(idSale = idSale) }
+        salesDetailDao.addSalesDetail(detailsWithId)
+
+        detailsWithId.forEach { detail ->
+            val productWithUnits = inventoryDao.getProductById(detail.idProduct)
+            val unit = productWithUnits?.units?.find { it.idUnit == detail.idUnit }
+            val conversionFactor = unit?.quantityUnits ?: 1
+            val quantityToDeduct = detail.quantity * conversionFactor
+
+            val stocks = inventoryDao.getStocksByProductId(detail.idProduct)
+            val stockToUpdate = stocks.firstOrNull()
+
+            if (stockToUpdate != null) {
+                val currentQuantity = stockToUpdate.quantityUnitPerBox
+                val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
+
+                val newQuantity = currentQuantity - quantityToDeduct
+                val newTotalPurchasePrice = if (currentQuantity > 0) {
+                    (currentTotalPurchasePrice * newQuantity) / currentQuantity
+                } else {
+                    0.0
+                }
+
+                val updatedStock = stockToUpdate.copy(
+                    quantityUnitPerBox = newQuantity,
+                    totalPurchasePrice = newTotalPurchasePrice
+                )
+
+                val movement = InventoryMovementEntity(
+                    id = 0,
+                    idProduct = detail.idProduct,
+                    idSale = idSale,
+                    movementType = "Venta",
+                    amount = quantityToDeduct,
+                    movementDate = sale.saleDate,
+                    total = detail.total,
+                    description = "Venta #$idSale"
+                )
+
+                inventoryDao.updateStockAndInsertInventoryMovement(
+                    stockEntity = updatedStock,
+                    inventoryMovementEntity = movement
+                )
+            }
+
+            if (createBaseDebt && sale.idDebtor != null) {
+                baseOfDebtDao.addBaseOfDebt(
+                    BaseOfDebtEntity(
+                        idDebtor = sale.idDebtor,
+                        idProduct = detail.idProduct,
+                        amount = detail.quantity,
+                        debtDate = sale.saleDate,
+                        isPending = true
+                    )
+                )
+            }
+        }
+    }
 
     suspend fun getIdProductById(name: String, measure: String): Long? =
         productDao.getIdProductById(name = name, measure = measure)

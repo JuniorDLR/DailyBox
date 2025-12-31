@@ -77,7 +77,17 @@ val repositoryModule = module {
     single<InventoryRepository> { InventoryRepository(inventoryDao = get()) }
     single<StockRepository> { StockRepository(stockDao = get()) }
     single<DebtRepository> { DebtRepository(debtorDao = get()) }
-    single<SalesRepository> { SalesRepository(saleDao = get(), debtorDao = get(), productDao = get(), stockDao = get()) }
+    single<SalesRepository> { 
+        SalesRepository(
+            saleDao = get(), 
+            debtorDao = get(), 
+            productDao = get(), 
+            stockDao = get(),
+            inventoryDao = get(),
+            salesDetailDao = get(),
+            baseOfDebtDao = get()
+        ) 
+    }
     single<SalesDetailRepository> { SalesDetailRepository(salesDetailDao = get()) }
     single<BaseOfDebRepository> { BaseOfDebRepository(baseOfDebtDao = get()) }
     single<ExpenseRepository> { ExpenseRepositoryImpl(expenseDao = get()) }

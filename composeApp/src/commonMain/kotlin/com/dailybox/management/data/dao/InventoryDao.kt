@@ -12,7 +12,7 @@ import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
-import com.dailybox.management.data.model.InventoryMovementOverviewData
+import com.dailybox.management.data.relations.InventoryMovementWithDetails
 
 @Dao
 interface InventoryDao {
@@ -65,54 +65,34 @@ interface InventoryDao {
         addInventoryMovement(movementEntity)
     }
 
+    @Transaction
     @Query(
         """
-    SELECT 
-        p.name AS productName,
-        p.measure AS productMeasure,
-        im.movement_type AS movementType,
-        im.amount AS amount,
-        im.movement_date AS movementDate,
-        im.total AS total,
-        im.description AS description,
-        s.id_sale AS saleId,
-        s.total_sale AS saleTotal
-    FROM inventory_movement AS im
-    INNER JOIN products AS p ON im.id_product = p.id_product
-    LEFT JOIN sales AS s ON im.id_sale = s.id_sale
-    WHERE (:type IS NULL OR im.movement_type = :type)
-    ORDER BY im.movement_date DESC
+    SELECT *
+    FROM inventory_movement
+    WHERE (:type IS NULL OR movement_type = :type)
+    ORDER BY movement_date DESC
 """
     )
-    fun getMovementsByType(type: String?): Flow<List<InventoryMovementOverviewData>>
+    fun getMovementsByType(type: String?): Flow<List<InventoryMovementWithDetails>>
 
 
+    @Transaction
     @Query("""
-    SELECT 
-        p.name AS productName,
-        p.measure AS productMeasure,
-        im.movement_type AS movementType,
-        im.amount,
-        im.movement_date AS movementDate,
-        im.total,
-        im.description,
-        im.id_sale AS saleId,
-        s.total_sale AS saleTotal
-    FROM inventory_movement im
-    LEFT JOIN products p ON im.id_product = p.id_product
-    LEFT JOIN sales s ON im.id_sale = s.id_sale
-    WHERE (:fromDate IS NULL OR im.movement_date >= :fromDate)
-    AND (:toDate IS NULL OR im.movement_date <= :toDate)
-    AND (:productId IS NULL OR im.id_product = :productId)
-    AND (:movementType IS NULL OR im.movement_type = :movementType)
-    ORDER BY im.movement_date DESC
+    SELECT *
+    FROM inventory_movement
+    WHERE (:fromDate IS NULL OR movement_date >= :fromDate)
+    AND (:toDate IS NULL OR movement_date <= :toDate)
+    AND (:productId IS NULL OR id_product = :productId)
+    AND (:movementType IS NULL OR movement_type = :movementType)
+    ORDER BY movement_date DESC
 """)
     fun getFilteredMovements(
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         productId: Long?,
         movementType: String?
-    ): Flow<List<InventoryMovementOverviewData>>
+    ): Flow<List<InventoryMovementWithDetails>>
 
 
 }

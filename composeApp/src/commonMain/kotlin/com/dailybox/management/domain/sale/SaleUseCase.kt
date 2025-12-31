@@ -3,6 +3,8 @@ package com.dailybox.management.domain.sale
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.repository.SalesRepository
+import com.dailybox.management.domain.saleDetail.SalesDetailModel
+import com.dailybox.management.domain.saleDetail.toEntityList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -12,6 +14,18 @@ class SaleUseCase(
     suspend fun addSale(saleModel: SaleModel):Long = salesRepository.addSale(
         salesEntity = saleModel.toDomain()
     )
+
+    suspend fun confirmSale(
+        saleModel: SaleModel,
+        detailModels: List<SalesDetailModel>,
+        createBaseDebt: Boolean
+    ) {
+        salesRepository.confirmSale(
+            sale = saleModel.toDomain(),
+            details = detailModels.toEntityList(),
+            createBaseDebt = createBaseDebt
+        )
+    }
 
     suspend fun getIdProductById(name: String, measure: String): Long? =
         salesRepository.getIdProductById(name = name, measure = measure)

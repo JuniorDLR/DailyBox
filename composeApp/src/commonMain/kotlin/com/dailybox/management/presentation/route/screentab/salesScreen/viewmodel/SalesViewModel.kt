@@ -524,9 +524,7 @@ class SalesViewModel(
                     idDebtor = idDebtor
                 )
 
-                val idSale = saleUseCase.addSale(saleModel)
                 val salesDetails = cartItems.map { item ->
-
                     val idProduct = item.idProduct.value!!
                     val unitsForProduct = salesDetailUseCase.getUnitsByProduct(idProduct)
                     val unitEntity =
@@ -534,7 +532,7 @@ class SalesViewModel(
 
                     SalesDetailModel(
                         id = 0,
-                        idSale = idSale,
+                        idSale = 0,
                         idProduct = idProduct,
                         idUnit = unitEntity.idUnit,
                         quantity = item.amount.value ?: 0,
@@ -543,70 +541,11 @@ class SalesViewModel(
                     )
                 }
 
-                cartItems.forEach { item ->
-                    val idProduct = item.idProduct.value!!
-                    val amountSold = item.amount.value ?: 0
-
-                    val productWithUnits = inventoryUseCase.getProductById(idProduct)
-                    val unitEntity =
-                        productWithUnits?.units?.find { it.unitType == item.typeOfUnit.value?.toSaleString() }
-                    val conversionFactor = unitEntity?.quantityUnits ?: 1
-                    val quantityToDeduct = amountSold * conversionFactor
-
-                    val stocks = inventoryUseCase.getStocksByProductId(idProduct)
-                    val stockToUpdate = stocks.firstOrNull()
-
-                    if (stockToUpdate != null) {
-                        val currentQuantity = stockToUpdate.quantityUnitPerBox
-                        val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
-                        
-                        val newQuantity = currentQuantity - quantityToDeduct
-                        val newTotalPurchasePrice = if (currentQuantity > 0) {
-                             (currentTotalPurchasePrice * newQuantity) / currentQuantity
-                        } else {
-                            0.0
-                        }
-
-                        val updatedStock = stockToUpdate.copy(
-                            quantityUnitPerBox = newQuantity,
-                            totalPurchasePrice = newTotalPurchasePrice
-                        )
-
-                        val movement = InventoryMovementModel(
-                            id = 0,
-                            idProduct = idProduct,
-                            idSale = idSale,
-                            movementType = "SALIDA",
-                            amount = quantityToDeduct,
-                            movementDate = saleDate,
-                            total = item.subtotal.value ?: 0.0,
-                            description = "Venta #$idSale"
-                        )
-
-                        inventoryUseCase.updateStockAndInsertInventoryMovement(
-                            updatedStock,
-                            movement
-                        )
-                    }
-                }
-
-                if (isBaseOfDeb == true) {
-                    val debtDate =
-                        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-                    cartItems.forEach { item ->
-                        baseOfDebUseCase.addBaseOfDebt(
-                            baseOfDebModel = BaseOfDebModel(
-                                id = 0,
-                                idDebtor = idDebtor!!,
-                                idProduct = item.idProduct.value!!,
-                                amount = item.amount.value!!,
-                                debtDate = debtDate,
-                                isPending = true
-                            )
-                        )
-                    }
-                }
-                salesDetailUseCase.addSalesDetail(salesDetails)
+                saleUseCase.confirmSale(
+                    saleModel = saleModel,
+                    detailModels = salesDetails,
+                    createBaseDebt = isBaseOfDeb == true
+                )
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()

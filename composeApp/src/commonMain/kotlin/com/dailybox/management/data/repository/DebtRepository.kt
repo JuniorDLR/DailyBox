@@ -19,14 +19,21 @@ class DebtRepository(
         debtorDao.updateDebtor(debtorEntity = debtorEntity)
 
     fun getDebt(): Flow<List<DebtUI>> = debtorDao.getDebt().map { list ->
-        list.map { data ->
+        list.map { detail ->
+            val pendingSales = detail.sales.filter { it.isCredit && !it.isPaid }
+            val totalDebt = pendingSales.sumOf { it.totalSale }
+            val activeDebts = pendingSales.size
+            val containerDebts = detail.baseDebts
+                .filter { it.isPending }
+                .sumOf { it.amount }
+
             DebtUI(
-                idDebt = data.idDebt,
-                firstName = data.firstName,
-                lastName = data.lastName,
-                totalDebt = data.totalDebt,
-                activeDebts = data.activeDebts,
-                containerDebts = data.containerDebts
+                idDebt = detail.debtor.id,
+                firstName = detail.debtor.firstName,
+                lastName = detail.debtor.lastName,
+                totalDebt = totalDebt,
+                activeDebts = activeDebts,
+                containerDebts = containerDebts
             )
         }
     }

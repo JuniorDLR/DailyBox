@@ -40,19 +40,19 @@ class InventoryRepository(
             stockEntity = stockEntity,
             movementEntity = movementEntity
         )
-     fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
+    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
         inventoryDao.getMovementsByType(type = type).map { list ->
-            list.map { data ->
+            list.map { detail ->
                 InventoryMovementUI(
-                    productName = data.productName,
-                    productMeasure = data.productMeasure,
-                    movementType = data.movementType,
-                    amount = data.amount,
-                    movementDate = data.movementDate,
-                    total = data.total,
-                    description = data.description,
-                    saleId = data.saleId,
-                    saleTotal = data.saleTotal
+                    productName = detail.product.name,
+                    productMeasure = detail.product.measure,
+                    movementType = detail.movement.movementType,
+                    amount = detail.movement.amount,
+                    movementDate = detail.movement.movementDate,
+                    total = detail.movement.total,
+                    description = detail.movement.description,
+                    saleId = detail.sale?.id,
+                    saleTotal = detail.sale?.totalSale
                 )
             }
         }
@@ -64,17 +64,17 @@ class InventoryRepository(
         movementType: String?
     ): Flow<List<InventoryMovementUI>> =
         inventoryDao.getFilteredMovements(fromDate, toDate, productId, movementType).map { list ->
-            list.map { data ->
+            list.map { detail ->
                 InventoryMovementUI(
-                    productName = data.productName,
-                    productMeasure = data.productMeasure,
-                    movementType = data.movementType,
-                    amount = data.amount,
-                    movementDate = data.movementDate,
-                    total = data.total,
-                    description = data.description,
-                    saleId = data.saleId,
-                    saleTotal = data.saleTotal
+                    productName = detail.product.name,
+                    productMeasure = detail.product.measure,
+                    movementType = detail.movement.movementType,
+                    amount = detail.movement.amount,
+                    movementDate = detail.movement.movementDate,
+                    total = detail.movement.total,
+                    description = detail.movement.description,
+                    saleId = detail.sale?.id,
+                    saleTotal = detail.sale?.totalSale
                 )
             }
         }

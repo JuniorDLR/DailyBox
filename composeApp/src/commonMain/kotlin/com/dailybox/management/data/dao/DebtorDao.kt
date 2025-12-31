@@ -8,9 +8,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
-import com.dailybox.management.data.relations.DebtorWithSales
-import com.dailybox.management.data.model.DebtorOverviewData
 import com.dailybox.management.domain.debt.model.DebtorSummary
+import com.dailybox.management.data.relations.DebtorWithSales
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -29,20 +28,9 @@ interface DebtorDao {
     suspend fun deleteDebtorById(debtorId: Long)
 
 
-    @Query(
-        """
-    SELECT 
-        d.id_debtor AS idDebt,
-        d.first_name AS firstName,
-        d.last_name AS lastName,
-        COALESCE((SELECT SUM(s.total_sale) FROM sales s WHERE s.id_debtor = d.id_debtor AND s.is_credit = 1 AND s.is_paid = 0), 0) AS totalDebt,
-        (SELECT COUNT(*) FROM sales s WHERE s.id_debtor = d.id_debtor AND s.is_credit = 1 AND s.is_paid = 0) AS activeDebts,
-        COALESCE((SELECT SUM(b.amount) FROM base_of_debt b WHERE b.id_debtor = d.id_debtor AND b.isEnable = 1), 0) AS containerDebts
-    FROM debtor d
-    ORDER BY (SELECT MAX(sale_date) FROM sales s WHERE s.id_debtor = d.id_debtor) DESC
-    """
-    )
-    fun getDebt(): Flow<List<DebtorOverviewData>>
+    @Transaction
+    @Query("SELECT * FROM debtor ORDER BY first_name ASC")
+    fun getDebt(): Flow<List<DebtorWithSales>>
 
     @Transaction
     @Query("SELECT * FROM debtor WHERE id_debtor=:idDebtor")

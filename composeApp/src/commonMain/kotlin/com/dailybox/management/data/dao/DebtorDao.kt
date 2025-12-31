@@ -11,6 +11,7 @@ import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.data.relations.DebtorWithSales
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface DebtorDao {
@@ -27,6 +28,9 @@ interface DebtorDao {
     @Query(value = "DELETE FROM debtor WHERE id_debtor=:debtorId")
     suspend fun deleteDebtorById(debtorId: Long)
 
+    @Query("UPDATE debtor SET last_sale_date = :date WHERE id_debtor = :idDebtor")
+    suspend fun updateLastSaleDate(idDebtor: Long, date: LocalDateTime)
+
 
     @Transaction
     @Query("SELECT * FROM debtor ORDER BY first_name ASC")
@@ -36,12 +40,17 @@ interface DebtorDao {
     @Query("SELECT * FROM debtor WHERE id_debtor=:idDebtor")
     fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>>
 
+    @Transaction
+    @Query("SELECT * FROM debtor ORDER BY last_sale_date DESC")
+    fun getDebtorsByRecency(): Flow<List<DebtorWithSales>>
+
     @Query(
         """
     SELECT * FROM debtor
     WHERE :fullName IS NULL
        OR TRIM(:fullName) = ''
-       OR (first_name || ' ' || last_name) LIKE '%' || :fullName || '%'
+       OR first_name LIKE '%' || :fullName || '%'
+       OR last_name LIKE '%' || :fullName || '%'
     ORDER BY first_name ASC
 """
     )

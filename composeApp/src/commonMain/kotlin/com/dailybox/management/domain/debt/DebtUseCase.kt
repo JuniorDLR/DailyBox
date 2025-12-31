@@ -23,7 +23,7 @@ class DebtUseCase(
     suspend fun updateDebtor(debtModel: DebtModel) =
         debtRepository.updateDebtor(debtorEntity = debtModel.toDomain())
 
-    fun getDebt(): Flow<List<DebtUI>> = debtRepository.getDebt()
+    fun getDebtorsByRecency(): Flow<List<DebtUI>> = debtRepository.getDebtorsByRecency()
 
     
     fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>> {
@@ -32,10 +32,6 @@ class DebtUseCase(
 
     fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
         salesRepository.getDebtDetails(debtorId)
-
-    suspend fun markSaleAsPaid(saleId: Long) {
-        salesRepository.markSaleAsPaid(saleId)
-    }
 
     suspend fun payDebtDetail(detailId: Long, saleId: Long) {
         salesRepository.payDebtDetail(detailId, saleId)

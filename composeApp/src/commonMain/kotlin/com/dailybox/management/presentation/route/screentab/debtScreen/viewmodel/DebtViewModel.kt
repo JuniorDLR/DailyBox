@@ -33,7 +33,7 @@ class DebtViewModel(
     private val _debtUIState = MutableStateFlow(DebtUIState())
     val debtUIState: StateFlow<DebtUIState> = _debtUIState
 
-    private val allDebt: Flow<List<DebtUI>> = debtUseCase.getDebt()
+    private val allDebt: Flow<List<DebtUI>> = debtUseCase.getDebtorsByRecency()
     private fun setProcessState(state: ProcessState) {
         _debtUIState.update { it.copy(processState = state) }
     }

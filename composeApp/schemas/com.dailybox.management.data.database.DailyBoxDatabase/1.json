@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a6361110258cae32f706158c4cc69eec",
+    "identityHash": "e668db5b246d7495ffc7b78a51da7713",
     "entities": [
       {
         "tableName": "admin",
@@ -84,7 +84,7 @@
       },
       {
         "tableName": "debtor",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_debtor` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT NOT NULL COLLATE NOCASE, `last_name` TEXT NOT NULL COLLATE NOCASE)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_debtor` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT NOT NULL COLLATE NOCASE, `last_name` TEXT NOT NULL COLLATE NOCASE, `last_sale_date` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -103,6 +103,11 @@
             "columnName": "last_name",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "lastSaleDate",
+            "columnName": "last_sale_date",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -449,7 +454,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a6361110258cae32f706158c4cc69eec')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e668db5b246d7495ffc7b78a51da7713')"
     ]
   }
 }

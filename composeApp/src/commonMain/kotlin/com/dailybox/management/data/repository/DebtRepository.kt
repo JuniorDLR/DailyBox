@@ -18,26 +18,30 @@ class DebtRepository(
     suspend fun updateDebtor(debtorEntity: DebtorEntity) =
         debtorDao.updateDebtor(debtorEntity = debtorEntity)
 
-    fun getDebt(): Flow<List<DebtUI>> = debtorDao.getDebt().map { list ->
-        list.map { detail ->
-            val pendingSales = detail.sales.filter { it.isCredit && !it.isPaid }
-            val totalDebt = pendingSales.sumOf { it.totalSale }
-            val activeDebts = pendingSales.size
-            val containerDebts = detail.baseDebts
-                .filter { it.isPending }
-                .sumOf { it.amount }
 
-            DebtUI(
-                idDebt = detail.debtor.id,
-                firstName = detail.debtor.firstName,
-                lastName = detail.debtor.lastName,
-                totalDebt = totalDebt,
-                activeDebts = activeDebts,
-                containerDebts = containerDebts
-            )
+    fun getDebtorsByRecency(): Flow<List<DebtUI>> = debtorDao.getDebtorsByRecency()
+        .map { list ->
+            list.map { it.toDebtUI() }
         }
-    }
 
     fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>> =
         debtorDao.getDebtorsWithSales(idDebtor = idDebtor)
+
+    private fun DebtorWithSales.toDebtUI(): DebtUI {
+        val pendingSales = this.sales.filter { it.isCredit && !it.isPaid }
+        val totalDebt = pendingSales.sumOf { it.totalSale }
+        val activeDebts = pendingSales.size
+        val containerDebts = this.baseDebts
+            .filter { it.isPending }
+            .sumOf { it.amount }
+
+        return DebtUI(
+            idDebt = this.debtor.id,
+            firstName = this.debtor.firstName,
+            lastName = this.debtor.lastName,
+            totalDebt = totalDebt,
+            activeDebts = activeDebts,
+            containerDebts = containerDebts
+        )
+    }
 }

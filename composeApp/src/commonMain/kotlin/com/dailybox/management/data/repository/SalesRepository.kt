@@ -94,7 +94,11 @@ class SalesRepository(
                         isPending = true
                     )
                 )
+            
             }
+        }
+        if (sale.idDebtor != null) {
+             debtorDao.updateLastSaleDate(sale.idDebtor, sale.saleDate)
         }
     }
 
@@ -164,10 +168,6 @@ class SalesRepository(
 
     fun getTopDebtors(): Flow<List<DebtorSummary>> {
         return debtorDao.getTopDebtors()
-    }
-
-    suspend fun markSaleAsPaid(saleId: Long) {
-        saleDao.markSaleAsPaid(saleId)
     }
 
     suspend fun payDebtDetail(detailId: Long, saleId: Long) {

@@ -2,6 +2,7 @@ package com.dailybox.management.presentation.route.mainScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybox.management.domain.sale.SaleUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
 import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.MainTab
@@ -16,9 +17,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone.Companion.currentSystemDefault
+import kotlinx.datetime.toLocalDateTime
 
 class MainViewModel(
     checkUserSessionUseCase: CheckUserSessionUseCase,
+    private val saleUseCase: SaleUseCase
 ) : ViewModel() {
 
 
@@ -30,6 +36,9 @@ class MainViewModel(
     private val _visibleDialog = MutableStateFlow<ScreenAction?>(value = null)
     val visibleDialog: StateFlow<ScreenAction?> = _visibleDialog.asStateFlow()
 
+    private val _topSellingProducts = MutableStateFlow<List<com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct>>(emptyList())
+    val topSellingProducts: StateFlow<List<com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct>> = _topSellingProducts.asStateFlow()
+
     val sessionState: StateFlow<SessionState> = checkUserSessionUseCase.invoke().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
@@ -38,6 +47,30 @@ class MainViewModel(
 
     fun showDialogShared(option: ScreenAction) {
         _visibleDialog.value = option
+        if (option is DashBoardOption.TopSellingProducts) {
+            getTopSellingProducts()
+        }
+    }
+
+    private fun getTopSellingProducts() {
+        viewModelScope.launch {
+
+            val now = Clock.System.now().toLocalDateTime(currentSystemDefault())
+            val startOfMonth = LocalDateTime(now.year, now.month, 1, 0, 0, 0)
+            val endOfDay = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59)
+
+            saleUseCase.getProductReports(fromDate = startOfMonth, toDate = endOfDay).collect { reports ->
+                val topProducts = reports
+                    .sortedByDescending { it.quantitySold }
+                    .map { 
+                        com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct(
+                            name = it.productName,
+                            sales = it.quantitySold
+                        ) 
+                    }
+                _topSellingProducts.value = topProducts
+            }
+        }
     }
 
     fun dismissDialog() {

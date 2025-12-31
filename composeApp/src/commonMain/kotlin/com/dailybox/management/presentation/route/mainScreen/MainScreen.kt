@@ -125,7 +125,7 @@ fun MainScreen(
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel
 ) {
-
+    val topSellingProducts by mainViewModel.topSellingProducts.collectAsState()
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
@@ -149,18 +149,6 @@ fun MainScreen(
             }
         }
     */
-    val sampleTopSellingProducts = listOf(
-        SoldProduct("Café Espresso", 1250),
-        SoldProduct("Croissant de Almendra", 980),
-        SoldProduct("Jugo de Naranja Natural", 850),
-        SoldProduct("Sándwich de Pollo", 720),
-        SoldProduct("Muffin de Chocolate", 605),
-        SoldProduct("Té Verde", 500),
-        SoldProduct("Pastel de Zanahoria", 450),
-        SoldProduct("Ensalada César", 400),
-        SoldProduct("Burrito de Frijoles", 380),
-        SoldProduct("Tarta de Manzana", 320),
-    )
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -196,14 +184,13 @@ fun MainScreen(
         )
     }
 
-
     when (visibleDialog) {
         DashBoardOption.CustomLayout -> {}
         DashBoardOption.DownloadReports -> {}
         DashBoardOption.TopSellingProducts -> {
             DialogActionShared(onDismissRequest = { mainViewModel.dismissDialog() }, content = {
                 TopSellingProductsDialogContent(
-                    products = sampleTopSellingProducts, onClose = {
+                    products = topSellingProducts, onClose = {
                         mainViewModel.dismissDialog()
                     }, designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
                 )
@@ -315,8 +302,6 @@ fun ExpandedLayout(
     inventoryUIState: InventoryUIState,
     debtViewModel: DebtViewModel,
 ) {
-
-    val filteredCount by debtViewModel.debtCounts.collectAsState()
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }

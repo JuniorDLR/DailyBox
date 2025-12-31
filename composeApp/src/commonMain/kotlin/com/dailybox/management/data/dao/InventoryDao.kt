@@ -22,7 +22,7 @@ interface InventoryDao {
     suspend fun addStock(stockEntity: StockEntity)
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun addMovement(movementEntity: InventoryMovementEntity)
+    suspend fun addInventoryMovement(inventoryMovementEntity: InventoryMovementEntity)
 
     @Transaction
     @Query("SELECT * FROM products")
@@ -46,10 +46,6 @@ interface InventoryDao {
     @Update(onConflict = OnConflictStrategy.ABORT)
     suspend fun updateStock(stockEntity: StockEntity)
 
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun addInventoryMovement(inventoryMovementEntity: InventoryMovementEntity)
-
-
     @Transaction
     suspend fun updateStockAndInsertInventoryMovement(
         stockEntity: StockEntity,
@@ -66,7 +62,7 @@ interface InventoryDao {
         movementEntity: InventoryMovementEntity
     ) {
         addStock(stockEntity)
-        addMovement(movementEntity)
+        addInventoryMovement(movementEntity)
     }
 
     @Query(

@@ -33,6 +33,9 @@ interface ProductDao {
     @Query("DELETE FROM products WHERE id_product =:idProduct")
     suspend fun deleteProductById(idProduct: Long)
 
+    @Query("DELETE FROM units WHERE id_product =:idProduct")
+    suspend fun deleteUnitsByProductId(idProduct: Long)
+
     @Transaction
     suspend fun updateProductWithUnits(
         productId: Long,
@@ -41,10 +44,12 @@ interface ProductDao {
     ) {
         updateProduct(productEntity = productEntity)
 
+        deleteUnitsByProductId(idProduct = productId)
+
         val unitsWithForeignKey = units.map { unitEntity ->
-            unitEntity.copy(idProduct = productId)
+            unitEntity.copy(idUnit = 0, idProduct = productId)
         }
-        updateUnits(units = unitsWithForeignKey)
+        insertUnits(units = unitsWithForeignKey)
     }
 
     @Transaction

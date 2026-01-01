@@ -48,12 +48,11 @@ import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.inputIconErrorColor
 import com.dailybox.management.util.DeviceConfiguration
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel = koinViewModel(),
+    loginViewModel: LoginViewModel,
     onRegisterClicked: () -> Unit,
     onNavigateToHome: () -> Unit,
     windowSizeClass: WindowSizeClass

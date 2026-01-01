@@ -120,7 +120,6 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_calendar
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 
 
 fun formatCordobas(amount: Double?, fallback: String = "C$0"): String {
@@ -134,7 +133,7 @@ fun formatCordobas(amount: Double?, fallback: String = "C$0"): String {
 
 @Composable
 fun AddSalesScreen(
-    salesViewModel: SalesViewModel = koinViewModel(),
+    salesViewModel: SalesViewModel,
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass
 ) {

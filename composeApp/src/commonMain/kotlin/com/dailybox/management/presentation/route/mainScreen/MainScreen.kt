@@ -72,7 +72,6 @@ import com.dailybox.management.presentation.route.model.MainTab.REPORTS
 import com.dailybox.management.presentation.route.model.MainTab.SALES
 import com.dailybox.management.presentation.route.model.MainUIState
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.DashboardScreen
-import com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.TopSellingProductsDialogContent
 import com.dailybox.management.presentation.route.screentab.debtScreen.DebtScreen
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
@@ -84,6 +83,10 @@ import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
+import com.dailybox.management.presentation.route.screentab.profileScreen.ProfileViewModel
+import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
+import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.shared.DialogActionShared
 import com.dailybox.management.presentation.route.shared.GetOptionByScreen
 import com.dailybox.management.presentation.route.shared.IconTabNavigation
@@ -123,7 +126,11 @@ fun MainScreen(
     debtViewModel: DebtViewModel,
     inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
+    dashboardViewModel: DashboardViewModel,
+    salesViewModel: SalesViewModel,
+    reportViewModel: ReportViewModel,
+    profileViewModel: ProfileViewModel
 ) {
     val topSellingProducts by mainViewModel.topSellingProducts.collectAsState()
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
@@ -170,6 +177,10 @@ fun MainScreen(
             onTabSelected = mainViewModel::onTabSelected,
             inventoryViewModel = inventoryViewModel,
             navigateTo = mainViewModel::navigateTo,
+            dashboardViewModel = dashboardViewModel,
+            salesViewModel = salesViewModel,
+            reportViewModel = reportViewModel,
+            profileViewModel = profileViewModel
         )
     } else {
         ExpandedLayout(
@@ -181,6 +192,10 @@ fun MainScreen(
             onTabSelected = mainViewModel::onTabSelected,
             inventoryViewModel = inventoryViewModel,
             navigationTo = mainViewModel::navigateTo,
+            dashboardViewModel = dashboardViewModel,
+            salesViewModel = salesViewModel,
+            reportViewModel = reportViewModel,
+            profileViewModel = profileViewModel
         )
     }
 
@@ -221,7 +236,11 @@ fun CompactLayout(
     onTabSelected: (MainTab) -> Unit,
     navigateTo: (String) -> Unit,
     debtViewModel: DebtViewModel,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    dashboardViewModel: DashboardViewModel,
+    salesViewModel: SalesViewModel,
+    reportViewModel: ReportViewModel,
+    profileViewModel: ProfileViewModel
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
@@ -281,6 +300,10 @@ fun CompactLayout(
             selectedTab = mainUIState.selectedTab,
             mainViewModel = mainViewModel,
             inventoryViewModel = inventoryViewModel,
+            dashboardViewModel = dashboardViewModel,
+            salesViewModel = salesViewModel,
+            reportViewModel = reportViewModel,
+            profileViewModel = profileViewModel,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -301,6 +324,10 @@ fun ExpandedLayout(
     mainUIState: MainUIState,
     inventoryUIState: InventoryUIState,
     debtViewModel: DebtViewModel,
+    dashboardViewModel: DashboardViewModel,
+    salesViewModel: SalesViewModel,
+    reportViewModel: ReportViewModel,
+    profileViewModel: ProfileViewModel,
 ) {
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
@@ -322,6 +349,10 @@ fun ExpandedLayout(
                 inventoryViewModel = inventoryViewModel,
                 selectedTab = mainUIState.selectedTab,
                 mainViewModel = mainViewModel,
+                dashboardViewModel = dashboardViewModel,
+                salesViewModel = salesViewModel,
+                reportViewModel = reportViewModel,
+                profileViewModel = profileViewModel,
                 windowSizeClass = windowSizeClass,
                 modifier = Modifier
                     .windowInsetsPadding(insets = WindowInsets.safeDrawing)
@@ -580,12 +611,24 @@ fun MainContent(
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel,
     inventoryViewModel: InventoryViewModel,
-    debtViewModel: DebtViewModel
+    debtViewModel: DebtViewModel,
+    dashboardViewModel: DashboardViewModel,
+    salesViewModel: SalesViewModel,
+    reportViewModel: ReportViewModel,
+    profileViewModel: ProfileViewModel
 ) {
     when (selectedTab) {
+        DEBT -> DebtScreen(
+            mainViewModel = mainViewModel,
+            modifier = modifier,
+            windowSizeClass = windowSizeClass,
+            debtViewModel =debtViewModel
+        )
+
         DASHBOARD -> DashboardScreen(
             modifier = modifier,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
+            dashboardViewModel = dashboardViewModel
         )
         INVENTORY -> InventoryScreen(
             modifier = modifier,
@@ -597,12 +640,14 @@ fun MainContent(
         SALES -> SalesScreen(
             modifier = modifier,
             windowSizeClass = windowSizeClass,
-            mainViewModel = mainViewModel
+            mainViewModel = mainViewModel,
+            salesViewModel = salesViewModel
         )
 
         REPORTS -> ReportsScreen(
             modifier = modifier,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
+            reportViewModel = reportViewModel
         )
         DEBT -> DebtScreen(
             mainViewModel = mainViewModel,
@@ -613,7 +658,8 @@ fun MainContent(
 
         PROFILE -> ProfileScreen(
             modifier = modifier,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
+            profileViewModel = profileViewModel
         )
     }
 

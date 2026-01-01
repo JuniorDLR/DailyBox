@@ -70,8 +70,6 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_calendar
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
-
 import com.dailybox.management.util.ToastManager
 import com.dailybox.management.util.ToastDurationType
 import org.koin.compose.getKoin
@@ -96,7 +94,7 @@ import com.dailybox.management.util.DateUtils
 fun ReceiptScreen(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
-    viewModel: ReceiptViewModel = koinViewModel(),
+    receiptViewModel: ReceiptViewModel,
     toastManager: ToastManager = getKoin().get()
 ) {
 
@@ -104,7 +102,7 @@ fun ReceiptScreen(
         ReceiptBody(
             onBackClick = onBackClick,
             windowSizeClass = windowSizeClass,
-            viewModel = viewModel,
+            viewModel = receiptViewModel,
             toastManager = toastManager
         )
     }

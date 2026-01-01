@@ -48,14 +48,13 @@ import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DetailSalesScreen(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
     saleId: Long,
-    salesViewModel: SalesViewModel = koinViewModel()
+    salesViewModel: SalesViewModel
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()

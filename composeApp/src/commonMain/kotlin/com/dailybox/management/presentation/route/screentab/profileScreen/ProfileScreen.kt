@@ -39,13 +39,12 @@ import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.util.ToastDurationType
 import com.dailybox.management.util.ToastManager
 import org.koin.compose.getKoin
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
-    profileViewModel: ProfileViewModel = koinViewModel(),
+    profileViewModel: ProfileViewModel,
     toastManager: ToastManager = getKoin().get(),
 ) {
     Box(modifier = modifier) {

@@ -38,7 +38,6 @@ import dailybox.composeapp.generated.resources.ic_debt
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_sales
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,7 +50,7 @@ import com.dailybox.management.domain.debt.model.DebtorSummary
 fun DashboardScreen(
     modifier: Modifier,
     windowSizeClass: WindowSizeClass,
-    dashboardViewModel: DashboardViewModel = koinViewModel()
+    dashboardViewModel: DashboardViewModel
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val uiState by dashboardViewModel.uiState.collectAsState()

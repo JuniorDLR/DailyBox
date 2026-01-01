@@ -83,7 +83,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 import com.dailybox.management.domain.inventory.model.MovementConstants
 import com.dailybox.management.util.DateUtils
 import kotlin.collections.listOf
@@ -92,7 +91,7 @@ import kotlin.math.abs
 @Composable
 fun InventoryMovementScreen(
     onBackClick: () -> Unit,
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel,
     windowSizeClass: WindowSizeClass
 ) {
     Box(

@@ -29,11 +29,10 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.util.DeviceConfiguration
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SignUpScreen(
-    sigUpViewModel: SigUpViewModel = koinViewModel(),
+    sigUpViewModel: SigUpViewModel,
     onLoginClicked: () -> Unit,
     windowSizeClass: WindowSizeClass,
 ) {

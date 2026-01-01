@@ -35,12 +35,11 @@ import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.util.NumberFormatter
 import com.dailybox.management.util.DateUtils
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun ReportsScreen(
-    reportViewModel: ReportViewModel = koinViewModel(),
+    reportViewModel: ReportViewModel,
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass
 ) {

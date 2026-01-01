@@ -33,6 +33,13 @@ import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.ReceiptScreen
 import org.koin.compose.viewmodel.koinViewModel
+import com.dailybox.management.presentation.authentication.login.LoginViewModel
+import com.dailybox.management.presentation.authentication.signup.SigUpViewModel
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
+import com.dailybox.management.presentation.route.screentab.profileScreen.ProfileViewModel
+import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
+import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
+import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
 
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -45,6 +52,13 @@ fun App() {
         val mainViewModel: MainViewModel = koinViewModel()
         val inventoryViewModel: InventoryViewModel = koinViewModel()
         val debtViewModel: DebtViewModel = koinViewModel()
+        val loginViewModel: LoginViewModel = koinViewModel()
+        val sigUpViewModel: SigUpViewModel = koinViewModel()
+        val dashboardViewModel: DashboardViewModel = koinViewModel()
+        val profileViewModel: ProfileViewModel = koinViewModel()
+        val reportViewModel: ReportViewModel = koinViewModel()
+        val salesViewModel: SalesViewModel = koinViewModel()
+        val receiptViewModel: ReceiptViewModel = koinViewModel()
         val windowSizeClass = calculateWindowSizeClass()
         val navController = rememberNavController()
 
@@ -78,6 +92,7 @@ fun App() {
             composable(route = AppScreen.Login.route) {
                 LoginScreen(
                     windowSizeClass = windowSizeClass,
+                    loginViewModel = loginViewModel,
                     onRegisterClicked = {
                         navController.navigate(route = AppScreen.SignUp.route)
                     }, onNavigateToHome = {
@@ -94,6 +109,7 @@ fun App() {
             composable(route = AppScreen.SignUp.route) {
                 SignUpScreen(
                     windowSizeClass = windowSizeClass,
+                    sigUpViewModel = sigUpViewModel,
                     onLoginClicked = {
                         navController.navigate(route = AppScreen.Login.route)
                     },
@@ -105,7 +121,11 @@ fun App() {
                     windowSizeClass = windowSizeClass,
                     mainViewModel = mainViewModel,
                     inventoryViewModel = inventoryViewModel,
-                    debtViewModel = debtViewModel
+                    debtViewModel = debtViewModel,
+                    dashboardViewModel = dashboardViewModel,
+                    salesViewModel = salesViewModel,
+                    reportViewModel = reportViewModel,
+                    profileViewModel = profileViewModel
                 )
             }
             composable(route = AppScreen.DebtScreen.route) {
@@ -125,12 +145,13 @@ fun App() {
             composable(route = AppScreen.SalesScreen.route) {
                 SalesScreen(
                     windowSizeClass = windowSizeClass,
-                    mainViewModel = mainViewModel
+                    mainViewModel = mainViewModel,
+                    salesViewModel = salesViewModel
                 )
             }
-            composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass) }
+            composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass, reportViewModel = reportViewModel) }
             composable(route = AppScreen.ProfileScreen.route) {
-                ProfileScreen(windowSizeClass = windowSizeClass)
+                ProfileScreen(windowSizeClass = windowSizeClass, profileViewModel = profileViewModel)
             }
             composable(route = AppScreen.AddProduct.route) {
                 AddProductScreen(
@@ -150,6 +171,7 @@ fun App() {
             composable(route = AppScreen.AddSalesScreen.route) {
                 AddSalesScreen(
                     windowSizeClass = windowSizeClass,
+                    salesViewModel = salesViewModel,
                     onBackClick = {
                         navController.popBackStack()
                     })
@@ -157,6 +179,7 @@ fun App() {
             composable(route = AppScreen.InventoryMovementScreen.route) {
                 InventoryMovementScreen(
                     windowSizeClass = windowSizeClass,
+                    inventoryViewModel = inventoryViewModel,
                     onBackClick = {
                         navController.popBackStack()
                     },
@@ -178,6 +201,7 @@ fun App() {
                 DetailSalesScreen(
                     saleId = route.idSale,
                     windowSizeClass = windowSizeClass,
+                    salesViewModel = salesViewModel,
                     onBackClick = {
                         navController.popBackStack()
                     }
@@ -187,6 +211,7 @@ fun App() {
             composable(route = AppScreen.ReceiptScreen.route) {
                 ReceiptScreen(
                     windowSizeClass = windowSizeClass,
+                    receiptViewModel = receiptViewModel,
                     onBackClick = {
                         navController.popBackStack()
                     }

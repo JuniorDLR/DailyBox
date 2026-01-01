@@ -68,12 +68,11 @@ import dailybox.composeapp.generated.resources.ic_contado
 import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_sales
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun SalesScreen(
-    salesViewModel: SalesViewModel = koinViewModel(),
+    salesViewModel: SalesViewModel,
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel

@@ -33,60 +33,49 @@ import com.dailybox.management.presentation.route.screentab.profileScreen.Profil
 import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 expect val platformModule: Module
 
 val sharedModuleVM = module {
-    viewModelOf(constructor = ::LoginViewModel)
-    viewModelOf(constructor = ::SigUpViewModel)
-    viewModelOf(constructor = ::MainViewModel)
-    viewModelOf(constructor = ::InventoryViewModel)
-    viewModelOf(constructor = ::DebtViewModel)
-    viewModelOf(constructor = ::SalesViewModel)
-    viewModelOf(constructor = ::ReportViewModel)
-    viewModelOf(constructor = ::ReceiptViewModel)
-    viewModelOf(constructor = ::ProfileViewModel)
-    viewModelOf(constructor = ::DashboardViewModel)
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::SigUpViewModel)
+    viewModelOf(::MainViewModel)
+    viewModelOf(::InventoryViewModel)
+    viewModelOf(::DebtViewModel)
+    viewModelOf(::SalesViewModel)
+    viewModelOf(::ReportViewModel)
+    viewModelOf(::ReceiptViewModel)
+    viewModelOf(::ProfileViewModel)
+    viewModelOf(::DashboardViewModel)
 }
 
 val useCaseModule = module {
-    factory<AdminUseCase> { AdminUseCase(adminRepository = get()) }
-    factory<LogoutUseCase> { LogoutUseCase(userPreferencesRepository = get()) }
-    factory<CheckUserSessionUseCase> { CheckUserSessionUseCase(userPreferencesRepository = get()) }
-    factory<SaveSessionUseCase> { SaveSessionUseCase(userPreferencesRepository = get()) }
-    factory<ProductUseCase> { ProductUseCase(productRepository = get()) }
-    factory<InventoryUseCase> { InventoryUseCase(inventoryRepository = get()) }
-    factory<StockUseCase> { StockUseCase(stockRepository = get()) }
-    factory<DebtUseCase> { DebtUseCase(debtRepository = get(), salesRepository = get()) }
-    factory<SaleUseCase> { SaleUseCase(salesRepository = get()) }
-    factory<SaleDetailUseCase> { SaleDetailUseCase(salesDetailRepository = get()) }
-
-    factory<ExpenseUseCase> { ExpenseUseCase(expenseRepository = get()) }
-
-
+    factoryOf(::AdminUseCase)
+    factoryOf(::LogoutUseCase)
+    factoryOf(::CheckUserSessionUseCase)
+    factoryOf(::SaveSessionUseCase)
+    factoryOf(::ProductUseCase)
+    factoryOf(::InventoryUseCase)
+    factoryOf(::StockUseCase)
+    factoryOf(::DebtUseCase)
+    factoryOf(::SaleUseCase)
+    factoryOf(::SaleDetailUseCase)
+    factoryOf(::ExpenseUseCase)
 }
 
 val repositoryModule = module {
-    single<AdminRepository> { AdminRepository(adminDao = get()) }
-    single<UserPreferencesRepository> { UserPreferencesRepository(dataStore = get()) }
-    single<ProductRepository> { ProductRepository(productDao = get()) }
-    single<InventoryRepository> { InventoryRepository(inventoryDao = get()) }
-    single<StockRepository> { StockRepository(stockDao = get()) }
-    single<DebtRepository> { DebtRepository(debtorDao = get()) }
-    single<SalesRepository> { 
-        SalesRepository(
-            saleDao = get(), 
-            debtorDao = get(), 
-            productDao = get(), 
-            stockDao = get(),
-            inventoryDao = get(),
-            salesDetailDao = get(),
-            baseOfDebtDao = get()
-        ) 
-    }
-    single<SalesDetailRepository> { SalesDetailRepository(salesDetailDao = get()) }
-    single<BaseOfDebtRepository> { BaseOfDebtRepository(baseOfDebtDao = get()) }
-    single<ExpenseRepository> { ExpenseRepository(expenseDao = get()) }
+    singleOf(::AdminRepository)
+    singleOf(::UserPreferencesRepository)
+    singleOf(::ProductRepository)
+    singleOf(::InventoryRepository)
+    singleOf(::StockRepository)
+    singleOf(::DebtRepository)
+    singleOf(::SalesRepository)
+    singleOf(::SalesDetailRepository)
+    singleOf(::BaseOfDebtRepository)
+    singleOf(::ExpenseRepository)
 }

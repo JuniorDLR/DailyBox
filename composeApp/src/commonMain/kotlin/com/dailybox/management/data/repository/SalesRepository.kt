@@ -152,10 +152,9 @@ class SalesRepository(
                     totalPurchasePrice = newTotalPurchasePrice
                 )
 
-                val movementType = if (isDeduction) MovementConstants.MOVEMENT_TYPE_SALE else "DEVOLUCION_VENTA"
+                val movementType = if (isDeduction) MovementConstants.MOVEMENT_TYPE_SALE else MovementConstants.MOVEMENT_TYPE_RETURN
 
-
-                val movementDescription = if (isDeduction) "Venta #$saleId" else "Corrección Venta #$saleId (Restauración)"
+                val movementDescription = if (isDeduction) "Venta #$saleId" else "Devolución Venta #$saleId"
 
                 val movement = InventoryMovementEntity(
                     id = 0,

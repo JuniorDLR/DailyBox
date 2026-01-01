@@ -88,7 +88,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
             TableItem(text = item.productName, isBold = true),
             TableItem(text = formatCurrency(item.totalSales), isBold = true),
             TableItem(text = formatCurrency(item.totalInvestment)),
-            TableItem(text = formatCurrency(item.profit), color = if (item.profit >= 0) Color(0xFF10B981) else Color(0xFFEF4444), isBold = true)
+            TableItem(text = formatCurrency(item.profit))
         )
     } + if (reportUIState.productReports.isNotEmpty()) {
         listOf(

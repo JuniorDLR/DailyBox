@@ -17,6 +17,8 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.FilterMovementField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
+import com.dailybox.management.domain.inventory.model.MovementConstants
+import com.dailybox.management.util.DateUtils
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductField.*
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.ProductFields
@@ -34,11 +36,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-
 
 class InventoryViewModel(
     private val productUseCase: ProductUseCase,
@@ -166,40 +163,42 @@ class InventoryViewModel(
 
     init {
         viewModelScope.launch {
+            // Set Loading state
             _inventoryUIState.update { inventoryUIState ->
                 inventoryUIState.copy(
-                    productUIState = inventoryUIState.productUIState.copy(
-                        uiState = UiState.LOADING
-                    ), stockUiState = inventoryUIState.stockUiState.copy(
-                        uiState = UiState.LOADING
-                    ), movementUiState = inventoryUIState.movementUiState.copy(
-                        uiState = UiState.LOADING
-                    )
+                    productUIState = inventoryUIState.productUIState.copy(uiState = UiState.LOADING),
+                    stockUiState = inventoryUIState.stockUiState.copy(uiState = UiState.LOADING),
+                    movementUiState = inventoryUIState.movementUiState.copy(uiState = UiState.LOADING)
                 )
             }
-            delay(timeMillis = 2000)
+            // Small delay for UX transition instead of 2000
+            delay(500)
 
-            collectUiState(flow = allProducts) { newState ->
-                _inventoryUIState.update { current ->
-                    current.copy(
-                        productUIState = current.productUIState.copy(uiState = newState)
-                    )
+            // Combine all flows to update UI state in one go or launch collectors concurrently in this scope
+            launch {
+                allProducts.collect { items ->
+                    val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    _inventoryUIState.update { current ->
+                         current.copy(productUIState = current.productUIState.copy(uiState = newState))
+                    }
                 }
             }
 
-            collectUiState(flow = allStock) { newState ->
-                _inventoryUIState.update { current ->
-                    current.copy(
-                        stockUiState = current.stockUiState.copy(uiState = newState)
-                    )
+            launch {
+                allStock.collect { items ->
+                     val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                     _inventoryUIState.update { current ->
+                         current.copy(stockUiState = current.stockUiState.copy(uiState = newState))
+                     }
                 }
             }
 
-            collectUiState(flow = allMovements) { newState ->
-                _inventoryUIState.update { current ->
-                    current.copy(
-                        movementUiState = current.movementUiState.copy(uiState = newState)
-                    )
+            launch {
+                allMovements.collect { items ->
+                     val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                     _inventoryUIState.update { current ->
+                        current.copy(movementUiState = current.movementUiState.copy(uiState = newState))
+                     }
                 }
             }
         }
@@ -745,8 +744,7 @@ class InventoryViewModel(
             val idProduct = stockUseCase.getIdProductById(name = name, measure = measure)
             val idStock = stockUiState.idStock
             val idSale = movementUIState.idSales
-            val purchaseDate = stockUiState.stockFields.purchaseDate
-                ?: Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+            val purchaseDate = stockUiState.stockFields.purchaseDate ?: DateUtils.now()
 
             handleProcess(isLoading = ProcessState.Loading, field = HandleProcessField.STOCK)
             delay(timeMillis = 1000)
@@ -799,7 +797,7 @@ class InventoryViewModel(
 
 
             try {
-                val movementType = isUpdate.takeIf { it }?.let { "Ajuste" } ?: "Compra"
+                val movementType = isUpdate.takeIf { it }?.let { MovementConstants.MOVEMENT_TYPE_ADJUST } ?: MovementConstants.MOVEMENT_TYPE_PURCHASE
                 val stockModel = StockModel(
                     idStock = idStockValue,
                     idProduct = idProduct!!,
@@ -898,8 +896,8 @@ class InventoryViewModel(
                 val measure = onResultClick.substringAfterLast(" ").trim().lowercase()
                 val idProduct = stockUseCase.getIdProductById(name, measure)
 
-                val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
-                val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { parseSpanishDateToLocalDateTime(it) }
+                val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
+                val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
 
                 val filtered = inventoryUseCase.getFilteredMovements(
                     fromDate = fromDateLocalDateTime,
@@ -940,30 +938,6 @@ class InventoryViewModel(
         }
     }
 
-    private fun parseSpanishDateToLocalDateTime(dateString: String): LocalDateTime? {
-        return try {
-            val parts = dateString.split("/")
-            if (parts.size == 3) {
-                val day = parts[0].toInt()
-                val month = parts[1].toInt()
-                val year = parts[2].toInt()
-
-                LocalDateTime(
-                    year = year,
-                    monthNumber = month,
-                    dayOfMonth = day,
-                    hour = 0,
-                    minute = 0,
-                    second = 0,
-                    nanosecond = 0
-                )
-            } else {
-                null
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
 
     private fun showGeneralError(generalError: String) {
         _inventoryUIState.update {

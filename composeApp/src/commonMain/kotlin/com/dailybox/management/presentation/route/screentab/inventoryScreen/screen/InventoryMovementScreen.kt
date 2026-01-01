@@ -78,13 +78,14 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_filter
 import dailybox.composeapp.generated.resources.ic_inbox_empty
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.dailybox.management.domain.inventory.model.MovementConstants
+import com.dailybox.management.util.DateUtils
 import kotlin.collections.listOf
 import kotlin.math.abs
 
@@ -273,17 +274,17 @@ fun DialogMovement(
             onTab = ChipMovement.ALL
         ),
         MovementTypeFilter(
-            name = "Venta",
+            name = MovementConstants.MOVEMENT_TYPE_SALE,
             isSelected = false,
             onTab = ChipMovement.SALES
         ),
         MovementTypeFilter(
-            name = "Compra",
+            name = MovementConstants.MOVEMENT_TYPE_PURCHASE,
             isSelected = false,
             onTab = ChipMovement.PURCHASE
         ),
         MovementTypeFilter(
-            name = "Ajuste",
+            name = MovementConstants.MOVEMENT_TYPE_ADJUST,
             isSelected = false,
             onTab = ChipMovement.ADJUST
         ),
@@ -503,7 +504,7 @@ fun SectionDate(
                 TextButton(
                     onClick = {
                         val selectedMillis = datePickerState.selectedDateMillis
-                        val formattedDate = formatMillisToSpanish(selectedMillis)
+                        val formattedDate = DateUtils.formatMillisToSpanish(selectedMillis)
                         if (formattedDate != null && editingField != null) {
                             inventoryViewModel.onFieldValueFilterChange(
                                 newValue = formattedDate,
@@ -552,14 +553,14 @@ fun SectionDate(
                             locale: CalendarLocale,
                             forContentDescription: Boolean
                         ): String? {
-                            return formatMillisToSpanish(dateMillis)
+                            return DateUtils.formatMillisToSpanish(dateMillis)
                         }
 
                         override fun formatMonthYear(
                             monthMillis: Long?,
                             locale: CalendarLocale
                         ): String? {
-                            return formatMillisToMonthYear(monthMillis)
+                            return DateUtils.formatMillisToMonthYear(monthMillis)
                         }
                     },
                     state = datePickerState,
@@ -590,24 +591,9 @@ fun SectionDate(
     }
 }
 
-private fun formatMillisToSpanish(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
-            "${date.year}"
-}
-
-private fun formatMillisToMonthYear(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
-}
 
 private fun validateDate(date: LocalDate): Boolean {
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = DateUtils.now().date
     return date >= today
 }
 
@@ -766,14 +752,14 @@ fun DetailUnitAndDate(
 fun ProductAndUnit(designTokens: DesignTokens, model: InventoryMovementUI) {
 
     val amount = when (model.movementType) {
-        "Compra" -> Pair(first = "+${model.amount} Unidades", second = splashBackground)
-        "Ajuste" -> {
+        MovementConstants.MOVEMENT_TYPE_PURCHASE -> Pair(first = "+${model.amount} Unidades", second = splashBackground)
+        MovementConstants.MOVEMENT_TYPE_ADJUST -> {
             val sign = if (model.amount >= 0) "+" else "-"
             val color = if (model.amount >= 0) splashBackground else Color.Red
             Pair(first = "$sign${abs(model.amount)} Unidades", second = color)
         }
 
-        "Venta" -> Pair(first = "-${model.amount} Unidades", second = Color.Red)
+        MovementConstants.MOVEMENT_TYPE_SALE -> Pair(first = "-${model.amount} Unidades", second = Color.Red)
         else -> Pair(first = "${model.amount} Unidades", second = splashBackground)
     }
 

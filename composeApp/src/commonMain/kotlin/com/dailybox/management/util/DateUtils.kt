@@ -53,4 +53,47 @@ object DateUtils {
         val amPm = if (date.hour >= 12) "PM" else "AM"
         return "$day/$month/$year $hour:$minute $amPm"
     }
+
+    fun parseSpanishDateToLocalDateTime(dateString: String): LocalDateTime? {
+        return try {
+            val parts = dateString.split("/")
+            if (parts.size == 3) {
+                val day = parts[0].toInt()
+                val month = parts[1].toInt()
+                val year = parts[2].toInt()
+
+                LocalDateTime(
+                    year = year,
+                    monthNumber = month,
+                    dayOfMonth = day,
+                    hour = 0,
+                    minute = 0,
+                    second = 0,
+                    nanosecond = 0
+                )
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun formatMillisToSpanish(millis: Long?): String? {
+        if (millis == null) return null
+        val date = Instant.fromEpochMilliseconds(millis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+        return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
+                "${date.monthNumber.toString().padStart(2, '0')}/" +
+                "${date.year}"
+    }
+
+    fun formatMillisToMonthYear(millis: Long?): String? {
+        if (millis == null) return null
+        val date = Instant.fromEpochMilliseconds(millis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+        return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
+    }
 }

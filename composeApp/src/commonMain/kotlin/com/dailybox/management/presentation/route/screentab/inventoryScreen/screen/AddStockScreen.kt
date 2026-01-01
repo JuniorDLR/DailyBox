@@ -69,9 +69,7 @@ import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.stacked
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.util.DateUtils
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
@@ -392,9 +390,7 @@ fun SectionStockAndMovements(
     designTokens: DesignTokens,
     inventoryUIState: InventoryUIState
 ) {
-    val date = Clock.System.now()
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-
+    val date = DateUtils.now().date
 
     val dateFormat = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
             "${date.monthNumber.toString().padStart(2, '0')}/" +

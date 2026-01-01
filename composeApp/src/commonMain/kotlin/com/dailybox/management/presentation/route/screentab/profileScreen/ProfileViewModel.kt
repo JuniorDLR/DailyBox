@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.dailybox.management.util.PasswordHasher
 
 
 class ProfileViewModel(
@@ -81,7 +82,7 @@ class ProfileViewModel(
             val passwordFromDB = currentState.passwordFields.passwordFromDB
 
             handleLoading(profileProcessState = ProcessState.Loading)
-            delay(timeMillis = 2000)
+            delay(timeMillis = 1000)
 
             // Variables para errores
             var currentError: String? = null
@@ -96,7 +97,7 @@ class ProfileViewModel(
             if (confirmPassword.isNotBlank() && newPassword.isNotBlank() && confirmPassword != newPassword) {
                 confirmError = "La contraseña no coincide"
             }
-            if (currentPassword.isNotBlank() && currentPassword != passwordFromDB) {
+            if (currentPassword.isNotBlank() && PasswordHasher.hash(currentPassword) != passwordFromDB) {
                 currentError = "La contraseña no coincide con la anterior"
             }
 
@@ -116,7 +117,7 @@ class ProfileViewModel(
             }
 
 
-            val adminModel = AdminModel(id = id, userName = userName, passwordHash = confirmPassword)
+            val adminModel = AdminModel(id = id, userName = userName, passwordHash = PasswordHasher.hash(confirmPassword))
             adminUseCase.updateAdmin(adminModel = adminModel)
             cleanField()
         }

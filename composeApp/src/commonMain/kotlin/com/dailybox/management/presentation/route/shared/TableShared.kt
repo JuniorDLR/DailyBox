@@ -41,6 +41,7 @@ fun SharedTable(
     rows: List<List<TableItem>>,
     designTokens: DesignTokens,
     columnWeights: List<Float> = listOf(2f, 1f, 1f, 1f),
+    headerAlignments: Map<Int, TextAlign> = emptyMap(), // New parameter
     onViewAllClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -77,13 +78,17 @@ fun SharedTable(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 headers.forEachIndexed { index, header ->
+                    // Determine alignment: Default logic overridden by headerAlignments[index]
+                    val defaultAlign = if (index == 0) TextAlign.Start else TextAlign.End
+                    val finalAlign = headerAlignments[index] ?: defaultAlign
+                    
                     Text(
                         text = header.uppercase(),
                         color = tableHeaderTextColor,
                         fontWeight = FontWeight.Bold,
                         fontSize = designTokens.typography.textSmall,
                         modifier = Modifier.weight(columnWeights.getOrElse(index) { 1f }),
-                        textAlign = if (index == 0) TextAlign.Start else TextAlign.End
+                        textAlign = finalAlign
                     )
                 }
             }

@@ -43,7 +43,8 @@ fun FullReportView(
     designTokens: DesignTokens,
     headers: List<String>,
     rows: List<List<TableItem>>,
-    columnWeights: List<Float>
+    columnWeights: List<Float>,
+    headerAlignments: Map<Int, TextAlign> = emptyMap() // New parameter
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -100,13 +101,17 @@ fun FullReportView(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     headers.forEachIndexed { index, header ->
+                        // Determine alignment
+                        val defaultAlign = if (index == 0) TextAlign.Start else TextAlign.End
+                        val finalAlign = headerAlignments[index] ?: defaultAlign
+
                         Text(
                             text = header.uppercase(),
                             color = tableHeaderTextColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = designTokens.typography.textSmall,
                             modifier = Modifier.weight(columnWeights.getOrElse(index) { 1f }),
-                            textAlign = if (index == 0) TextAlign.Start else TextAlign.End
+                            textAlign = finalAlign
                         )
                     }
                 }

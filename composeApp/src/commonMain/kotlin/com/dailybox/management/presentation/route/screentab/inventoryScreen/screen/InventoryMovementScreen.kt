@@ -701,11 +701,7 @@ fun DetailUnitAndDate(
 ) {
 
     val date = model.movementDate
-    val formattedDate = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
-            "${date.year} " +
-            "${date.hour.toString().padStart(2, '0')}:" +
-            date.minute.toString().padStart(2, '0')
+    val formattedDate = DateUtils.formatDateTimeSpanish(date)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -737,7 +733,7 @@ fun DetailUnitAndDate(
             }
         }
         Text(
-            text = formattedDate,
+            text = DateUtils.formatDateTimeSpanish(date),
             fontWeight = FontWeight.Normal,
             fontSize = designTokens.typography.textSmall,
             color = Color.Gray,

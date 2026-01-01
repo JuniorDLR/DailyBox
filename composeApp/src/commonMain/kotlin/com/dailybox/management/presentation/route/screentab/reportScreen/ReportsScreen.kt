@@ -14,6 +14,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,11 +92,27 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         )
     } + if (reportUIState.productReports.isNotEmpty()) {
         listOf(
-             listOf(
-                TableItem(text = "Total", isBold = true),
-                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.totalSales }), isBold = true),
-                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.totalInvestment }), isBold = true),
-                TableItem(text = formatCurrency(reportUIState.productReports.sumOf { it.profit }), color = Color(0xFF10B981), isBold = true)
+            listOf(
+                TableItem(
+                    text = "Total",
+                    isBold = true,
+                    color = Color(0xFF15803d)
+                ),
+                TableItem(
+                    text = formatCurrency(reportUIState.productReports.sumOf { it.totalSales }),
+                    isBold = true,
+                    color = Color(0xFF15803d)
+                ),
+                TableItem(
+                    text = formatCurrency(reportUIState.productReports.sumOf { it.totalInvestment }),
+                    isBold = true,
+                    color = Color(0xFF15803d)
+                ),
+                TableItem(
+                    text = formatCurrency(reportUIState.productReports.sumOf { it.profit }),
+                    isBold = true,
+                    color = Color(0xFF15803d)
+                )
             )
         )
     } else emptyList()
@@ -105,7 +122,10 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         listOf(
             TableItem(text = item.description, isBold = true),
             TableItem(text = "General"), // Placeholder for Category
-            TableItem(text = DateUtils.formatDateDDMMYYYY(item.movementDate), textAlign = TextAlign.End),
+            TableItem(
+                text = "${DateUtils.formatDateDDMMYYYY(item.movementDate)}\n${DateUtils.formatTime12Hour(item.movementDate.hour, item.movementDate.minute)}",
+                textAlign = TextAlign.Center
+            ),
             TableItem(text = "-" + formatCurrency(item.expenseAmount), color = Color(0xFFEF4444), isBold = true)
         )
     } + if (reportUIState.expenseReports.isNotEmpty()) {
@@ -175,6 +195,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                 rows = expenseRows.take(5), // Preview first 5
                 designTokens = designTokens,
                 columnWeights = listOf(2.5f, 2f, 2f, 2f),
+                headerAlignments = mapOf(2 to TextAlign.Center),
                 onViewAllClick = { reportViewModel.openFullReportUI(ReportType.EXPENSES) },
                 modifier = Modifier.padding(bottom = designTokens.spacing.screenPadding)
             )
@@ -189,14 +210,15 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
             null -> Triple(emptyList(), emptyList(), emptyList()) // Should not happen
         }
 
-        androidx.compose.runtime.key(reportUIState.showFullReport) {
+        key(reportUIState.showFullReport) {
             FullReportView(
                 type = reportUIState.showFullReport!!,
                 onDismiss = { reportViewModel.dismissFullReportUI() },
                 designTokens = designTokens,
                 headers = headers,
                 rows = rows,
-                columnWeights = weights
+                columnWeights = weights,
+                headerAlignments = if (reportUIState.showFullReport == ReportType.EXPENSES) mapOf(2 to TextAlign.Center) else emptyMap()
             )
         }
     }

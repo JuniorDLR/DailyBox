@@ -5,8 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.ProductWithUnits
-import com.dailybox.management.domain.baseOfDeb.BaseOfDebModel
-import com.dailybox.management.domain.baseOfDeb.BaseOfDebUseCase
+
 import com.dailybox.management.domain.inventory.model.InventoryMovementModel
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.sale.SaleModel
@@ -42,7 +41,7 @@ class SalesViewModel(
     private val saleUseCase: SaleUseCase,
     private val inventoryUseCase: InventoryUseCase,
     private val salesDetailUseCase: SaleDetailUseCase,
-    private val baseOfDebUseCase: BaseOfDebUseCase
+
 ) : ViewModel() {
 
 

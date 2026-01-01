@@ -34,7 +34,8 @@ interface SaleDao {
 SELECT DISTINCT 
     COALESCE(s.id_debtor, -1) AS id_debtor,
     COALESCE(d.first_name,'') AS first_name,
-    COALESCE(d.last_name,'') AS last_name
+    COALESCE(d.last_name,'') AS last_name,
+    d.last_sale_date
 FROM sales s
 LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
 ORDER BY d.first_name, d.last_name;

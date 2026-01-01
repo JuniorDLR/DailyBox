@@ -109,8 +109,7 @@ class ReceiptViewModel(
                     return@launch
                 }
 
-                val currentDateTime =
-                    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+                val currentDateTime = DateUtils.now()
                 val expense = ExpenseEntity(
                     id = id,
                     description = description,
@@ -172,9 +171,8 @@ class ReceiptViewModel(
     private fun filterExpenses() {
         val currentState = _receiptUIState.value
         val allExpenses = currentState.dataState.expenses
-        val now = Clock.System.now()
-        val timeZone = TimeZone.currentSystemDefault()
-        val today = now.toLocalDateTime(timeZone).date
+        val now = DateUtils.now()
+        val today = now.date
 
         val filtered = when (currentState.filterState.selectedChip) {
             SelectedChipReceipt.ALL -> allExpenses
@@ -275,16 +273,7 @@ class ReceiptViewModel(
     }
 
     private fun parseDate(dateStr: String): LocalDate? {
-        val parts = dateStr.split("/")
-        if (parts.size != 3) return null
-        return try {
-            val day = parts[0].toInt()
-            val month = parts[1].toInt()
-            val year = parts[2].toInt()
-            LocalDate(year, month, day)
-        } catch (e: Exception) {
-            null
-        }
+        return DateUtils.parseSpanishDateToLocalDateTime(dateStr)?.date
     }
 
 }

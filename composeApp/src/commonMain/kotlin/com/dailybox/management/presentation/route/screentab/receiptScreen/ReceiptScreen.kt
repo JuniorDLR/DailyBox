@@ -89,6 +89,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.util.DateUtils
 
 
 @Composable
@@ -179,8 +180,7 @@ fun ReceiptBody(
 
                 items(items = receiptUIState.dataState.filteredExpenses) { expense ->
                     val date = expense.movementDate
-                    val formattedDate =
-                        "${date.dayOfMonth}/${date.monthNumber}/${date.year}, ${date.hour}:${date.minute}"
+                    val formattedDate = DateUtils.formatDateTimeSpanish(date)
                     ReceiptItemCard(
                         modifier = Modifier.fillMaxWidth(),
                         title = expense.description,
@@ -525,7 +525,7 @@ fun FilterDateCustom(
                 TextButton(
                     onClick = {
                         val selectedMillis = datePickerState.selectedDateMillis
-                        val formattedDate = formatMillisToSpanish(selectedMillis)
+                        val formattedDate = DateUtils.formatMillisToSpanish(selectedMillis)
                         if (formattedDate != null && editingField != null) {
                             when (editingField) {
                                 FilterReceiptField.START_DATE -> onStartDateChange(formattedDate)
@@ -572,14 +572,14 @@ fun FilterDateCustom(
                             locale: CalendarLocale,
                             forContentDescription: Boolean
                         ): String? {
-                            return formatMillisToSpanish(dateMillis)
+                            return DateUtils.formatMillisToSpanish(dateMillis)
                         }
 
                         override fun formatMonthYear(
                             monthMillis: Long?,
                             locale: CalendarLocale
                         ): String? {
-                            return formatMillisToMonthYear(monthMillis)
+                            return DateUtils.formatMillisToMonthYear(monthMillis)
                         }
                     },
                     state = datePickerState,

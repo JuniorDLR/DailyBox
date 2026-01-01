@@ -20,8 +20,7 @@ import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
 import com.dailybox.management.domain.user.usecase.LogoutUseCase
 import com.dailybox.management.domain.user.usecase.SaveSessionUseCase
-import com.dailybox.management.data.repository.ExpenseRepositoryImpl
-import com.dailybox.management.domain.repository.ExpenseRepository
+import com.dailybox.management.data.repository.ExpenseRepository
 import com.dailybox.management.domain.expense.ExpenseUseCase
 import com.dailybox.management.presentation.authentication.login.LoginViewModel
 import com.dailybox.management.presentation.authentication.signup.SigUpViewModel
@@ -64,7 +63,6 @@ val useCaseModule = module {
     factory<SaleUseCase> { SaleUseCase(salesRepository = get()) }
     factory<SaleDetailUseCase> { SaleDetailUseCase(salesDetailRepository = get()) }
     factory<BaseOfDebUseCase> { BaseOfDebUseCase(baseOfDebRepository = get()) }
-    factory<BaseOfDebUseCase> { BaseOfDebUseCase(baseOfDebRepository = get()) }
     factory<ExpenseUseCase> { ExpenseUseCase(expenseRepository = get()) }
 
 
@@ -90,5 +88,5 @@ val repositoryModule = module {
     }
     single<SalesDetailRepository> { SalesDetailRepository(salesDetailDao = get()) }
     single<BaseOfDebRepository> { BaseOfDebRepository(baseOfDebtDao = get()) }
-    single<ExpenseRepository> { ExpenseRepositoryImpl(expenseDao = get()) }
+    single<ExpenseRepository> { ExpenseRepository(expenseDao = get()) }
 }

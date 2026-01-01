@@ -1,7 +1,7 @@
 package com.dailybox.management.domain.expense
 
 import com.dailybox.management.data.entities.ExpenseEntity
-import com.dailybox.management.domain.repository.ExpenseRepository
+import com.dailybox.management.data.repository.ExpenseRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 

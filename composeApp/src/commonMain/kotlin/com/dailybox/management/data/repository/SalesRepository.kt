@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 
+import com.dailybox.management.domain.inventory.model.MovementConstants
+
 class SalesRepository(
     private val saleDao: SaleDao,
     private val debtorDao: DebtorDao,
@@ -71,7 +73,7 @@ class SalesRepository(
                     id = 0,
                     idProduct = detail.idProduct,
                     idSale = idSale,
-                    movementType = "Venta",
+                    movementType = MovementConstants.MOVEMENT_TYPE_SALE,
                     amount = quantityToDeduct,
                     movementDate = sale.saleDate,
                     total = detail.total,

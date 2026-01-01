@@ -34,4 +34,28 @@ interface ExpenseDao {
         ORDER BY movement_date DESC
     """)
     fun getExpensesByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ExpenseEntity>>
+
+    @Query("""
+        SELECT * FROM expense 
+        WHERE (:fromDate IS NULL OR movement_date >= :fromDate) 
+        AND (:toDate IS NULL OR movement_date <= :toDate) 
+        ORDER BY movement_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getExpensesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        limit: Int,
+        offset: Int
+    ): List<ExpenseEntity>
+
+    @Query("""
+        SELECT SUM(expense_amount) FROM expense 
+        WHERE (:fromDate IS NULL OR movement_date >= :fromDate) 
+        AND (:toDate IS NULL OR movement_date <= :toDate)
+    """)
+    fun getTotalExpensesAmount(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): Flow<Double?>
 }

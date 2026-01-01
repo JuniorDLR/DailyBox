@@ -13,10 +13,11 @@ import com.dailybox.management.presentation.route.screentab.receiptScreen.model.
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.dailybox.management.util.DefaultPaginator
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import com.dailybox.management.util.DateUtils
 import kotlinx.datetime.LocalDate
 
@@ -27,23 +28,108 @@ class ReceiptViewModel(
     private val _receiptUIState = MutableStateFlow(value = ReceiptUIState())
     val receiptUIState: MutableStateFlow<ReceiptUIState> = _receiptUIState
 
-    init {
-        getExpenses()
-    }
-
-    private fun getExpenses() {
-        viewModelScope.launch {
-            expenseUseCase.getAllExpenses().collectLatest { expenses ->
-                _receiptUIState.update { receiptUIState ->
-                    receiptUIState.copy(
-                        dataState = receiptUIState.dataState.copy(
-                            expenses = expenses
-                        )
-                    )
+    private val paginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            updateDataState { it.copy(isLoading = isLoading) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val chip = receiptUIState.value.filterState.selectedChip
+                
+                val (fromDate, toDate) = when (chip) {
+                    SelectedChipReceipt.TODAY -> DateUtils.getTodayRange()
+                    SelectedChipReceipt.THIS_WEEK -> DateUtils.getThisWeekRange()
+                    SelectedChipReceipt.THIS_MONTH -> DateUtils.getThisMonthRange()
+                    SelectedChipReceipt.ALL -> Pair(null, null)
+                    SelectedChipReceipt.CUSTOM -> {
+                        val start = parseDate(receiptUIState.value.filterState.startDate)?.let { DateUtils.getStartOfDay(it) }
+                        val end = parseDate(receiptUIState.value.filterState.endDate)?.let { DateUtils.getEndOfDay(it) }
+                        Pair(start, end)
+                    }
                 }
-                filterExpenses()
+
+                suspend {
+                    expenseUseCase.getExpensesManualPaged(
+                        fromDate = fromDate,
+                        toDate = toDate,
+                        limit = 20,
+                        offset = nextOffset
+                    )
+                }.let { 
+                    Result.success(it.invoke())
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { items ->
+            receiptUIState.value.dataState.items.size + items.size
+        },
+        onError = { error ->
+            updateDataState { it.copy(error = error?.message ?: "Unknown error") }
+        },
+        onSuccess = { items, _ ->
+            updateDataState {
+                it.copy(
+                    items = it.items + items,
+                    endReached = items.size < 20,
+                    error = null
+                )
             }
         }
+    )
+
+    init {
+        loadNextItems()
+        observeTotalAmount()
+    }
+
+    private fun observeTotalAmount() {
+        viewModelScope.launch {
+            combine(
+                receiptUIState.map { it.filterState.selectedChip }.distinctUntilChanged(),
+                receiptUIState.map { it.filterState.startDate }.distinctUntilChanged(),
+                receiptUIState.map { it.filterState.endDate }.distinctUntilChanged()
+            ) { chip: SelectedChipReceipt, start: String, end: String ->
+                Triple(chip, start, end)
+            }.collectLatest { (chip, start, end) ->
+                val (fromDate, toDate) = when (chip) {
+                    SelectedChipReceipt.TODAY -> DateUtils.getTodayRange()
+                    SelectedChipReceipt.THIS_WEEK -> DateUtils.getThisWeekRange()
+                    SelectedChipReceipt.THIS_MONTH -> DateUtils.getThisMonthRange()
+                    SelectedChipReceipt.ALL -> Pair(null, null)
+                    SelectedChipReceipt.CUSTOM -> {
+                        val s = parseDate(start)?.let { DateUtils.getStartOfDay(it) }
+                        val e = parseDate(end)?.let { DateUtils.getEndOfDay(it) }
+                        Pair(s, e)
+                    }
+                }
+                
+                expenseUseCase.getTotalExpensesAmount(fromDate, toDate).collectLatest { total ->
+                    updateDataState { it.copy(totalAmount = total ?: 0.0) }
+                }
+            }
+        }
+    }
+
+
+    fun loadNextItems() {
+        viewModelScope.launch {
+            paginator.loadNextItems()
+        }
+    }
+
+    private fun resetPagination() {
+        updateDataState {
+            it.copy(
+                items = emptyList(),
+                endReached = false,
+                error = null
+            )
+        }
+        paginator.reset()
+        loadNextItems()
     }
 
     fun onAmountChange(amount: String) {
@@ -165,57 +251,9 @@ class ReceiptViewModel(
         updateFilterState {
             it.copy(selectedChip = chip)
         }
-        filterExpenses()
+        resetPagination()
     }
 
-    private fun filterExpenses() {
-        val currentState = _receiptUIState.value
-        val allExpenses = currentState.dataState.expenses
-        val now = DateUtils.now()
-        val today = now.date
-
-        val filtered = when (currentState.filterState.selectedChip) {
-            SelectedChipReceipt.ALL -> allExpenses
-            SelectedChipReceipt.TODAY -> {
-                val (start, end) = DateUtils.getTodayRange()
-                allExpenses.filter {
-                    it.movementDate >= start && it.movementDate <= end
-                }
-            }
-
-            SelectedChipReceipt.THIS_WEEK -> {
-                val (start, end) = DateUtils.getThisWeekRange()
-                allExpenses.filter { it.movementDate >= start && it.movementDate <= end }
-            }
-
-            SelectedChipReceipt.THIS_MONTH -> {
-                val (start, end) = DateUtils.getThisMonthRange()
-                allExpenses.filter { it.movementDate >= start && it.movementDate <= end }
-            }
-
-            SelectedChipReceipt.CUSTOM -> {
-                val startDate = parseDate(currentState.filterState.startDate)
-                val endDate = parseDate(currentState.filterState.endDate)
-                if (startDate != null && endDate != null) {
-                    allExpenses.filter {
-                        val expenseDate = it.movementDate.date
-                        expenseDate in startDate..endDate
-                    }
-                } else {
-                    allExpenses
-                }
-            }
-        }
-
-        val total = filtered.sumOf { it.expenseAmount }
-
-        updateDataState { state ->
-            state.copy(
-                filteredExpenses = filtered,
-                totalAmount = total
-            )
-        }
-    }
 
     fun changeFilterDate() {
         updateFilterState { state ->
@@ -269,7 +307,7 @@ class ReceiptViewModel(
                 showCustomRange = false
             )
         }
-        filterExpenses()
+        resetPagination()
     }
 
     private fun parseDate(dateStr: String): LocalDate? {

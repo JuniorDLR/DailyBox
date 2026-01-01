@@ -11,7 +11,11 @@ data class ReceiptUIState(
 data class ReceiptDataState(
     val expenses: List<ExpenseEntity> = emptyList(),
     val filteredExpenses: List<ExpenseEntity> = emptyList(),
-    val totalAmount: Double = 0.0
+    val totalAmount: Double = 0.0,
+    val items: List<ExpenseEntity> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false,
+    val error: String? = null
 )
 
 data class ReceiptFilterState(

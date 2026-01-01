@@ -41,6 +41,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -154,10 +157,29 @@ fun ReceiptBody(
 
         )
 
+    val lazyListState = rememberLazyListState()
+
+    LaunchedEffect(receiptUIState.dataState.items.size) {
+        snapshotFlow { 
+            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
+        }
+        .distinctUntilChanged()
+        .collect { lastVisibleIndex ->
+            val itemsCount = receiptUIState.dataState.items.size
+            if (lastVisibleIndex == itemsCount && 
+                !receiptUIState.dataState.endReached && 
+                !receiptUIState.dataState.isLoading && 
+                itemsCount > 0) {
+                viewModel.loadNextItems()
+            }
+        }
+    }
+
     HandledCustomScreen(
         title = "Historial de Gastos",
+        listState = lazyListState,
         content = {
-            if (receiptUIState.dataState.filteredExpenses.isEmpty()) {
+            if (receiptUIState.dataState.items.isEmpty() && !receiptUIState.dataState.isLoading) {
                 item {
                     EmptyFilter(
                         title = "Aún no tienes gastos.",
@@ -170,13 +192,13 @@ fun ReceiptBody(
                         modifier = Modifier.fillMaxWidth(),
                         title = "Total gastos",
                         primaryInfo = "$${receiptUIState.dataState.totalAmount}",
-                        secondaryInfo = "${receiptUIState.dataState.filteredExpenses.size} gastos",
+                        secondaryInfo = "${receiptUIState.dataState.items.size} gastos",
                         isHeader = true,
                         designTokens = designTokens,
                     )
                 }
 
-                items(items = receiptUIState.dataState.filteredExpenses) { expense ->
+                items(items = receiptUIState.dataState.items, key = { it.id }) { expense ->
                     val date = expense.movementDate
                     val formattedDate = DateUtils.formatDateTimeSpanish(date)
                     ReceiptItemCard(
@@ -191,6 +213,21 @@ fun ReceiptBody(
                             isAddFab = true
                         }
                     )
+                }
+
+                if (receiptUIState.dataState.isLoading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(designTokens.spacing.cardPadding),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                color = splashBackground
+                            )
+                        }
+                    }
                 }
             }
         },

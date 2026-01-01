@@ -28,10 +28,23 @@ class ExpenseRepository(
         expenseDao.deleteExpenseById(idExpense)
     }
 
+    suspend fun getExpensesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        limit: Int,
+        offset: Int
+    ): List<ExpenseEntity> {
+        return expenseDao.getExpensesManualPaged(fromDate, toDate, limit, offset)
+    }
+
     fun getExpensesByDateRange(
         fromDate: LocalDateTime,
         toDate: LocalDateTime
     ): Flow<List<ExpenseEntity>> {
         return expenseDao.getExpensesByDateRange(fromDate, toDate)
+    }
+
+    fun getTotalExpensesAmount(fromDate: LocalDateTime?, toDate: LocalDateTime?): Flow<Double?> {
+        return expenseDao.getTotalExpensesAmount(fromDate, toDate)
     }
 }

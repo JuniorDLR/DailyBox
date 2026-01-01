@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -313,9 +314,9 @@ fun HandledCustomScreen(
     listSize: Int = 0,
     actions: (@Composable RowScope.() -> Unit)? = null,
     bottomBar: (@Composable () -> Unit) = {},
+    listState: LazyListState = rememberLazyListState()
 ) {
 
-    val listState = rememberLazyListState()
     val contentModifier = if (limitContentWidth) Modifier.widthIn(max = 540.dp) else Modifier
     val scope = rememberCoroutineScope()
 

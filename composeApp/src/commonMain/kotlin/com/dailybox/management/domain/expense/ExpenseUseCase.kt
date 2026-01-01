@@ -16,19 +16,21 @@ class ExpenseUseCase(
         expenseRepository.updateExpense(expense)
     }
 
-    fun getAllExpenses(): Flow<List<ExpenseEntity>> {
-        return expenseRepository.getAllExpenses()
+
+    suspend fun getExpensesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        limit: Int,
+        offset: Int
+    ): List<ExpenseEntity> {
+        return expenseRepository.getExpensesManualPaged(fromDate, toDate, limit, offset)
     }
 
     fun getExpensesByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ExpenseEntity>> {
         return expenseRepository.getExpensesByDateRange(fromDate, toDate)
     }
 
-    suspend fun deleteExpense(expense: ExpenseEntity) {
-        expenseRepository.deleteExpense(expense)
-    }
-
-    suspend fun deleteExpenseById(idExpense: Long) {
-        expenseRepository.deleteExpenseById(idExpense)
+    fun getTotalExpensesAmount(fromDate: LocalDateTime?, toDate: LocalDateTime?): Flow<Double?> {
+        return expenseRepository.getTotalExpensesAmount(fromDate, toDate)
     }
 }

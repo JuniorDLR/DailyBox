@@ -10,7 +10,15 @@ object DateUtils {
         return LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
     }
 
+    fun getEndOfDay(date: LocalDate): LocalDateTime {
+        return LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
+    }
+
     fun getStartOfDay(date: LocalDateTime): LocalDateTime {
+        return LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0, 0)
+    }
+
+    fun getStartOfDay(date: LocalDate): LocalDateTime {
         return LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0, 0)
     }
 

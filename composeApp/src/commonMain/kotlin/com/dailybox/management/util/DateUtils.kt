@@ -37,4 +37,20 @@ object DateUtils {
         val end = getEndOfDay(now)
         return start to end
     }
+
+    fun formatDateDDMMYYYY(date: LocalDateTime): String {
+        val day = date.dayOfMonth.toString().padStart(2, '0')
+        val month = date.monthNumber.toString().padStart(2, '0')
+        return "$day/$month/${date.year}"
+    }
+
+    fun formatDateTimeSpanish(date: LocalDateTime): String {
+        val day = date.dayOfMonth.toString().padStart(2, '0')
+        val month = date.monthNumber.toString().padStart(2, '0')
+        val year = date.year
+        val hour = if (date.hour > 12) date.hour - 12 else if (date.hour == 0) 12 else date.hour
+        val minute = date.minute.toString().padStart(2, '0')
+        val amPm = if (date.hour >= 12) "PM" else "AM"
+        return "$day/$month/$year $hour:$minute $amPm"
+    }
 }

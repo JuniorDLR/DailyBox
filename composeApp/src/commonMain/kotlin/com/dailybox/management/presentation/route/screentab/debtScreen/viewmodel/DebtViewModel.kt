@@ -14,6 +14,7 @@ import com.dailybox.management.presentation.route.screentab.debtScreen.model.Deb
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField.*
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
+import com.dailybox.management.util.DateUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,7 +98,7 @@ class DebtViewModel(
                             val date =
                                 kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
                                     .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                            val dateStr = "${date.dayOfMonth}/${date.monthNumber}/${date.year}"
+                            val dateStr = DateUtils.formatDateDDMMYYYY(date)
                             DebtItem(
                                 detailId = item.detailId ?: 0L,
                                 saleId = item.idSale ?: 0L,
@@ -134,7 +135,7 @@ class DebtViewModel(
                 it.firstName.contains(other = query, ignoreCase = true) || it.lastName.contains(
                     other = query,
                     ignoreCase = true
-                ) || it.totalDebt.toString().contains(other = query, ignoreCase = true)
+                )
             }
         } else {
             debts

@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.ProductWithUnits
-
-import com.dailybox.management.domain.inventory.model.InventoryMovementModel
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.sale.SaleModel
 import com.dailybox.management.domain.sale.SaleUseCase
@@ -752,13 +750,6 @@ class SalesViewModel(
     }
 
     private fun formatDateTimeToSpanish(dateTime:LocalDateTime): String {
-        val day = dateTime.dayOfMonth.toString().padStart(2, '0')
-        val month = dateTime.monthNumber.toString().padStart(2, '0')
-        val year = dateTime.year
-        val hour = if (dateTime.hour > 12) dateTime.hour - 12 else if (dateTime.hour == 0) 12 else dateTime.hour
-        val minute = dateTime.minute.toString().padStart(2, '0')
-        val amPm = if (dateTime.hour >= 12) "PM" else "AM"
-        
-        return "$day/$month/$year $hour:$minute $amPm"
+        return DateUtils.formatDateTimeSpanish(dateTime)
     }
 }

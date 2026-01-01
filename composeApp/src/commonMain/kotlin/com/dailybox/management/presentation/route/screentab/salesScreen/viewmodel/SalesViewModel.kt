@@ -490,6 +490,49 @@ class SalesViewModel(
                 return@launch
             }
 
+            // Stock Validation for Update
+            if (currentState.isUpdate) {
+                val validationErrors = mutableListOf<String>()
+
+                cartItems.forEach { item ->
+                    val idProduct = item.idProduct.value!!
+                    val productName = item.searchProductClick.value ?: "Unknown"
+                    val newQuantity = item.amount.value ?: 0
+                    val targetUnitType = item.typeOfUnit.value ?: TypeOfUnit.UNIT
+
+                    // Get current stock from DB
+                    val product = inventoryUseCase.getProductById(idProduct)
+                    val currentStock = saleUseCase.getStockById(idProduct) ?: 0
+
+                    // Get original quantity of this product in this sale
+                    val originalLines = currentState.originalDetails.filter { it.detail.idProduct == idProduct }
+
+                    val unitsPerBox = product?.units?.find { it.unitType == "Cajilla" }?.quantityUnits ?: 1
+
+                    val originalStockRestorable = originalLines.sumOf { detail ->
+                        val qty = detail.detail.quantity
+                        if (detail.unitType == "Cajilla") qty * unitsPerBox else qty
+                    }
+
+                    val newStockRequired = if (targetUnitType == TypeOfUnit.BOX) {
+                        newQuantity * unitsPerBox
+                    } else {
+                        newQuantity
+                    }
+
+                    val maxAvailable = currentStock + originalStockRestorable
+
+                    if (newStockRequired > maxAvailable) {
+                        validationErrors.add("- $productName: Pides $newStockRequired unidades, disponible $maxAvailable.")
+                    }
+                }
+
+                if (validationErrors.isNotEmpty()) {
+                    val message = "No se puede actualizar la venta por falta de stock:\n" + validationErrors.joinToString("\n")
+                    _salesUIState.update { it.copy(validationErrorDialog = message) }
+                    return@launch
+                }
+            }
 
             try {
                 // If Updating, preserve original Sale Date, or update it?
@@ -572,7 +615,7 @@ class SalesViewModel(
 
     fun prepareEdit(saleId: Long) {
         viewModelScope.launch {
-            kotlinx.coroutines.flow.combine(
+            combine(
                 saleUseCase.getSaleWithClientById(saleId),
                 saleUseCase.getSaleDetailsWithProduct(saleId)
             ) { saleClient, details ->
@@ -611,6 +654,7 @@ class SalesViewModel(
                 _salesUIState.update { current ->
                     current.copy(
                         isUpdate = true,
+                        isClick = true,
                         activeSaleId = saleId,
                         idClient = sale.idDebtor,
                         salesType = if (sale.isCredit) SalesType.CREDIT else SalesType.CASH,
@@ -621,10 +665,6 @@ class SalesViewModel(
                         )
                     )
                 }
-                 // Only collect once? Or keep observing?
-                 // For Edit, usually we load once. observing might overwrite user edits.
-                 // So we should probably `first()` and cancel.
-                 // But `collect` blocks.
                  throw kotlinx.coroutines.CancellationException("Loaded")
             }
         }
@@ -880,5 +920,8 @@ class SalesViewModel(
 
     private fun formatDateTimeToSpanish(dateTime:LocalDateTime): String {
         return DateUtils.formatDateTimeSpanish(dateTime)
+    }
+    fun dismissErrorDialog() {
+        _salesUIState.update { it.copy(validationErrorDialog = null) }
     }
 }

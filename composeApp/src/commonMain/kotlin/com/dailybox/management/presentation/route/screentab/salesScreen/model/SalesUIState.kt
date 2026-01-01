@@ -20,6 +20,8 @@ data class SalesUIState(
     val salesType: SalesType = SalesType.CASH,
     val cartItems: List<SalesField> = emptyList(),
     val cartItemsError: String? = null,
+    val validationErrorDialog: String? = null,
+    val originalDetails: List<DetailWithProduct> = emptyList(),
     
     // Filter fields
     val selectedChipSales: SelectedChipSales = SelectedChipSales.ALL,

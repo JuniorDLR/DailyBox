@@ -262,6 +262,27 @@ fun AddSalesBody(
                 isDialog = !isDialog
             })
     }
+    
+    if (salesUIState.validationErrorDialog != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { salesViewModel.dismissErrorDialog() },
+            title = { Text(text = "Stock Insuficiente") },
+            text = { Text(text = salesUIState.validationErrorDialog ?: "") },
+            confirmButton = {
+                TextButton(
+                    onClick = { salesViewModel.dismissErrorDialog() }
+                ) {
+                    Text(
+                        text = "Entendido",
+                        color = loginButtonBackground
+                    )
+                }
+            },
+            containerColor = Color.White,
+            textContentColor = Color.Black,
+            titleContentColor = Color.Black
+        )
+    }
 
 
 }
@@ -515,11 +536,10 @@ private fun ProductItemCard(
                 
                 Spacer(modifier = Modifier.width(4.dp))
 
-                // Delete Icon
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Eliminar",
-                    tint = Color.Gray.copy(alpha = 0.6f),
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier
                         .size(24.dp)
                         .clickable(onClick = onDelete)
@@ -1062,7 +1082,7 @@ fun FirstSectionSales(
             SearchCustomShared(
                 designTokens = designTokens, isFilterRealTime = true, customizableSearchBar = {
                     DropdownSearchBar(
-                        isReadOnly = salesUIState.isUpdate,
+                        isReadOnly = false,
                         query = salesUIState.salesField.searchProductClick.value ?: "",
                         onQueryChange = { newQuery ->
                             salesViewModel.onFieldSearchChange(name = newQuery)

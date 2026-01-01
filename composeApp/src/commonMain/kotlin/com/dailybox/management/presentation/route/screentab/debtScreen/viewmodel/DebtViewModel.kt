@@ -119,6 +119,23 @@ class DebtViewModel(
                         }
                     }
                 }
+
+                launch {
+                    debtUseCase.getPendingContainerDebts(debtorId = idDebt.idDebt).collect { containers ->
+                        val containerItems = containers.map { item ->
+                            val dateStr = DateUtils.formatDateDDMMYYYY(item.debtDate)
+                            com.dailybox.management.presentation.route.screentab.debtScreen.model.ContainerDebtUI(
+                                id = item.id,
+                                productName = "${item.productName} ${item.productMeasure}",
+                                quantity = item.amount,
+                                date = dateStr
+                            )
+                        }
+                        _debtUIState.update {
+                            it.copy(containerDebts = containerItems)
+                        }
+                    }
+                }
             }
         }
     }
@@ -330,6 +347,27 @@ class DebtViewModel(
             it.copy(
                 handleButtonDebt = HandledButtonDebt.PAY_ALL
             )
+        }
+    }
+
+    fun onReturnContainerClicked(item: com.dailybox.management.presentation.route.screentab.debtScreen.model.ContainerDebtUI) {
+        _debtUIState.update {
+            it.copy(
+                handleButtonDebt = HandledButtonDebt.RETURN_CONTAINER,
+                selectedContainerToReturn = item
+            )
+        }
+    }
+
+    fun returnContainer() {
+        val containerId = _debtUIState.value.selectedContainerToReturn?.id ?: return
+        viewModelScope.launch {
+            try {
+                debtUseCase.markContainerAsReturned(containerId)
+                showDialog(HandledButtonDebt.DISMISS)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }

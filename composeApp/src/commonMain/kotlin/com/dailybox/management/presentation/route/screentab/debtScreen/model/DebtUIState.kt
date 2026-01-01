@@ -14,7 +14,9 @@ data class DebtUIState(
     val debtDetails: List<DebtItem> = emptyList(),
     val debtDetailTotal: Double = 0.0,
     val debtDetailActiveCount: Int = 0,
-    val selectedDebtItemToPay: DebtItem? = null
+    val selectedDebtItemToPay: DebtItem? = null,
+    val containerDebts: List<ContainerDebtUI> = emptyList(),
+    val selectedContainerToReturn: ContainerDebtUI? = null
 )
 
 
@@ -45,7 +47,8 @@ enum class HandledButtonDebt {
     EDIT,
     DISMISS,
     PAY_SINGLE,
-    PAY_ALL
+    PAY_ALL,
+    RETURN_CONTAINER
 }
 
 data class DebtCounts(

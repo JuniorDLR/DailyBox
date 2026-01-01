@@ -135,6 +135,40 @@ fun DetailDebtBody(
                     debtViewModel.onPayAllClicked()
                 }
             )
+
+            if (debtUIState.containerDebts.isNotEmpty()) {
+                ContainerSection()
+                SharedCardDesign(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateContentSize()
+                        .padding(top = 8.dp),
+                    designTokens = designTokens,
+                ) {
+                    ContainerTableHeader()
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(height = 1.dp),
+                        thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                    )
+                    debtUIState.containerDebts.forEachIndexed { index, item ->
+                        ContainerTableRow(
+                            item = item,
+                            onReturnClicked = {
+                                debtViewModel.onReturnContainerClicked(item)
+                            }
+                        )
+                        if (index < debtUIState.containerDebts.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth().height(1.dp),
+                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                            )
+                        }
+                    }
+                }
+            }
+
             DebtHistorySection()
         },
         designTokens = designTokens,
@@ -199,6 +233,19 @@ fun DetailDebtBody(
                 text = "¿Estás seguro de que deseas marcar todas las deudas activas como pagadas?",
                 onConfirm = {
                     debtViewModel.payAllDebts()
+                },
+                onDismiss = {
+                    debtViewModel.showDialog(HandledButtonDebt.DISMISS)
+                }
+            )
+        }
+
+        HandledButtonDebt.RETURN_CONTAINER -> {
+            ConfirmationDialog(
+                title = "Devolver Envase",
+                text = "¿Confirmas que el cliente ha devuelto este envase?",
+                onConfirm = {
+                    debtViewModel.returnContainer()
                 },
                 onDismiss = {
                     debtViewModel.showDialog(HandledButtonDebt.DISMISS)
@@ -361,8 +408,10 @@ fun TableRow(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-            }
-        }
+                }
+}
+
+
 
         Text(
             text = item.date,

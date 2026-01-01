@@ -44,4 +44,10 @@ class DebtUseCase(
     fun getDebtorsCountWithPendingPayments(): Flow<Int> = salesRepository.getDebtorsCountWithPendingPayments()
 
     fun getTopDebtors(): Flow<List<com.dailybox.management.domain.debt.model.DebtorSummary>> = salesRepository.getTopDebtors()
+
+    fun getPendingContainerDebts(debtorId: Long) = salesRepository.getPendingBaseOfDebts(debtorId)
+
+    suspend fun markContainerAsReturned(id: Long) {
+        salesRepository.returnBaseOfDebt(id)
+    }
 }

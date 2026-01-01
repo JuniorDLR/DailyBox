@@ -20,6 +20,8 @@ interface BaseOfDebtDao {
     @Delete
     suspend fun deleteBaseOfDebt(baseOfDebtEntity: BaseOfDebtEntity)
 
-    @Query("DELETE FROM base_of_debt WHERE id_product =:productId")
-    suspend fun deleteBaseOfDebtByProductId(productId: Long): Int
+    @Query("SELECT * FROM base_of_debt WHERE id_debtor = :debtorId AND isEnable = 1")
+    fun getPendingBaseOfDebts(debtorId: Long): kotlinx.coroutines.flow.Flow<List<BaseOfDebtEntity>>
+    @Query("UPDATE base_of_debt SET isEnable = 0 WHERE id_base_of_debt = :id")
+    suspend fun markAsReturned(id: Long)
 }

@@ -233,4 +233,22 @@ class SalesRepository(
     ): Flow<List<ProductReportSummary>> {
         return saleDao.getProductReportsByDateRange(fromDate, toDate)
     }
+
+    fun getPendingBaseOfDebts(debtorId: Long): Flow<List<com.dailybox.management.data.models.ContainerDebtDTO>> =
+        baseOfDebtDao.getPendingBaseOfDebts(debtorId).map { entities ->
+            entities.map { entity ->
+                val product = productDao.getProductNameById(entity.idProduct)
+                com.dailybox.management.data.models.ContainerDebtDTO(
+                    id = entity.id,
+                    amount = entity.amount,
+                    debtDate = entity.debtDate,
+                    productName = product.name,
+                    productMeasure = product.measure
+                )
+            }
+        }
+
+    suspend fun returnBaseOfDebt(id: Long) {
+        baseOfDebtDao.markAsReturned(id)
+    }
 }

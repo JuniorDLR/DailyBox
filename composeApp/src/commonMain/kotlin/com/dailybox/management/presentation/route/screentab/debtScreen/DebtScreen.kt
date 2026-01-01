@@ -143,6 +143,7 @@ fun DebtBody(
 
     when (debtUIState.handleButtonDebt) {
         HandledButtonDebt.IDL -> {}
+        HandledButtonDebt.RETURN_CONTAINER -> {}
         HandledButtonDebt.ADD -> {
             UpsertDebtDialog(
                 onDismissRequest = {

@@ -123,4 +123,17 @@ class LoginViewModel(
             )
         }
     }
+
+    fun resetState() {
+        _loginUIState.update {
+            it.copy(
+                username = "",
+                password = "",
+                usernameError = null,
+                passwordError = null,
+                loginProcessState = ProcessState.Idle,
+                isError = false
+            )
+        }
+    }
 }

@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
@@ -138,24 +139,19 @@ fun MainScreen(
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
     val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
-    /*
-    *
-    *
-    *
-        LaunchedEffect(sessionState) {
-            when (sessionState) {
-                is SessionState.LoggedIn -> {
-                    mainViewModel.navigateTo(route = AppScreen.HomeScreen.route)
-                }
-
-                is SessionState.LoggedOut -> {
-                    mainViewModel.navigateTo(route = AppScreen.Login.route)
-                }
-
-                is SessionState.LoggedLoading -> {}
+    LaunchedEffect(sessionState) {
+        when (sessionState) {
+            is SessionState.LoggedIn -> {
+                mainViewModel.navigateTo(route = AppScreen.HomeScreen.route)
             }
+
+            is SessionState.LoggedOut -> {
+                mainViewModel.navigateTo(route = AppScreen.Login.route)
+            }
+
+            is SessionState.LoggedLoading -> {}
         }
-    */
+    }
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -649,13 +645,6 @@ fun MainContent(
             windowSizeClass = windowSizeClass,
             reportViewModel = reportViewModel
         )
-        DEBT -> DebtScreen(
-            mainViewModel = mainViewModel,
-            modifier = modifier,
-            windowSizeClass = windowSizeClass,
-            debtViewModel =debtViewModel
-        )
-
         PROFILE -> ProfileScreen(
             modifier = modifier,
             windowSizeClass = windowSizeClass,

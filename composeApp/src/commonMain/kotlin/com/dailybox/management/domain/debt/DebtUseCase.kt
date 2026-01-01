@@ -18,10 +18,10 @@ class DebtUseCase(
 
 
     suspend fun addDebtor(debtModel: DebtModel) =
-        debtRepository.addDebtor(debtorEntity = debtModel.toDomain())
+        debtRepository.addDebtor(debtorEntity = debtModel.toEntity())
 
     suspend fun updateDebtor(debtModel: DebtModel) =
-        debtRepository.updateDebtor(debtorEntity = debtModel.toDomain())
+        debtRepository.updateDebtor(debtorEntity = debtModel.toEntity())
 
     fun getDebtorsByRecency(): Flow<List<DebtUI>> = debtRepository.getDebtorsByRecency()
 

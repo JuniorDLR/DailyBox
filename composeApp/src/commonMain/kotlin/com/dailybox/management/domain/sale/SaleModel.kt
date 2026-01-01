@@ -13,7 +13,7 @@ data class SaleModel(
 )
 
 
-fun SaleModel.toDomain(): SalesEntity{
+fun SaleModel.toEntity(): SalesEntity{
     return SalesEntity(
         id = id,
         totalSale = totalSale,

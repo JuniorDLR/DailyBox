@@ -14,7 +14,7 @@ data class InventoryMovementModel(
     val description: String
 )
 
-fun InventoryMovementModel.toDomain(): InventoryMovementEntity{
+fun InventoryMovementModel.toEntity(): InventoryMovementEntity{
     return InventoryMovementEntity(
         id = id,
         idProduct = idProduct,

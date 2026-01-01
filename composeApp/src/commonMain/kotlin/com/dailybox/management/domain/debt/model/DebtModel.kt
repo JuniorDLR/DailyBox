@@ -8,7 +8,7 @@ data class DebtModel(
     val firstName: String,
     val lastName: String
 ) {
-    fun toDomain(): DebtorEntity {
+    fun toEntity(): DebtorEntity {
         return DebtorEntity(
             id = id,
             firstName = firstName,

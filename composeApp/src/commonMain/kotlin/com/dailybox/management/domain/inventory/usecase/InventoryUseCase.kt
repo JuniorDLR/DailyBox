@@ -5,9 +5,9 @@ import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.data.repository.InventoryRepository
 import com.dailybox.management.domain.inventory.model.InventoryMovementModel
 import com.dailybox.management.domain.inventory.model.InventoryMovementUI
-import com.dailybox.management.domain.inventory.model.toDomain
+import com.dailybox.management.domain.inventory.model.toEntity
 import com.dailybox.management.domain.stock.model.StockModel
-import com.dailybox.management.domain.stock.model.toDomain
+import com.dailybox.management.domain.stock.model.toEntity
 import com.dailybox.management.domain.stock.model.toModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -35,8 +35,8 @@ class InventoryUseCase(
         stockModel: StockModel,
         inventoryMovementEntity: InventoryMovementModel
     ) = inventoryRepository.updateStockAndInsertInventoryMovement(
-        stockEntity = stockModel.toDomain(),
-        inventoryMovementEntity = inventoryMovementEntity.toDomain()
+        stockEntity = stockModel.toEntity(),
+        inventoryMovementEntity = inventoryMovementEntity.toEntity()
     )
 
     suspend fun insertProductWithStockAndMovement(
@@ -44,8 +44,8 @@ class InventoryUseCase(
         inventoryMovementModel: InventoryMovementModel
     ) =
         inventoryRepository.insertProductWithStockAndMovement(
-            stockEntity = stockModel.toDomain(),
-            movementEntity = inventoryMovementModel.toDomain()
+            stockEntity = stockModel.toEntity(),
+            movementEntity = inventoryMovementModel.toEntity()
         )
 
     fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =

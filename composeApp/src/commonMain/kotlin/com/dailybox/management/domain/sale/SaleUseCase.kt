@@ -12,7 +12,7 @@ class SaleUseCase(
     private val salesRepository: SalesRepository
 ) {
     suspend fun addSale(saleModel: SaleModel):Long = salesRepository.addSale(
-        salesEntity = saleModel.toDomain()
+        salesEntity = saleModel.toEntity()
     )
 
     suspend fun confirmSale(
@@ -21,7 +21,7 @@ class SaleUseCase(
         createBaseDebt: Boolean
     ) {
         salesRepository.confirmSale(
-            sale = saleModel.toDomain(),
+            sale = saleModel.toEntity(),
             details = detailModels.toEntityList(),
             createBaseDebt = createBaseDebt
         )

@@ -16,7 +16,7 @@ data class ProductNameMeasure(
     val measure: String
 )
 
-fun StockModel.toDomain(): StockEntity {
+fun StockModel.toEntity(): StockEntity {
     return StockEntity(
         idStock = idStock,
         idProduct = idProduct,

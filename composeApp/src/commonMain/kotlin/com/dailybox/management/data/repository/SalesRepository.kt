@@ -109,13 +109,13 @@ class SalesRepository(
 
     fun searchDebtorsByFullName(fullName: String?): Flow<List<DebtorEntity>> =
         debtorDao.searchDebtorsByFullName(
-            fullName = fullName
+            fullName = fullName?.let { "%$it%" }
         )
 
     suspend fun getIdByFullName(firstName: String, lastName: String): Long? =
         debtorDao.getIdByFullName(
-            firstName = firstName,
-            lastName = lastName
+            firstName = "%$firstName%",
+            lastName = "%$lastName%"
         )
 
     suspend fun getStockById(idProduct: Long?): Int? = if(idProduct != null) stockDao.getTotalStockForProduct(idProduct = idProduct) else 0

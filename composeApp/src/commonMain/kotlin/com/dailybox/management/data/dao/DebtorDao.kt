@@ -49,8 +49,8 @@ interface DebtorDao {
     SELECT * FROM debtor
     WHERE :fullName IS NULL
        OR TRIM(:fullName) = ''
-       OR first_name LIKE '%' || :fullName || '%'
-       OR last_name LIKE '%' || :fullName || '%'
+       OR first_name LIKE :fullName
+       OR last_name LIKE :fullName
     ORDER BY first_name ASC
 """
     )
@@ -60,8 +60,8 @@ interface DebtorDao {
         """
     SELECT id_debtor 
     FROM debtor 
-    WHERE LOWER(first_name) LIKE '%' || LOWER(:firstName) || '%' 
-      AND LOWER(last_name) LIKE '%' || LOWER(:lastName) || '%' 
+    WHERE LOWER(first_name) LIKE LOWER(:firstName) 
+      AND LOWER(last_name) LIKE LOWER(:lastName) 
     LIMIT 1
 """
     )

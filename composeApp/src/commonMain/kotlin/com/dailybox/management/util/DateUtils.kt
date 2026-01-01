@@ -96,4 +96,11 @@ object DateUtils {
             .date
         return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
     }
+
+    fun formatTime12Hour(hour: Int, minute: Int): String {
+        val h = if (hour > 12) hour - 12 else if (hour == 0) 12 else hour
+        val m = minute.toString().padStart(2, '0')
+        val amPm = if (hour >= 12) "PM" else "AM"
+        return "$h:$m $amPm"
+    }
 }

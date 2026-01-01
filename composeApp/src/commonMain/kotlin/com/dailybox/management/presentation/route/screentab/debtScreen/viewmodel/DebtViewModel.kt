@@ -98,7 +98,7 @@ class DebtViewModel(
                             val date =
                                 kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
                                     .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                            val dateStr = DateUtils.formatDateDDMMYYYY(date)
+                            val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
                             DebtItem(
                                 detailId = item.detailId ?: 0L,
                                 saleId = item.idSale ?: 0L,
@@ -123,7 +123,7 @@ class DebtViewModel(
                 launch {
                     debtUseCase.getPendingContainerDebts(debtorId = idDebt.idDebt).collect { containers ->
                         val containerItems = containers.map { item ->
-                            val dateStr = DateUtils.formatDateDDMMYYYY(item.debtDate)
+                            val dateStr = "${DateUtils.formatDateDDMMYYYY(item.debtDate)} ${DateUtils.formatTime12Hour(item.debtDate.hour, item.debtDate.minute)}"
                             com.dailybox.management.presentation.route.screentab.debtScreen.model.ContainerDebtUI(
                                 id = item.id,
                                 productName = "${item.productName} ${item.productMeasure}",

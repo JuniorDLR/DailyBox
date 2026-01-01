@@ -764,23 +764,34 @@ fun InfoCard(
     onDoubleTap: (Offset) -> Unit,
     onTap: (Offset) -> Unit = {}
 ) {
-    val backgroundBox = when (data.selectedCard) {
-        SelectedCard.DEBT -> Color(0XFFfff2f3)
-        SelectedCard.SALE -> loginButtonBackground
+    val isContainerOnly = !data.isActiveDebts && data.containerDebts > 0
+    val blueColor = Color(0xFF1976D2) // Blue like the "Total" card or similar
+    val blueBackground = Color(0xFFE3F2FD)
+
+    val backgroundBox = when {
+        data.selectedCard == SelectedCard.DEBT && isContainerOnly -> blueBackground
+        data.selectedCard == SelectedCard.DEBT -> Color(0XFFfff2f3)
+        data.selectedCard == SelectedCard.SALE -> loginButtonBackground
+        else -> Color.White
     }
 
-    val headerInfoColor = when (data.selectedCard) {
-        SelectedCard.DEBT -> Color.Red
-        SelectedCard.SALE -> backgroundBox
+    val headerInfoColor = when {
+        data.selectedCard == SelectedCard.DEBT && isContainerOnly -> blueColor
+        data.selectedCard == SelectedCard.DEBT -> Color.Red
+        data.selectedCard == SelectedCard.SALE -> backgroundBox
+        else -> Color.Black
     }
 
-    val iconTint = when (data.selectedCard) {
-        SelectedCard.DEBT -> Color(0XFFe90613)
-        SelectedCard.SALE -> navItemInactiveColor
+    val iconTint = when {
+        data.selectedCard == SelectedCard.DEBT && isContainerOnly -> blueColor
+        data.selectedCard == SelectedCard.DEBT -> Color(0XFFe90613)
+        data.selectedCard == SelectedCard.SALE -> navItemInactiveColor
+        else -> Color.Gray
     }
 
     val borderStroke = when {
         data.isActiveDebts -> Color(0XFFe90613).copy(alpha = 0.3f)
+        isContainerOnly -> blueColor.copy(alpha = 0.3f)
         else -> borderCard
     }
 
@@ -810,12 +821,16 @@ fun InfoCard(
                 HeaderInfoCard(
                     designTokens = designTokens,
                     data = data,
-                    backgroundBox = headerInfoColor
+                    backgroundBox = headerInfoColor,
+                    isContainerOnly = isContainerOnly,
+                    themeColor = blueColor
                 )
 
                 when (data.selectedCard) {
                     SelectedCard.DEBT -> DebtCardDesign(
                         isActiveDebts = data.isActiveDebts,
+                        isContainerOnly = isContainerOnly,
+                        themeColor = blueColor,
                         designTokens = designTokens,
                         data = data,
                     )
@@ -854,7 +869,9 @@ fun InfoCard(
 fun HeaderInfoCard(
     designTokens: DesignTokens,
     data: InfoCardData,
-    backgroundBox: Color
+    backgroundBox: Color,
+    isContainerOnly: Boolean = false,
+    themeColor: Color = Color(0xFF1976D2)
 ) {
 
 
@@ -873,11 +890,12 @@ fun HeaderInfoCard(
         // Monetary debt badge
         data.badgeText?.let { badgeText ->
 
-            val text = if (data.selectedCard == SelectedCard.SALE) badgeText else "$badgeText Activas"
+            val text = if (data.selectedCard == SelectedCard.SALE) badgeText else if (isContainerOnly) "$badgeText Envases" else "$badgeText Activas"
             val color = when {
                 badgeText == "Crédito" -> Color.Red
                 data.selectedCard == SelectedCard.SALE -> loginButtonBackground
                 data.isActiveDebts -> Color.Red
+                isContainerOnly -> themeColor
                 else -> backgroundBox
             }
             Box(
@@ -898,7 +916,7 @@ fun HeaderInfoCard(
             }
         }
 
-        if (data.selectedCard == SelectedCard.DEBT && data.containerDebts > 0) {
+        if (data.selectedCard == SelectedCard.DEBT && data.containerDebts > 0 && !isContainerOnly) {
             Row(
                 modifier = Modifier
                     .background(
@@ -982,21 +1000,31 @@ fun SalesCardDesign(
 fun DebtCardDesign(
     data: InfoCardData,
     designTokens: DesignTokens,
-    isActiveDebts: Boolean
+    isActiveDebts: Boolean,
+    isContainerOnly: Boolean = false,
+    themeColor: Color = Color(0xFF1976D2)
 ) {
-    val colorText = if (isActiveDebts) Color.Red else Color.Gray
-    val fontWeight = if (isActiveDebts) FontWeight.Bold else FontWeight.Medium
+    val colorText = when {
+        isActiveDebts -> Color.Red
+        isContainerOnly -> themeColor
+        else -> Color.Gray
+    }
+    val fontWeight = if (isActiveDebts || isContainerOnly) FontWeight.Bold else FontWeight.Medium
 
-    val price = data.value?.toDoubleOrNull()?.let {
-        formatCordobas(it)
-    } ?: data.value ?: "$0.00"
+    val displayText = if (isContainerOnly) {
+        data.value ?: "0" // Display raw value (count) without currency formatting
+    } else {
+        data.value?.toDoubleOrNull()?.let {
+            formatCordobas(it)
+        } ?: data.value ?: "$0.00"
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
     ) {
         Text(
-            text = price,
+            text = displayText,
             color = colorText,
             fontSize = designTokens.typography.headerTitleFontSize,
             fontWeight = fontWeight,

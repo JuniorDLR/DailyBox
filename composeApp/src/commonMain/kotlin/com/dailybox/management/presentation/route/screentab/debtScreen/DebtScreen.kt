@@ -62,6 +62,7 @@ import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_check
 import dailybox.composeapp.generated.resources.ic_debt
 import org.jetbrains.compose.resources.painterResource
+import androidx.compose.foundation.layout.size
 
 
 @Composable
@@ -333,11 +334,13 @@ fun CardDebtDesign(
 
     val badgeText = when {
         hasMonetaryDebts -> item.activeDebts.toString()
+        hasContainerDebts -> item.containerDebts.toString()
         else -> null
     }
 
     val iconRes = when {
         hasMonetaryDebts -> Res.drawable.ic_alert
+        hasContainerDebts -> Res.drawable.ic_alert
         else -> null
     }
 
@@ -350,6 +353,7 @@ fun CardDebtDesign(
 
     val value = when {
         hasMonetaryDebts -> item.totalDebt.toString()
+        hasContainerDebts -> item.containerDebts.toString()
         else -> null
     }
 
@@ -437,98 +441,102 @@ fun DebtStatsHeader(
     debtCounts: DebtCounts,
     designTokens: DesignTokens
 ) {
-    Column(
+    LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.verticalItemSpacing)
+        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Row 1
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        item {
             StatCard(
-                modifier = Modifier.weight(1f),
-                title = "Con deudas",
-                count = debtCounts.active,
-                backgroundColor = Color(0xFFFFEBEE),
-                iconTint = Color(0xFFD32F2F),
-                designTokens = designTokens
-            )
-
-            StatCard(
-                modifier = Modifier.weight(1f),
-                title = "Sin deudas",
-                count = debtCounts.withoutDebt,
-                backgroundColor = Color(0xFFE8F5E9),
-                iconTint = Color(0xFF388E3C),
+                title = "Total",
+                count = debtCounts.total,
+                iconRes = Res.drawable.ic_all, // Assuming you have a generic icon or similar
+                color = Color(0xFF1976D2), // Blue
                 designTokens = designTokens
             )
         }
-
-        // Row 2
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        item {
             StatCard(
-                modifier = Modifier.weight(1f),
-                title = "Total",
-                count = debtCounts.total,
-                backgroundColor = Color(0xFFE3F2FD),
-                iconTint = Color(0xFF1976D2),
+                title = "Con deudas",
+                count = debtCounts.active,
+                iconRes = Res.drawable.ic_debt,
+                color = Color(0xFFD32F2F), // Red
                 designTokens = designTokens
             )
-
+        }
+        item {
             StatCard(
-                modifier = Modifier.weight(1f),
                 title = "Envases",
                 count = debtCounts.containerPending,
-                backgroundColor = Color(0xFFFFF3E0),
-                iconTint = Color(0xFFE65100),
+                iconRes = Res.drawable.ic_alert,
+                color = Color(0xFFE65100), // Orange
+                designTokens = designTokens
+            )
+        }
+         item {
+            StatCard(
+                title = "Sin deudas",
+                count = debtCounts.withoutDebt,
+                iconRes = Res.drawable.ic_check,
+                color = Color(0xFF388E3C), // Green
                 designTokens = designTokens
             )
         }
     }
 }
 
+
 @Composable
 fun StatCard(
     modifier: Modifier = Modifier,
     title: String,
     count: Int,
-    backgroundColor: Color,
-    iconTint: Color,
+    iconRes: org.jetbrains.compose.resources.DrawableResource,
+    color: Color,
     designTokens: DesignTokens
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.padding(vertical = 4.dp), // Add padding for shadow
         colors = CardDefaults.cardColors(
-            containerColor = backgroundColor
+            containerColor = Color.White
         ),
-        shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEEEEEE))
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = designTokens.spacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(space = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = title,
-                fontSize = designTokens.typography.bodyFontSize,
-                fontWeight = FontWeight.Medium,
-                fontFamily = FontFamily.SansSerif,
-                color = Color(0xFF424242)
-            )
-            Text(
-                text = count.toString(),
-                fontSize = designTokens.typography.headerTitleFontSize,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.SansSerif,
-                color = iconTint
-            )
+            Box(
+                modifier = Modifier
+                    .background(color = color.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp))
+                    .padding(8.dp)
+            ) {
+                 Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+           
+            Column {
+                Text(
+                    text = title,
+                    fontSize = designTokens.typography.bodyFontSize,
+                    fontWeight = FontWeight.Normal,
+                    color = Color.Gray
+                )
+                Text(
+                    text = count.toString(),
+                    fontSize = designTokens.typography.headerTitleFontSize, // Slightly smaller or same
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+            }
         }
     }
 }

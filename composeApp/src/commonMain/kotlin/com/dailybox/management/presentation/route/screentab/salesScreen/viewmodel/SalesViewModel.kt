@@ -3,14 +3,12 @@ package com.dailybox.management.presentation.route.screentab.salesScreen.viewmod
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.DebtorEntity
-import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.sale.SaleModel
 import com.dailybox.management.domain.sale.SaleUseCase
 import com.dailybox.management.domain.saleDetail.SaleDetailUseCase
 import com.dailybox.management.domain.saleDetail.SalesDetailModel
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.FilterSaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesField
@@ -24,14 +22,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.util.DateUtils
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.dailybox.management.util.DefaultPaginator
 
 class SalesViewModel(
     private val saleUseCase: SaleUseCase,
@@ -55,45 +53,91 @@ class SalesViewModel(
         initialValue = Pair("", "")
     )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val allDebtAndSale: Flow<List<DebtorWithSales>> =
-        dateFilter.flatMapLatest { (fromDate, toDate) ->
-            val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }
-                ?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
-            val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }
-                ?.let { DateUtils.parseSpanishDateToLocalDateTime(it)?.let { start -> DateUtils.getEndOfDay(start) } }
-            if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
-                saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
-                    fromDate = fromDateLocalDateTime,
-                    toDate = toDateLocalDateTime
-                )
-            } else {
-                val (startOfDay, endOfDay) = DateUtils.getTodayRange()
-                saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
-                    fromDate = startOfDay,
-                    toDate = endOfDay
-                )
-            }
-        }
+    private val paginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _salesUIState.update { it.copy(isLoading = isLoading) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val dates = dateFilter.value
+                val chip = salesUIState.value.selectedChipSales
 
-    val filterSale: StateFlow<List<DebtorWithSales>> = combine(
-        allDebtAndSale,
-        salesUIState.map { it.selectedChipSales },
-    ) { debtorsWithSales, chip ->
-        debtorsWithSales.mapNotNull { debtorWithSales ->
-            val filteredSales = when (chip) {
-                SelectedChipSales.ALL -> debtorWithSales.sales
-                SelectedChipSales.CASH -> debtorWithSales.sales.filter { !it.isCredit }
-                SelectedChipSales.CREDIT -> debtorWithSales.sales.filter { it.isCredit }
+                val fromDateLocalDateTime: LocalDateTime? = dates.first.takeIf { it.isNotBlank() }
+                    ?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
+                val toDateLocalDateTime: LocalDateTime? = dates.second.takeIf { it.isNotBlank() }
+                    ?.let {
+                        DateUtils.parseSpanishDateToLocalDateTime(it)?.let { start ->
+                            DateUtils.getEndOfDay(start)
+                        }
+                    }
+
+                val isCredit = when (chip) {
+                    SelectedChipSales.ALL -> null
+                    SelectedChipSales.CASH -> false
+                    SelectedChipSales.CREDIT -> true
+                }
+
+                suspend {
+                    if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
+                        saleUseCase.getSalesManualPaged(
+                            fromDate = fromDateLocalDateTime,
+                            toDate = toDateLocalDateTime,
+                            isCredit = isCredit,
+                            limit = 20,
+                            offset = nextOffset
+                        )
+                    } else {
+                        val (startOfDay, endOfDay) = DateUtils.getTodayRange()
+                        saleUseCase.getSalesManualPaged(
+                            fromDate = startOfDay,
+                            toDate = endOfDay,
+                            isCredit = isCredit,
+                            limit = 20,
+                            offset = nextOffset
+                        )
+                    }
+                }.let { 
+                    Result.success(it.invoke())
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
             }
-            if (filteredSales.isNotEmpty()) debtorWithSales.copy(sales = filteredSales)
-            else null
+        },
+        getNextKey = { items ->
+            _salesUIState.value.items.size + items.size
+        },
+        onError = { error ->
+            _salesUIState.update { it.copy(error = error?.message ?: "Unknown error") }
+        },
+        onSuccess = { items, _ ->
+            _salesUIState.update {
+                it.copy(
+                    items = it.items + items,
+                    endReached = items.size < 20,
+                    error = null
+                )
+            }
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
     )
+
+    fun loadNextItems() {
+        viewModelScope.launch {
+            paginator.loadNextItems()
+        }
+    }
+
+    private fun resetPagination() {
+        _salesUIState.update {
+            it.copy(
+                items = emptyList(),
+                endReached = false,
+                error = null
+            )
+        }
+        paginator.reset()
+        loadNextItems()
+    }
 
 
     val filteredDebts: StateFlow<List<DebtorEntity>> = combine(
@@ -145,26 +189,13 @@ class SalesViewModel(
     )
 
     init {
-
         viewModelScope.launch {
-            collectUiState(flow = allDebtAndSale) { newState ->
-                _salesUIState.update { current ->
-                    current.copy(
-                        uiState = newState
-                    )
-                }
-            }
-        }
-    }
-
-    private fun <T> collectUiState(
-        flow: Flow<List<T>>,
-        updateUiState: (UiState) -> Unit
-    ) {
-        viewModelScope.launch {
-            flow.collect { items ->
-                val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
-                updateUiState(newState)
+            // Reaccionamos a cambios en filtros reiniciando la paginación
+            combine(
+                dateFilter,
+                salesUIState.map { it.selectedChipSales }.distinctUntilChanged()
+            ) { _, _ -> }.collect {
+                resetPagination()
             }
         }
     }

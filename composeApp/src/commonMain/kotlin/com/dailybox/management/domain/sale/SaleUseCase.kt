@@ -7,6 +7,7 @@ import com.dailybox.management.domain.saleDetail.SalesDetailModel
 import com.dailybox.management.domain.saleDetail.toEntityList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import com.dailybox.management.data.relations.SaleWithClient
 
 class SaleUseCase(
     private val salesRepository: SalesRepository
@@ -79,4 +80,12 @@ class SaleUseCase(
 
     fun getProductReports(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ProductReportSummary>> =
         salesRepository.getProductReports(fromDate, toDate)
+
+    suspend fun getSalesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?,
+        limit: Int,
+        offset: Int
+    ): List<SaleWithClient> = salesRepository.getSalesManualPaged(fromDate, toDate, isCredit, limit, offset)
 }

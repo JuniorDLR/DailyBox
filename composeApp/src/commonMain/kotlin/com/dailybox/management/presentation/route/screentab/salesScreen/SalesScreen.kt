@@ -49,7 +49,6 @@ import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.model.DetailSalesRoute
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.ErrorContent
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
@@ -67,6 +66,10 @@ import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_contado
 import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_sales
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.painterResource
 
 
@@ -99,32 +102,22 @@ fun SalesBody(
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
-    val filterSale by salesViewModel.filterSale.collectAsState()
+    val lazyListState = rememberLazyListState()
 
-    val salesCards = filterSale.flatMap { debtorWithSales ->
-        debtorWithSales.sales.map { sale ->
-            val fullName = if (sale.isCredit) {
-                "${debtorWithSales.debtor.firstName} ${debtorWithSales.debtor.lastName}".trim()
-            } else null
-
-            InfoCardData(
-                id = sale.id,
-                title = formatCordobas(sale.totalSale),
-                badgeText = if (sale.isCredit) "Crédito" else "Contado",
-                label = "Fecha:",
-                value = DateUtils.formatDateTimeSpanish(sale.saleDate),
-                extraValue = fullName,
-                iconRes = Res.drawable.ic_sales,
-                selectedCard = SelectedCard.SALE,
-                isActiveDebts = false
-            )
+    LaunchedEffect(salesUIState.items.size) {
+        snapshotFlow { 
+            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
+        }
+        .distinctUntilChanged()
+        .collect { lastVisibleIndex ->
+            if (lastVisibleIndex == salesUIState.items.size - 1 && 
+                !salesUIState.endReached && 
+                !salesUIState.isLoading && 
+                salesUIState.items.isNotEmpty()) {
+                salesViewModel.loadNextItems()
+            }
         }
     }
-
-    // Verificar si hay filtros de fecha activos
-    val hasDateFilters = salesUIState.fromDate.isNotEmpty() && salesUIState.toDate.isNotEmpty()
-    val isEmptyWithFilters = hasDateFilters && salesCards.isEmpty()
-
 
     val listChip = listOf(
         TabItemShared(
@@ -160,10 +153,10 @@ fun SalesBody(
                 )
             }
         ),
-
-        )
+    )
 
     LazyColumn(
+        state = lazyListState,
         modifier = Modifier
             .fillMaxSize()
             .padding(all = designTokens.spacing.screenPadding),
@@ -194,63 +187,81 @@ fun SalesBody(
             ItemSalesTab(listChip, designTokens)
         }
 
-        when (salesUIState.uiState) {
-            UiState.LOADING -> {
-                item {
-                    LoadingContent()
-                }
+        if (salesUIState.items.isEmpty() && salesUIState.isLoading) {
+            item {
+                LoadingContent()
+            }
+        } else if (salesUIState.error != null) {
+            item {
+                ErrorContent(
+                    title = salesUIState.error ?: "Ocurrió un error al cargar las ventas.",
+                    designTokens = designTokens
+                )
+            }
+        } else if (salesUIState.items.isEmpty() && !salesUIState.isLoading) {
+            item {
+                EmptyContent(
+                    designTokens = designTokens,
+                    title = if (salesUIState.fromDate.isNotEmpty()) "No hay ventas en el rango de fechas seleccionado." else "No hay ventas registradas aún."
+                )
+            }
+        } else {
+            items(
+                items = salesUIState.items,
+                key = { it.sale.id }
+            ) { saleWithClient ->
+                val sale = saleWithClient.sale
+                val firstName = saleWithClient.clientFirstName ?: ""
+                val lastName = saleWithClient.clientLastName ?: ""
+                val fullName = if (sale.isCredit) {
+                    "$firstName $lastName".trim()
+                } else null
+
+                val cardData = InfoCardData(
+                    id = sale.id,
+                    title = formatCordobas(sale.totalSale),
+                    badgeText = if (sale.isCredit) "Crédito" else "Contado",
+                    label = "Fecha:",
+                    value = DateUtils.formatDateTimeSpanish(sale.saleDate),
+                    extraValue = fullName,
+                    iconRes = Res.drawable.ic_sales,
+                    selectedCard = SelectedCard.SALE,
+                    isActiveDebts = false
+                )
+
+                InfoCard(
+                    data = cardData,
+                    onDoubleTap = {
+                        cardData.id?.let { id ->
+                            mainViewModel.navigateTo(
+                                route = DetailSalesRoute(idSale = id)
+                            )
+                        }
+                    },
+                    onLongPress = {
+                        cardData.id?.let { id ->
+                            onEditSale(id)
+                        }
+                    },
+                    designTokens = designTokens
+                )
             }
 
-            UiState.ERROR -> {
+            if (salesUIState.isLoading && salesUIState.items.isNotEmpty()) {
                 item {
-                    ErrorContent(
-                        title = "Ocurrió un error al cargar las ventas.",
-                        designTokens = designTokens
-                    )
-                }
-            }
-
-            UiState.EMPTY -> {
-                item {
-                    EmptyContent(
-                        designTokens = designTokens,
-                        title = "No hay ventas registradas aún."
-                    )
-                }
-            }
-
-            UiState.SUCCESS -> {
-                if (isEmptyWithFilters) {
-                    item {
-                        EmptyContent(
-                            designTokens = designTokens,
-                            title = "No hay ventas en el rango de fechas seleccionado."
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(designTokens.spacing.cardPadding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            color = splashBackground
                         )
                     }
-                } else {
-                    items(salesCards) { cardData ->
-                        InfoCard(
-                            data = cardData,
-                            onDoubleTap = {
-                                cardData.id?.let { id ->
-                                    mainViewModel.navigateTo(
-                                        route = DetailSalesRoute(idSale = id)
-                                    )
-                                }
-                            },
-                            onLongPress = {
-                                cardData.id?.let { id ->
-                                    onEditSale(id)
-                                }
-                            },
-                            designTokens = designTokens
-                        )
-                    }
                 }
             }
-
         }
-
     }
 }
 

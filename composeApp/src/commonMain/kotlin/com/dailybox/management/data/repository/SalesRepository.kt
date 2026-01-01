@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
-
+import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.domain.inventory.model.MovementConstants
 
 class SalesRepository(
@@ -321,5 +321,15 @@ class SalesRepository(
 
     suspend fun returnBaseOfDebt(id: Long) {
         baseOfDebtDao.markAsReturned(id)
+    }
+
+    suspend fun getSalesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?,
+        limit: Int,
+        offset: Int
+    ): List<SaleWithClient> {
+        return saleDao.getSalesManualPaged(fromDate, toDate, isCredit, limit, offset)
     }
 }

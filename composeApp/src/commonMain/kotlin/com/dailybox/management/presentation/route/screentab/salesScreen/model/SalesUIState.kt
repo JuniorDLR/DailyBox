@@ -1,6 +1,7 @@
 package com.dailybox.management.presentation.route.screentab.salesScreen.model
 
 import com.dailybox.management.data.relations.DetailWithProduct
+import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
@@ -28,6 +29,12 @@ data class SalesUIState(
     val fromDate: String = "",
     val toDate: String = "",
     val filterSaleField: FilterSaleField = FilterSaleField.NONE,
+    
+    // Paging state
+    val items: List<SaleWithClient> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false,
+    val error: String? = null,
     
     // Detail screen fields
     val saleDetailData: SaleDetailData = SaleDetailData()

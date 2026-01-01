@@ -14,6 +14,8 @@ import com.dailybox.management.domain.sale.DailySalesSummary
 import com.dailybox.management.domain.sale.ProductReportSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import com.dailybox.management.data.relations.DetailWithProduct
+import com.dailybox.management.data.relations.SaleWithClient
 
 @Dao
 interface SaleDao {
@@ -61,6 +63,26 @@ ORDER BY d.first_name, d.last_name;
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?
     ): Flow<List<SalesEntity>>
+
+    @Query(
+        """
+        SELECT s.*, d.first_name as clientFirstName, d.last_name as clientLastName 
+        FROM sales s
+        LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
+        WHERE (:fromDate IS NULL OR s.sale_date >= :fromDate)
+        AND (:toDate IS NULL OR s.sale_date <= :toDate)
+        AND (:isCredit IS NULL OR s.is_credit = :isCredit)
+        ORDER BY s.sale_date DESC
+        LIMIT :limit OFFSET :offset
+    """
+    )
+    suspend fun getSalesManualPaged(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?,
+        limit: Int,
+        offset: Int
+    ): List<SaleWithClient>
 
 
 
@@ -142,7 +164,7 @@ ORDER BY d.first_name, d.last_name;
         WHERE s.id_sale = :saleId
     """
     )
-    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?>
+    fun getSaleWithClientById(saleId: Long): Flow<SaleWithClient?>
 
     @Query(
         """
@@ -157,7 +179,7 @@ ORDER BY d.first_name, d.last_name;
         WHERE sd.id_sale = :saleId
     """
     )
-    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>>
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<DetailWithProduct>>
     @Query(
         """
         SELECT 

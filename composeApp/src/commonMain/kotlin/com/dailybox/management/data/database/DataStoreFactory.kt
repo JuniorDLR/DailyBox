@@ -11,5 +11,5 @@ fun createDataStore(producePath: () -> String): DataStore<Preferences> {
     )
 }
 
-internal const val dataStoreFileName = "dice.preferences_pb"
+internal const val dataStoreFileName = "dailybox.preferences_pb"
 

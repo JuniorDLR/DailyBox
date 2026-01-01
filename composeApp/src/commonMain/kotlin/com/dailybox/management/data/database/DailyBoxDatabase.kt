@@ -53,14 +53,13 @@ abstract class DailyBoxDatabase : RoomDatabase() {
     abstract fun baseOfDebt(): BaseOfDebtDao
     abstract fun debtorDao(): DebtorDao
     abstract fun expenseDao(): ExpenseDao
+    abstract fun inventoryDao(): InventoryDao
     abstract fun inventoryMovementDao(): InventoryMovementDao
     abstract fun productDao(): ProductDao
     abstract fun saleDao(): SaleDao
     abstract fun salesDetailDao(): SalesDetailDao
     abstract fun stockDao(): StockDao
     abstract fun unitDao(): UnitDao
-
-    abstract fun inventoryDao(): InventoryDao
 
     companion object {
         const val DB_NAME = "dailybox_database.db"

@@ -34,6 +34,7 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.util.NumberFormatter
+import com.dailybox.management.util.DateUtils
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -105,7 +106,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         listOf(
             TableItem(text = item.description, isBold = true),
             TableItem(text = "General"), // Placeholder for Category
-            TableItem(text = formatDate(item.movementDate), textAlign = TextAlign.End),
+            TableItem(text = DateUtils.formatDateDDMMYYYY(item.movementDate), textAlign = TextAlign.End),
             TableItem(text = "-" + formatCurrency(item.expenseAmount), color = Color(0xFFEF4444), isBold = true)
         )
     } + if (reportUIState.expenseReports.isNotEmpty()) {
@@ -293,6 +294,3 @@ fun formatCurrency(amount: Double): String {
     return NumberFormatter.formatCurrency(amount)
 }
 
-fun formatDate(date: kotlinx.datetime.LocalDateTime): String {
-    return "${date.year}-${date.monthNumber.toString().padStart(2, '0')}-${date.dayOfMonth.toString().padStart(2, '0')}"
-}

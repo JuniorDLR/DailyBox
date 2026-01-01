@@ -51,9 +51,9 @@ sealed class InventoryOption(
 
     object NameAZ : InventoryOption(text = "Nombre (A-Z)", iconResource = Res.drawable.ic_sort_az)
     object NameZA : InventoryOption(text = "Nombre (Z-A)", iconResource = Res.drawable.ic_sort_za)
-    object PriceLowToHigh : InventoryOption(text = "Precio (Menor a Mayor", iconResource = Res.drawable.ic_dollar)
-    object PriceHighToLow : InventoryOption(text = "Precio (Mayor a menor", iconResource = Res.drawable.ic_dollar)
-    object AmountLowToHigh : InventoryOption(text = "Cantidad (Menor a Mayor", iconResource = Res.drawable.ic_sort_19)
+    object PriceLowToHigh : InventoryOption(text = "Precio (Menor a Mayor)", iconResource = Res.drawable.ic_dollar)
+    object PriceHighToLow : InventoryOption(text = "Precio (Mayor a menor)", iconResource = Res.drawable.ic_dollar)
+    object AmountLowToHigh : InventoryOption(text = "Cantidad (Menor a Mayor)", iconResource = Res.drawable.ic_sort_19)
     object AmountHighToLow : InventoryOption(text = "Cantidad (Mayor a Menor)", iconResource =Res.drawable.ic_sort_91)
     object InventoryMovement : InventoryOption(text = "Movimientos de inventario", iconResource =Res.drawable.ic_stock_log)
 

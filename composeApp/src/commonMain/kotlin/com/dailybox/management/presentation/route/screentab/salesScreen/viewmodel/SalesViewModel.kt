@@ -29,11 +29,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import com.dailybox.management.util.DateUtils
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 class SalesViewModel(
     private val saleUseCase: SaleUseCase,
@@ -57,13 +55,13 @@ class SalesViewModel(
         initialValue = Pair("", "")
     )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val allDebtAndSale: Flow<List<DebtorWithSales>> =
         dateFilter.flatMapLatest { (fromDate, toDate) ->
             val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }
-                ?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = false) }
+                ?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
             val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }
-                ?.let { parseSpanishDateToLocalDateTime(it, isEndOfDay = true) }
-
+                ?.let { DateUtils.parseSpanishDateToLocalDateTime(it)?.let { start -> DateUtils.getEndOfDay(start) } }
             if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
                 saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
                     fromDate = fromDateLocalDateTime,
@@ -466,7 +464,7 @@ class SalesViewModel(
             val isBaseOfDeb = currentState.salesField.isBaseOfDeb.value
             val searchClient = currentState.salesField.searchClientClick.value
             val total = currentState.salesField.total.value
-            val saleDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+            val saleDate = DateUtils.now()
             val isCredit = salesType == SalesType.CREDIT
             val idDebtor = currentState.idClient
             val isPaid = salesType == SalesType.CASH
@@ -682,45 +680,6 @@ class SalesViewModel(
         }
     }
 
-    private fun parseSpanishDateToLocalDateTime(
-        dateString: String,
-        isEndOfDay: Boolean = false
-    ): LocalDateTime? {
-        return try {
-            val parts = dateString.split("/")
-            if (parts.size == 3) {
-                val day = parts[0].toInt()
-                val month = parts[1].toInt()
-                val year = parts[2].toInt()
-
-                if (isEndOfDay) {
-                    LocalDateTime(
-                        year = year,
-                        monthNumber = month,
-                        dayOfMonth = day,
-                        hour = 23,
-                        minute = 59,
-                        second = 59,
-                        nanosecond = 999_999_999
-                    )
-                } else {
-                    LocalDateTime(
-                        year = year,
-                        monthNumber = month,
-                        dayOfMonth = day,
-                        hour = 0,
-                        minute = 0,
-                        second = 0,
-                        nanosecond = 0
-                    )
-                }
-            } else {
-                null
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
 
     fun loadSaleDetails(saleId: Long) {
         viewModelScope.launch {

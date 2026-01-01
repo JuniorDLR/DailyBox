@@ -37,10 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.DialogProperties
-import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.util.DateUtils
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.FilterSaleField
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SelectedChipSales
@@ -113,7 +110,7 @@ fun SalesBody(
                 title = formatCordobas(sale.totalSale),
                 badgeText = if (sale.isCredit) "Crédito" else "Contado",
                 label = "Fecha:",
-                value = formatLocalDateTimeToSpanish(sale.saleDate),
+                value = DateUtils.formatDateTimeSpanish(sale.saleDate),
                 extraValue = fullName,
                 iconRes = Res.drawable.ic_sales,
                 selectedCard = SelectedCard.SALE,
@@ -402,7 +399,7 @@ fun SectionDateSales(
                 TextButton(
                     onClick = {
                         val selectedMillis = datePickerState.selectedDateMillis
-                        val formattedDate = formatMillisToSpanish(selectedMillis)
+                        val formattedDate = DateUtils.formatMillisToSpanish(selectedMillis)
                         if (formattedDate != null && editingField != null) {
                             salesViewModel.onFieldValueFilterChange(
                                 newValue = formattedDate,
@@ -448,14 +445,14 @@ fun SectionDateSales(
                             locale: CalendarLocale,
                             forContentDescription: Boolean
                         ): String? {
-                            return formatMillisToSpanish(dateMillis)
+                            return DateUtils.formatMillisToSpanish(dateMillis)
                         }
 
                         override fun formatMonthYear(
                             monthMillis: Long?,
                             locale: CalendarLocale
                         ): String? {
-                            return formatMillisToMonthYear(monthMillis)
+                            return DateUtils.formatMillisToMonthYear(monthMillis)
                         }
                     },
                     state = datePickerState,
@@ -485,28 +482,6 @@ fun SectionDateSales(
     }
 }
 
-private fun formatMillisToSpanish(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
-            "${date.year}"
-}
-
-private fun formatMillisToMonthYear(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
-}
-
-private fun formatLocalDateTimeToSpanish(dateTime: LocalDateTime): String {
-    val date = dateTime.date
-    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
-            "${date.year}"
-}
 
 @Composable
 fun ItemSalesTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {

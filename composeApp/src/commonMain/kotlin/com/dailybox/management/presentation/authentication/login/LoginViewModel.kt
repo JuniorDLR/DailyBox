@@ -78,16 +78,29 @@ class LoginViewModel(
                 return@launch
             }
 
-            if (admin != null && admin.userName == username && admin.passwordHash == password) {
-                saveSessionUseCase.invoke()
-                onNavigateToHome()
-            } else {
-                _loginUIState.update {
-                    it.copy(
-                        loginProcessState = ProcessState.Idle,
-                        isError = true
-                    )
+            val inputHash = com.dailybox.management.util.PasswordHasher.hash(password)
+            
+            if (admin != null) {
+                if (admin.passwordHash == inputHash) {
+                    saveSessionUseCase.invoke()
+                    onNavigateToHome()
+                    return@launch
+                } else if (admin.passwordHash == password) {
+                     // LEGACY: Plaintext match. Migrate to Hash.
+                    val newAdmin = admin.copy(passwordHash = inputHash)
+                    adminUseCase.updateAdmin(newAdmin)
+                    
+                    saveSessionUseCase.invoke()
+                    onNavigateToHome()
+                    return@launch
                 }
+            }
+            
+            _loginUIState.update {
+                it.copy(
+                    loginProcessState = ProcessState.Idle,
+                    isError = true
+                )
             }
 
         }

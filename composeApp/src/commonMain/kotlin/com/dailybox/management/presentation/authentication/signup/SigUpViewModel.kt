@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.user.model.AdminModel
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.presentation.authentication.login.ProcessState
+import com.dailybox.management.util.PasswordHasher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +56,7 @@ class SigUpViewModel(
                 )
             }
             delay(timeMillis = 2000)
+
 
             if (username.isBlank() && password.isBlank() && confirmPassword.isBlank()) {
                 _signUpUIState.update {
@@ -109,7 +111,7 @@ class SigUpViewModel(
             }
             val adminModel = AdminModel(
                 userName = username,
-                passwordHash = confirmPassword
+                passwordHash = PasswordHasher.hash(confirmPassword)
             )
             adminUseCase.insertUser(adminModel)
             onNavigateToLogin()

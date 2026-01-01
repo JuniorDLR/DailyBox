@@ -62,6 +62,7 @@ kotlin {
             implementation(libs.sqlite.bundled)
             implementation(libs.datastore)
             implementation(libs.datastore.preference)
+            implementation(libs.sha2)
 
 
         }

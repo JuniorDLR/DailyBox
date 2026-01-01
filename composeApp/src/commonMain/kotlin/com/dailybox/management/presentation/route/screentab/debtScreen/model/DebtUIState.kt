@@ -16,7 +16,9 @@ data class DebtUIState(
     val debtDetailActiveCount: Int = 0,
     val selectedDebtItemToPay: DebtItem? = null,
     val containerDebts: List<ContainerDebtUI> = emptyList(),
-    val selectedContainerToReturn: ContainerDebtUI? = null
+    val selectedContainerToReturn: ContainerDebtUI? = null,
+    val showFullHistory: Boolean = false,
+    val showFullContainers: Boolean = false
 )
 
 
@@ -32,7 +34,8 @@ data class DebtsFields(
 enum class SelectedChipDebt {
     ALL,
     ACTIVE,
-    WITHOUT_DEBT
+    WITHOUT_DEBT,
+    CONTAINER_DEBT
 }
 
 enum class DebtsField {
@@ -54,5 +57,6 @@ enum class HandledButtonDebt {
 data class DebtCounts(
     val active: Int,
     val withoutDebt: Int,
-    val total: Int
+    val total: Int,
+    val containerPending: Int = 0
 )

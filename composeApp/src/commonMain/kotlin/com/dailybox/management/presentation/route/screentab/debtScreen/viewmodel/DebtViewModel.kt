@@ -161,6 +161,7 @@ class DebtViewModel(
         val filteredByChip = when (selectedChip) {
             SelectedChipDebt.ACTIVE -> filteredByQuery.filter { it.activeDebts > 0 }
             SelectedChipDebt.WITHOUT_DEBT -> filteredByQuery.filter { it.activeDebts == 0 }
+            SelectedChipDebt.CONTAINER_DEBT -> filteredByQuery.filter { it.containerDebts > 0 }
             else -> filteredByQuery
         }
 
@@ -176,11 +177,13 @@ class DebtViewModel(
             val activeCount = list.count { it.activeDebts > 0 }
             val withoutDebtCount = list.count { it.activeDebts == 0 }
             val totalCount = list.size
+            val containerPendingCount = list.sumOf { it.containerDebts }
 
             DebtCounts(
                 active = activeCount,
                 withoutDebt = withoutDebtCount,
-                total = totalCount
+                total = totalCount,
+                containerPending = containerPendingCount
             )
         }
         .stateIn(
@@ -194,11 +197,13 @@ class DebtViewModel(
             val activeCount = list.count { it.activeDebts > 0 }
             val withoutDebtCount = list.count { it.activeDebts == 0 }
             val totalCount = list.size
+            val containerPendingCount = list.sumOf { it.containerDebts }
 
             DebtCounts(
                 active = activeCount,
                 withoutDebt = withoutDebtCount,
-                total = totalCount
+                total = totalCount,
+                containerPending = containerPendingCount
             )
         }
         .stateIn(
@@ -369,5 +374,21 @@ class DebtViewModel(
                 e.printStackTrace()
             }
         }
+    }
+
+    fun openFullHistory() {
+        _debtUIState.update { it.copy(showFullHistory = true) }
+    }
+
+    fun closeFullHistory() {
+        _debtUIState.update { it.copy(showFullHistory = false) }
+    }
+
+    fun openFullContainers() {
+        _debtUIState.update { it.copy(showFullContainers = true) }
+    }
+
+    fun closeFullContainers() {
+        _debtUIState.update { it.copy(showFullContainers = false) }
     }
 }

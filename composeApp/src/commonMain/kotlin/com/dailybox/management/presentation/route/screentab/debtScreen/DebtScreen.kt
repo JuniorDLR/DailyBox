@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -372,45 +373,61 @@ fun CardDebtDesign(
         }
     )
 }
-
 @Composable
 fun FilterChipDebt(
     debtUIState: DebtUIState,
     debtViewModel: DebtViewModel,
     designTokens: DesignTokens
 ) {
-    Row(
+    LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(designTokens.spacing.horizontalSpacing),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        ChipDesign(
-            label = "Todos",
-            selected = debtUIState.selectedChipDebt == SelectedChipDebt.ALL,
-            leadingIcon = painterResource(resource = Res.drawable.ic_all),
-            designTokens = designTokens,
-            onClick = {
-                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ALL)
-            }
-        )
-        ChipDesign(
-            selected = debtUIState.selectedChipDebt == SelectedChipDebt.ACTIVE,
-            designTokens = designTokens,
-            label = "Deudas activas",
-            onClick = {
-                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ACTIVE)
-            },
-            leadingIcon = painterResource(resource = Res.drawable.ic_debt),
-        )
-        ChipDesign(
-            selected = debtUIState.selectedChipDebt == SelectedChipDebt.WITHOUT_DEBT,
-            label = "Sin deudas",
-            designTokens = designTokens,
-            onClick = {
-                debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.WITHOUT_DEBT)
-            },
-            leadingIcon = painterResource(resource = Res.drawable.ic_check),
-        )
+        item {
+            ChipDesign(
+                label = "Todos",
+                selected = debtUIState.selectedChipDebt == SelectedChipDebt.ALL,
+                leadingIcon = painterResource(resource = Res.drawable.ic_all),
+                designTokens = designTokens,
+                onClick = {
+                    debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ALL)
+                }
+            )
+        }
+        item {
+            ChipDesign(
+                selected = debtUIState.selectedChipDebt == SelectedChipDebt.ACTIVE,
+                designTokens = designTokens,
+                label = "Deudas activas",
+                onClick = {
+                    debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.ACTIVE)
+                },
+                leadingIcon = painterResource(resource = Res.drawable.ic_debt),
+            )
+        }
+        item {
+            ChipDesign(
+                selected = debtUIState.selectedChipDebt == SelectedChipDebt.WITHOUT_DEBT,
+                label = "Sin deudas",
+                designTokens = designTokens,
+                onClick = {
+                    debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.WITHOUT_DEBT)
+                },
+                leadingIcon = painterResource(resource = Res.drawable.ic_check),
+            )
+        }
+        item {
+            ChipDesign(
+                selected = debtUIState.selectedChipDebt == SelectedChipDebt.CONTAINER_DEBT,
+                label = "Con Envases",
+                designTokens = designTokens,
+                onClick = {
+                    debtViewModel.selectChipDebt(chipDebt = SelectedChipDebt.CONTAINER_DEBT)
+                },
+                leadingIcon = painterResource(resource = Res.drawable.ic_alert),
+            )
+        }
 
     }
 }
@@ -420,37 +437,59 @@ fun DebtStatsHeader(
     debtCounts: DebtCounts,
     designTokens: DesignTokens
 ) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(designTokens.spacing.verticalItemSpacing)
     ) {
-        StatCard(
-            modifier = Modifier.weight(1f),
-            title = "Con deudas",
-            count = debtCounts.active,
-            backgroundColor = Color(0xFFFFEBEE),
-            iconTint = Color(0xFFD32F2F),
-            designTokens = designTokens
-        )
+        // Row 1
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StatCard(
+                modifier = Modifier.weight(1f),
+                title = "Con deudas",
+                count = debtCounts.active,
+                backgroundColor = Color(0xFFFFEBEE),
+                iconTint = Color(0xFFD32F2F),
+                designTokens = designTokens
+            )
 
-        StatCard(
-            modifier = Modifier.weight(1f),
-            title = "Sin deudas",
-            count = debtCounts.withoutDebt,
-            backgroundColor = Color(0xFFE8F5E9),
-            iconTint = Color(0xFF388E3C),
-            designTokens = designTokens
-        )
+            StatCard(
+                modifier = Modifier.weight(1f),
+                title = "Sin deudas",
+                count = debtCounts.withoutDebt,
+                backgroundColor = Color(0xFFE8F5E9),
+                iconTint = Color(0xFF388E3C),
+                designTokens = designTokens
+            )
+        }
 
-        StatCard(
-            modifier = Modifier.weight(1f),
-            title = "Total",
-            count = debtCounts.total,
-            backgroundColor = Color(0xFFE3F2FD),
-            iconTint = Color(0xFF1976D2),
-            designTokens = designTokens
-        )
+        // Row 2
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StatCard(
+                modifier = Modifier.weight(1f),
+                title = "Total",
+                count = debtCounts.total,
+                backgroundColor = Color(0xFFE3F2FD),
+                iconTint = Color(0xFF1976D2),
+                designTokens = designTokens
+            )
+
+            StatCard(
+                modifier = Modifier.weight(1f),
+                title = "Envases",
+                count = debtCounts.containerPending,
+                backgroundColor = Color(0xFFFFF3E0),
+                iconTint = Color(0xFFE65100),
+                designTokens = designTokens
+            )
+        }
     }
 }
 

@@ -95,18 +95,31 @@ fun DetailDebtBody(
                                 .height(height = 1.dp),
                             thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                         )
-                        debtUIState.debtDetails.forEachIndexed { index, item ->
+                        val displayedDebts = debtUIState.debtDetails.take(10)
+                        
+                        displayedDebts.forEachIndexed { index, item ->
                             TableRow(
                                 item = item,
                                 onPayClicked = {
                                     debtViewModel.onPaySingleClicked(item)
                                 }
                             )
-                            if (index < debtUIState.debtDetails.lastIndex) {
+                            if (index < displayedDebts.lastIndex) {
                                 HorizontalDivider(
                                     modifier = Modifier.fillMaxWidth().height(1.dp),
                                     thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                                 )
+                            }
+                        }
+                        
+                        if (debtUIState.debtDetails.size > 10) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                TextButton(onClick = { debtViewModel.openFullHistory() }) {
+                                    Text("Ver todos (${debtUIState.debtDetails.size})")
+                                }
                             }
                         }
 
@@ -152,18 +165,32 @@ fun DetailDebtBody(
                             .height(height = 1.dp),
                         thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                     )
-                    debtUIState.containerDebts.forEachIndexed { index, item ->
+                    
+                    val displayedContainers = debtUIState.containerDebts.take(10)
+                    
+                    displayedContainers.forEachIndexed { index, item ->
                         ContainerTableRow(
                             item = item,
                             onReturnClicked = {
                                 debtViewModel.onReturnContainerClicked(item)
                             }
                         )
-                        if (index < debtUIState.containerDebts.lastIndex) {
+                        if (index < displayedContainers.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.fillMaxWidth().height(1.dp),
                                 thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                             )
+                        }
+                    }
+                    
+                    if (debtUIState.containerDebts.size > 10) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            TextButton(onClick = { debtViewModel.openFullContainers() }) {
+                                Text("Ver todos (${debtUIState.containerDebts.size})")
+                            }
                         }
                     }
                 }
@@ -252,6 +279,24 @@ fun DetailDebtBody(
                 }
             )
         }
+    }
+    
+    if (debtUIState.showFullHistory) {
+         FullDebtHistoryDialog(
+             debtDetails = debtUIState.debtDetails,
+             onDismiss = { debtViewModel.closeFullHistory() },
+             onPayClicked = { item -> debtViewModel.onPaySingleClicked(item) },
+             designTokens = designTokens
+         )
+    }
+
+    if (debtUIState.showFullContainers) {
+        FullContainerHistoryDialog(
+            containerDebts = debtUIState.containerDebts,
+            onDismiss = { debtViewModel.closeFullContainers() },
+            onReturnClicked = { item -> debtViewModel.onReturnContainerClicked(item) },
+            designTokens = designTokens
+        )
     }
 }
 

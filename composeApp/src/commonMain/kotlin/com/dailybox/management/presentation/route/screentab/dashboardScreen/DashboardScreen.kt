@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -326,35 +327,51 @@ fun TopSellingProductsDialogContent(
             modifier = Modifier.padding(bottom = 5.dp)
         )
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(weight = 1f)
-                .padding(bottom = 5.dp),
-            verticalArrangement = Arrangement.spacedBy(designTokens.spacing.dialogItemSpacing)
-        ) {
-            items(items = products) { product ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape))
-                        .background(appBackgroundColor)
-                        .padding(
-                            horizontal = designTokens.spacing.dialogItemPaddingHorizontal,
-                            vertical = designTokens.spacing.dialogItemPaddingVertical
-                        ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = product.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = "${product.sales} ventas",
-                        color = loginButtonBackground,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
-                    )
+        if (products.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 30.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No hay productos vendidos para mostrar",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp)
+                    .padding(bottom = 5.dp),
+                verticalArrangement = Arrangement.spacedBy(designTokens.spacing.dialogItemSpacing)
+            ) {
+                items(items = products) { product ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape = RoundedCornerShape(size = designTokens.components.generalRoundedCornerShape))
+                            .background(appBackgroundColor)
+                            .padding(
+                                horizontal = designTokens.spacing.dialogItemPaddingHorizontal,
+                                vertical = designTokens.spacing.dialogItemPaddingVertical
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = product.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "${product.sales} ventas",
+                            color = loginButtonBackground,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                        )
+                    }
                 }
             }
         }

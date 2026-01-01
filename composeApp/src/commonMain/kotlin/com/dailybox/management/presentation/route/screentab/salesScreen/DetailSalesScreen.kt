@@ -100,7 +100,7 @@ fun DetailSalesBody(
                 content = {
                     item { ProductsSold(list = list, designTokens = designTokens) }
                     item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
-                    item { ActionButtonDetail() }
+
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
@@ -140,7 +140,7 @@ fun DetailSalesBody(
 
                     }
                     item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
-                    item { ActionButtonDetail() }
+
                 },
                 onBackClick = onBackClick,
                 contentHeader = {
@@ -166,7 +166,7 @@ fun DetailSalesBody(
                 content = {
                     item { SectionLandscape(saleDate = saleDate, clientName = clientName, saleTotal = saleTotal, isCredit = isCredit, list = list, designTokens = designTokens) }
                     item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
-                    item { ActionButtonDetail() }
+
                 }
             )
 
@@ -217,10 +217,7 @@ fun SectionLandscape(
     }
 }
 
-@Composable
-fun ActionButtonDetail() {
 
-}
 
 @Composable
 fun TotalPriceCard(total: Double, designTokens: DesignTokens) {

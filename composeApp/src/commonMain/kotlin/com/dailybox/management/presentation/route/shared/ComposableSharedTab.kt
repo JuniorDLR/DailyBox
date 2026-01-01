@@ -762,7 +762,8 @@ fun InfoCard(
     data: InfoCardData,
     designTokens: DesignTokens,
     onDoubleTap: (Offset) -> Unit,
-    onTap: (Offset) -> Unit = {}
+    onTap: (Offset) -> Unit = {},
+    onLongPress: ((Offset) -> Unit)? = null
 ) {
     val isContainerOnly = !data.isActiveDebts && data.containerDebts > 0
     val blueColor = Color(0xFF1976D2) // Blue like the "Total" card or similar
@@ -802,7 +803,8 @@ fun InfoCard(
             .pointerInput(key1 = Unit) {
                 detectTapGestures(
                     onTap = onTap,
-                    onDoubleTap = onDoubleTap
+                    onDoubleTap = onDoubleTap,
+                    onLongPress = onLongPress
                 )
             },
         designTokens = designTokens

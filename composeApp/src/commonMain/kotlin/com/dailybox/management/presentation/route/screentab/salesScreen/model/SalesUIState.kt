@@ -12,6 +12,7 @@ data class SalesUIState(
     val isUpdate: Boolean = false,
     val processState: ProcessState = ProcessState.Idle,
     val uiState: UiState = UiState.LOADING,
+    val activeSaleId: Long? = null,
     
     // Sales form fields
     val salesField: SalesField = SalesField(),

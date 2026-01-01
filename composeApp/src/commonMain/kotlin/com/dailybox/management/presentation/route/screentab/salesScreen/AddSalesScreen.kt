@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
@@ -161,7 +162,8 @@ fun AddSalesBody(
 
 
     HandledCustomScreen(
-        title = "Agregar Venta", onBackClick = onBackClick, contentHeader = {
+        title = if (salesUIState.isUpdate) "Editar Venta" else "Agregar Venta",
+        onBackClick = onBackClick, contentHeader = {
             FirstSectionSales(
                 filteredProducts = filteredProducts,
                 salesViewModel = salesViewModel,
@@ -237,7 +239,7 @@ fun AddSalesBody(
             ) {
                 ButtonSharedLS(
                     modifier = Modifier.widthIn(min = 200.dp, max = 300.dp),
-                    buttonText = "Guardar Venta",
+                    buttonText = if (salesUIState.isUpdate) "Actualizar Venta" else "Guardar Venta",
                     onClicked = {
                         salesViewModel.saveSale {
                             onBackClick()
@@ -404,6 +406,12 @@ fun ProductSaleDialogContent(
                 designTokens = designTokens,
                 onDelete = {
                     salesViewModel.removeAt(index = index)
+                },
+                onIncrease = {
+                    salesViewModel.increaseCartItem(index)
+                },
+                onDecrease = {
+                    salesViewModel.decreaseCartItem(index)
                 }
             )
         }
@@ -412,7 +420,11 @@ fun ProductSaleDialogContent(
 
 @Composable
 private fun ProductItemCard(
-    designTokens: DesignTokens, onDelete: () -> Unit, item: SalesField
+    designTokens: DesignTokens,
+    onDelete: () -> Unit,
+    onIncrease: () -> Unit,
+    onDecrease: () -> Unit,
+    item: SalesField
 ) {
     val amount = item.amount.value ?: 0
     val price = when (item.typeOfUnit.value) {
@@ -431,31 +443,86 @@ private fun ProductItemCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Left Side: Name, Quantity+Unit, Subtotal (Restored)
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)
             ) {
-
                 Text(
                     text = item.searchProductClick.value ?: "Sin nombre",
                     color = Color.Black,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium
                 )
 
                 Text(
-                    text = "$amount ${item.typeOfUnit.value?.toSaleString()}", color = Color.Gray
+                    text = "$amount ${item.typeOfUnit.value?.toSaleString()}", 
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
                 )
 
                 Text(
                     text = formatCordobas(subtotalByProduct),
                     color = splashBackground,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
-            TextButton(
-                onClick = onDelete, modifier = Modifier.padding(horizontal = 8.dp)
+
+            // Right Side: Controls and Delete (Where the Delete button was)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 8.dp)
             ) {
+                // Decrease Button
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .border(1.dp, Color.LightGray, androidx.compose.foundation.shape.CircleShape)
+                        .clickable(onClick = onDecrease),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Remove,
+                        contentDescription = "Disminuir",
+                        tint = Color.Gray,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
                 Text(
-                    text = "Eliminar", color = Color.Red, fontWeight = FontWeight.Medium
+                    text = amount.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+
+                // Increase Button
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .border(1.dp, Color.LightGray, androidx.compose.foundation.shape.CircleShape)
+                        .clickable(onClick = onIncrease),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Aumentar",
+                        tint = Color.Gray,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                
+                Spacer(modifier = Modifier.width(4.dp))
+
+                // Delete Icon
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Eliminar",
+                    tint = Color.Gray.copy(alpha = 0.6f),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable(onClick = onDelete)
                 )
             }
         }

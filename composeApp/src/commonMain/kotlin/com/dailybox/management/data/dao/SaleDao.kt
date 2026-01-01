@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.dailybox.management.data.entities.DebtorEntity
+import com.dailybox.management.data.entities.SalesDetailEntity
 import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.sale.DailySalesSummary
@@ -116,10 +117,13 @@ ORDER BY d.first_name, d.last_name;
     suspend fun getSaleById(saleId: Long): SalesEntity?
 
     @Query("SELECT * FROM sales_detail WHERE id = :detailId")
-    suspend fun getDetailById(detailId: Long): com.dailybox.management.data.entities.SalesDetailEntity?
+    suspend fun getDetailById(detailId: Long): SalesDetailEntity?
 
     @Query("SELECT COUNT(*) FROM sales_detail WHERE id_sale = :saleId")
     suspend fun countItemsInSale(saleId: Long): Int
+
+    @Query("SELECT * FROM sales_detail WHERE id_sale = :saleId")
+    suspend fun getSalesDetailEntities(saleId: Long): List<SalesDetailEntity>
 
     @Query("UPDATE sales_detail SET id_sale = :newSaleId WHERE id = :detailId")
     suspend fun updateDetailSaleId(detailId: Long, newSaleId: Long)

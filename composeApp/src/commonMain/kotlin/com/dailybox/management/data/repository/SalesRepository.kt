@@ -44,11 +44,91 @@ class SalesRepository(
         val detailsWithId = details.map { it.copy(idSale = idSale) }
         salesDetailDao.addSalesDetail(detailsWithId)
 
-        detailsWithId.forEach { detail ->
+        processStockUpdate(
+            details = detailsWithId,
+            saleDate = sale.saleDate,
+            saleId = idSale,
+            isDeduction = true
+        )
+
+        if (createBaseDebt && sale.idDebtor != null) {
+            val baseDebts = detailsWithId.map { detail ->
+                BaseOfDebtEntity(
+                    idDebtor = sale.idDebtor,
+                    idProduct = detail.idProduct,
+                    amount = detail.quantity,
+                    debtDate = sale.saleDate,
+                    isPending = true
+                )
+            }
+            baseDebts.forEach { baseOfDebtDao.addBaseOfDebt(it) }
+        }
+
+        if (sale.idDebtor != null) {
+            debtorDao.updateLastSaleDate(sale.idDebtor, sale.saleDate)
+        }
+    }
+
+    suspend fun updateSale(
+        sale: SalesEntity,
+        newDetails: List<SalesDetailEntity>,
+        createBaseDebt: Boolean
+    ) {
+        // 1. Fetch current (old) details to revert stock
+        val oldDetails = saleDao.getSalesDetailEntities(sale.id)
+
+        // 2. Revert stock for old details (Add back to inventory)
+        processStockUpdate(
+            details = oldDetails,
+            saleDate = sale.saleDate,
+            saleId = sale.id,
+            isDeduction = false // Restore stock
+        )
+
+        // 3. Update Sale Header
+        saleDao.updateSale(sale)
+
+        // 4. Delete old details
+        salesDetailDao.deleteSalesById(sale.id)
+
+        // 5. Insert new details
+        val detailsWithId = newDetails.map { it.copy(idSale = sale.id) }
+        salesDetailDao.addSalesDetail(detailsWithId)
+
+        // 6. Apply stock for new details (Deduct from inventory)
+        processStockUpdate(
+            details = detailsWithId,
+            saleDate = sale.saleDate,
+            saleId = sale.id,
+            isDeduction = true // Deduct stock
+        )
+        
+        // Create base debts if needed
+        if (createBaseDebt && sale.idDebtor != null) {
+             val baseDebts = detailsWithId.map { detail ->
+                BaseOfDebtEntity(
+                    idDebtor = sale.idDebtor,
+                    idProduct = detail.idProduct,
+                    amount = detail.quantity,
+                    debtDate = sale.saleDate,
+                    isPending = true
+                )
+            }
+            baseDebts.forEach { baseOfDebtDao.addBaseOfDebt(it) }
+        }
+    }
+
+    private suspend fun processStockUpdate(
+        details: List<SalesDetailEntity>,
+        saleDate: LocalDateTime,
+        saleId: Long,
+        isDeduction: Boolean
+    ) {
+        details.forEach { detail ->
             val productWithUnits = inventoryDao.getProductById(detail.idProduct)
             val unit = productWithUnits?.units?.find { it.idUnit == detail.idUnit }
             val conversionFactor = unit?.quantityUnits ?: 1
-            val quantityToDeduct = detail.quantity * conversionFactor
+            val quantityToProcess = detail.quantity * conversionFactor
 
             val stocks = inventoryDao.getStocksByProductId(detail.idProduct)
             val stockToUpdate = stocks.firstOrNull()
@@ -57,27 +137,35 @@ class SalesRepository(
                 val currentQuantity = stockToUpdate.quantityUnitPerBox
                 val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
 
-                val newQuantity = currentQuantity - quantityToDeduct
-                val newTotalPurchasePrice = if (currentQuantity > 0) {
-                    (currentTotalPurchasePrice * newQuantity) / currentQuantity
+                // If Deduction: Subtract. If Restore: Add.
+                val newQuantity = if (isDeduction) {
+                    currentQuantity - quantityToProcess
                 } else {
-                    0.0
+                    currentQuantity + quantityToProcess
                 }
+
+                val avgCost = if (currentQuantity > 0) currentTotalPurchasePrice / currentQuantity else 0.0
+                val newTotalPurchasePrice = newQuantity * avgCost
 
                 val updatedStock = stockToUpdate.copy(
                     quantityUnitPerBox = newQuantity,
                     totalPurchasePrice = newTotalPurchasePrice
                 )
 
+                val movementType = if (isDeduction) MovementConstants.MOVEMENT_TYPE_SALE else "DEVOLUCION_VENTA"
+
+
+                val movementDescription = if (isDeduction) "Venta #$saleId" else "Corrección Venta #$saleId (Restauración)"
+
                 val movement = InventoryMovementEntity(
                     id = 0,
                     idProduct = detail.idProduct,
-                    idSale = idSale,
-                    movementType = MovementConstants.MOVEMENT_TYPE_SALE,
-                    amount = quantityToDeduct,
-                    movementDate = sale.saleDate,
+                    idSale = saleId,
+                    movementType = movementType,
+                    amount = quantityToProcess,
+                    movementDate = saleDate,
                     total = detail.total,
-                    description = "Venta #$idSale"
+                    description = movementDescription
                 )
 
                 inventoryDao.updateStockAndInsertInventoryMovement(
@@ -85,22 +173,6 @@ class SalesRepository(
                     inventoryMovementEntity = movement
                 )
             }
-
-            if (createBaseDebt && sale.idDebtor != null) {
-                baseOfDebtDao.addBaseOfDebt(
-                    BaseOfDebtEntity(
-                        idDebtor = sale.idDebtor,
-                        idProduct = detail.idProduct,
-                        amount = detail.quantity,
-                        debtDate = sale.saleDate,
-                        isPending = true
-                    )
-                )
-            
-            }
-        }
-        if (sale.idDebtor != null) {
-             debtorDao.updateLastSaleDate(sale.idDebtor, sale.saleDate)
         }
     }
 

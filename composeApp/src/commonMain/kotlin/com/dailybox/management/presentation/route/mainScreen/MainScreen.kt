@@ -636,7 +636,11 @@ fun MainContent(
             modifier = modifier,
             windowSizeClass = windowSizeClass,
             mainViewModel = mainViewModel,
-            salesViewModel = salesViewModel
+            salesViewModel = salesViewModel,
+            onEditSale = { saleId ->
+                salesViewModel.prepareEdit(saleId)
+                mainViewModel.navigateTo(AppScreen.AddSalesScreen.route)
+            }
         )
 
         REPORTS -> ReportsScreen(

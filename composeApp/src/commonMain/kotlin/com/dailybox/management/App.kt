@@ -146,7 +146,11 @@ fun App() {
                 SalesScreen(
                     windowSizeClass = windowSizeClass,
                     mainViewModel = mainViewModel,
-                    salesViewModel = salesViewModel
+                    salesViewModel = salesViewModel,
+                    onEditSale = { saleId ->
+                        salesViewModel.prepareEdit(saleId)
+                        navController.navigate(AppScreen.AddSalesScreen.route)
+                    }
                 )
             }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass, reportViewModel = reportViewModel) }

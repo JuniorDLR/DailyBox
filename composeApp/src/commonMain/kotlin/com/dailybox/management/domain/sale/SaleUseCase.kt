@@ -27,6 +27,18 @@ class SaleUseCase(
         )
     }
 
+    suspend fun updateSale(
+        saleModel: SaleModel,
+        detailModels: List<SalesDetailModel>,
+        createBaseDebt: Boolean
+    ) {
+        salesRepository.updateSale(
+            sale = saleModel.toEntity(),
+            newDetails = detailModels.toEntityList(),
+            createBaseDebt = createBaseDebt
+        )
+    }
+
     suspend fun getIdProductById(name: String, measure: String): Long? =
         salesRepository.getIdProductById(name = name, measure = measure)
 

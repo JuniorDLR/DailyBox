@@ -15,10 +15,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.util.DateUtils
 import kotlinx.datetime.LocalDate
 
 class ReceiptViewModel(
@@ -179,20 +178,21 @@ class ReceiptViewModel(
 
         val filtered = when (currentState.filterState.selectedChip) {
             SelectedChipReceipt.ALL -> allExpenses
-            SelectedChipReceipt.TODAY -> allExpenses.filter {
-                it.movementDate.date == today
+            SelectedChipReceipt.TODAY -> {
+                val (start, end) = DateUtils.getTodayRange()
+                allExpenses.filter {
+                    it.movementDate >= start && it.movementDate <= end
+                }
             }
 
             SelectedChipReceipt.THIS_WEEK -> {
-                val oneWeekAgo =
-                    now.minus(7, DateTimeUnit.DAY, timeZone).toLocalDateTime(timeZone).date
-                allExpenses.filter { it.movementDate.date >= oneWeekAgo }
+                val (start, end) = DateUtils.getThisWeekRange()
+                allExpenses.filter { it.movementDate >= start && it.movementDate <= end }
             }
 
             SelectedChipReceipt.THIS_MONTH -> {
-                allExpenses.filter {
-                    it.movementDate.month == today.month && it.movementDate.year == today.year
-                }
+                val (start, end) = DateUtils.getThisMonthRange()
+                allExpenses.filter { it.movementDate >= start && it.movementDate <= end }
             }
 
             SelectedChipReceipt.CUSTOM -> {
@@ -204,7 +204,7 @@ class ReceiptViewModel(
                         expenseDate in startDate..endDate
                     }
                 } else {
-                    allExpenses // Fallback if parsing fails unexpectedly
+                    allExpenses
                 }
             }
         }

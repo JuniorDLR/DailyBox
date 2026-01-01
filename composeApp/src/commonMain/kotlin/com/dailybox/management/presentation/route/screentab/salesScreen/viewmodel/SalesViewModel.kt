@@ -35,7 +35,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-
+import com.dailybox.management.util.DateUtils
 
 class SalesViewModel(
     private val saleUseCase: SaleUseCase,
@@ -72,25 +72,7 @@ class SalesViewModel(
                     toDate = toDateLocalDateTime
                 )
             } else {
-                val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-                val startOfDay = LocalDateTime(
-                    year = now.year,
-                    monthNumber = now.monthNumber,
-                    dayOfMonth = now.dayOfMonth,
-                    hour = 0,
-                    minute = 0,
-                    second = 0,
-                    nanosecond = 0
-                )
-                val endOfDay = LocalDateTime(
-                    year = now.year,
-                    monthNumber = now.monthNumber,
-                    dayOfMonth = now.dayOfMonth,
-                    hour = 23,
-                    minute = 59,
-                    second = 59,
-                    nanosecond = 999_999_999
-                )
+                val (startOfDay, endOfDay) = DateUtils.getTodayRange()
                 saleUseCase.getDebtorsWithSalesAndDebtByDateRange(
                     fromDate = startOfDay,
                     toDate = endOfDay

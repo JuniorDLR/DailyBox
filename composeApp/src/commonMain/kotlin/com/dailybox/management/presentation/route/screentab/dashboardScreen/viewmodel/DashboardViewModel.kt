@@ -8,14 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.sale.SaleUseCase
+import com.dailybox.management.util.DateUtils
 
 class DashboardViewModel(
     private val saleUseCase: SaleUseCase,
@@ -30,10 +25,9 @@ class DashboardViewModel(
     }
 
     private fun getDailySales() {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-        
-        val endOfDay = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59, 999_999_999)
-        
+
+        val now = DateUtils.now()
+
         viewModelScope.launch {
             saleUseCase.getDailySalesSummary(date = now).collect { summary ->
                 _uiState.update {
@@ -45,29 +39,22 @@ class DashboardViewModel(
             }
         }
 
-        val today = now.date
-        val daysFromMonday = today.dayOfWeek.ordinal
-
-        val startOfWeekDate = today.minus(daysFromMonday, kotlinx.datetime.DateTimeUnit.DAY)
-        val startOfWeek = LocalDateTime(startOfWeekDate, kotlinx.datetime.LocalTime(0, 0, 0))
-
-        val endOfWeekDate = startOfWeekDate.plus(6, kotlinx.datetime.DateTimeUnit.DAY)
-        val endOfWeek = LocalDateTime(endOfWeekDate, kotlinx.datetime.LocalTime(23, 59, 59, 999_999_999))
+        val weekRange = DateUtils.getThisWeekRange()
 
         viewModelScope.launch {
-            saleUseCase.getWeeklySalesSummary(startOfWeek, endOfWeek).collect { summary ->
+            saleUseCase.getWeeklySalesSummary(weekRange.first, weekRange.second).collect { summary ->
                 _uiState.update { it.copy(weeklySalesTotal = summary.total) }
             }
         }
-        
-        val startOfMonth = LocalDateTime(now.year, now.month, 1, 0, 0, 0)
-        
+
+        val monthRange = DateUtils.getThisMonthRange()
+
         viewModelScope.launch {
-            saleUseCase.getMonthlyProductsSold(startOfMonth, endOfDay).collect { quantity ->
+            saleUseCase.getMonthlyProductsSold(monthRange.first, monthRange.second).collect { quantity ->
                 _uiState.update { it.copy(monthlyProductsSold = quantity) }
             }
         }
-        
+
         viewModelScope.launch {
             debtUseCase.getDebtorsCountWithPendingPayments().collect { count ->
                 _uiState.update { it.copy(debtorsCount = count) }

@@ -7,6 +7,7 @@ import com.dailybox.management.domain.sale.SaleUseCase
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportType
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportUIState
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.SelectedChipReport
+import com.dailybox.management.util.DateUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,27 +83,10 @@ class ReportViewModel(
     }
 
     private fun getDateRange(chip: SelectedChipReport): Pair<LocalDateTime, LocalDateTime> {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
         return when (chip) {
-            SelectedChipReport.TODAY -> {
-                val start = LocalDateTime(now.year, now.month, now.dayOfMonth, 0, 0, 0)
-                val end = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59)
-                start to end
-            }
-            SelectedChipReport.THIS_WEEK -> {
-                // Assuming Week starts on Monday
-                val dayOfWeek = now.dayOfWeek.isoDayNumber
-                val daysToSubtract = dayOfWeek - 1
-                val startDate = now.date.minus(DatePeriod(days = daysToSubtract))
-                val start = LocalDateTime(startDate, LocalTime(0, 0, 0))
-                val end = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59)
-                start to end
-            }
-            SelectedChipReport.THIS_MONTH -> {
-                val start = LocalDateTime(now.year, now.month, 1, 0, 0, 0)
-                val end = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59)
-                start to end
-            }
+            SelectedChipReport.TODAY -> DateUtils.getTodayRange()
+            SelectedChipReport.THIS_WEEK -> DateUtils.getThisWeekRange()
+            SelectedChipReport.THIS_MONTH -> DateUtils.getThisMonthRange()
             SelectedChipReport.ALL -> {
                 val start = LocalDateTime(2000, 1, 1, 0, 0, 0)
                 val end = LocalDateTime(2100, 12, 31, 23, 59, 0)

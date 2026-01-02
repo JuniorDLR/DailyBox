@@ -163,6 +163,7 @@ fun App() {
             composable(route = AppScreen.AddStockScreen.route) {
                 AddStockScreen(
                     windowSizeClass = windowSizeClass,
+                    inventoryViewModel = inventoryViewModel,
                     onBackClick = {
                         navController.popBackStack()
                     },

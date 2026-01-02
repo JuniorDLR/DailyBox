@@ -72,13 +72,12 @@ import dailybox.composeapp.generated.resources.stacked
 import com.dailybox.management.util.DateUtils
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin
-import org.koin.compose.viewmodel.koinViewModel
 
 
 @Composable
 fun AddStockScreen(
     toastManager: ToastManager = getKoin().get(),
-    inventoryViewModel: InventoryViewModel = koinViewModel(),
+    inventoryViewModel: InventoryViewModel,
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
     idStock: AdjustStockRoute? = null

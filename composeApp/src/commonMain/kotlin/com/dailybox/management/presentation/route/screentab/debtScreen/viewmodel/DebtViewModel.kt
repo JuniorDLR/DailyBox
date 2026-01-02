@@ -445,6 +445,7 @@ class DebtViewModel(
                     debtUseCase.addDebtor(debtModel)
                 }
                 clearDebtFields()
+                resetDebtorPagination()
                 onSuccess()
 
             } catch (e: Exception) {

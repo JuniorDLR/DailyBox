@@ -634,6 +634,7 @@ class SalesViewModel(
                 }
                 
                 showTemporarySuccess()
+                resetPagination()
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()

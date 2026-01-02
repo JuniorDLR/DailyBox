@@ -48,3 +48,7 @@ enum class SelectedChipReceipt {
     CUSTOM
 
 }
+
+enum class FilterReceiptField {
+    START_DATE, END_DATE
+}

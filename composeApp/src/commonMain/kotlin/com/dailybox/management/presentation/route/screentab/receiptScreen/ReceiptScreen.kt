@@ -87,9 +87,8 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.saveable.rememberSaveable
-import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import androidx.compose.ui.text.input.ImeAction
+import com.dailybox.management.presentation.route.screentab.receiptScreen.model.FilterReceiptField
 import com.dailybox.management.util.DateUtils
 
 
@@ -786,7 +785,7 @@ fun DialogReceipt(
     Dialog(
         onDismissRequest = onDismissRequest, properties = DialogProperties(
             dismissOnBackPress = false,
-            dismissOnClickOutside = false,
+            dismissOnClickOutside = true,
             usePlatformDefaultWidth = false
         )
     ) {
@@ -843,10 +842,13 @@ fun DialogReceipt(
                     value = description,
                     text = "Descripción",
                     placeholder = "Ej: Pan, frijoles....",
+                    isDone = true,
+                    imeAction = ImeAction.Done,
                     onValueChange = onDescriptionChange,
                     isLoading = isLoading,
                     warningError = errorMessage?.second,
-                    designTokens = designTokens
+                    designTokens = designTokens,
+                    onClick = onConfirm
                 )
             )
 
@@ -864,22 +866,3 @@ fun DialogReceipt(
 
 }
 
-private enum class FilterReceiptField {
-    START_DATE, END_DATE
-}
-
-private fun formatMillisToSpanish(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
-            "${date.year}"
-}
-
-private fun formatMillisToMonthYear(millis: Long?): String? {
-    if (millis == null) return null
-    val date = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
-}

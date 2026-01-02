@@ -214,6 +214,7 @@ class ReceiptViewModel(
                         isAddSuccess = true
                     )
                 }
+                resetPagination()
             } catch (e: Exception) {
                 if (e.message?.contains("CONSTRAINT") == true || e::class.simpleName?.contains("Constraint") == true) {
                     updateFormState { it.copy(descriptionError = "Error: Ya existe un gasto con esa descripción.") }

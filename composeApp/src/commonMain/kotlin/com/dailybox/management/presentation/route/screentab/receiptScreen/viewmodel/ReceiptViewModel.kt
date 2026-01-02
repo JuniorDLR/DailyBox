@@ -195,6 +195,9 @@ class ReceiptViewModel(
                     return@launch
                 }
 
+                updateFormState { it.copy(isLoading = true) }
+                kotlinx.coroutines.delay(1000)
+
                 val currentDateTime = DateUtils.now()
                 val expense = ExpenseEntity(
                     id = id,
@@ -211,11 +214,13 @@ class ReceiptViewModel(
                     it.copy(
                         expenseAmountError = null,
                         descriptionError = null,
-                        isAddSuccess = true
+                        isAddSuccess = true,
+                        isLoading = false
                     )
                 }
                 resetPagination()
             } catch (e: Exception) {
+                updateFormState { it.copy(isLoading = false) }
                 if (e.message?.contains("CONSTRAINT") == true || e::class.simpleName?.contains("Constraint") == true) {
                     updateFormState { it.copy(descriptionError = "Error: Ya existe un gasto con esa descripción.") }
                 } else {

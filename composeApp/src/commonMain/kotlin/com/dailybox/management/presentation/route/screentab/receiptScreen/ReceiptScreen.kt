@@ -274,7 +274,7 @@ fun ReceiptBody(
             },
 
             isEditing = receiptUIState.formState.fields.id != 0L,
-            isLoading = false,
+            isLoading = receiptUIState.formState.isLoading,
         )
 
     }

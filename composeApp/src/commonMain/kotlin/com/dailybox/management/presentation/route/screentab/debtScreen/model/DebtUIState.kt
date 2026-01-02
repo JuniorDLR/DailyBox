@@ -1,5 +1,6 @@
 package com.dailybox.management.presentation.route.screentab.debtScreen.model
 
+import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 
@@ -18,7 +19,18 @@ data class DebtUIState(
     val containerDebts: List<ContainerDebtUI> = emptyList(),
     val selectedContainerToReturn: ContainerDebtUI? = null,
     val showFullHistory: Boolean = false,
-    val showFullContainers: Boolean = false
+    val showFullContainers: Boolean = false,
+    val items: List<DebtUI> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false,
+    val error: String? = null,
+    val sortByRecency: Boolean = false,
+    val debtDetailsItems: List<DebtItem> = emptyList(),
+    val debtDetailsLoading: Boolean = false,
+    val debtDetailsEndReached: Boolean = false,
+    val paidSalesItems: List<DebtItem> = emptyList(),
+    val paidSalesLoading: Boolean = false,
+    val paidSalesEndReached: Boolean = false
 )
 
 

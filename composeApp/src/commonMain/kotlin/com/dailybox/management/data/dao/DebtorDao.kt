@@ -84,4 +84,31 @@ interface DebtorDao {
     )
     fun getTopDebtors(): Flow<List<DebtorSummary>>
 
+    @Transaction
+    @Query("""
+        SELECT d.* FROM debtor d
+        LEFT JOIN sales s ON d.id_debtor = s.id_debtor AND s.is_credit = 1 AND s.is_paid = 0
+        LEFT JOIN base_of_debt b ON d.id_debtor = b.id_debtor AND b.isEnable = 1
+        WHERE (:query IS NULL OR d.first_name LIKE '%' || :query || '%' OR d.last_name LIKE '%' || :query || '%')
+        GROUP BY d.id_debtor
+        HAVING 
+            CASE :chipFilter
+                WHEN 'ACTIVE' THEN COUNT(DISTINCT s.id_sale) > 0
+                WHEN 'WITHOUT_DEBT' THEN COUNT(DISTINCT s.id_sale) = 0 AND COUNT(DISTINCT b.id_base_of_debt) = 0
+                WHEN 'CONTAINER_DEBT' THEN COUNT(DISTINCT b.id_base_of_debt) > 0
+                ELSE 1 = 1
+            END
+        ORDER BY 
+            CASE WHEN :sortByRecency = 1 THEN d.last_sale_date END DESC,
+            CASE WHEN :sortByRecency = 0 THEN d.first_name END ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getDebtorsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?,
+        sortByRecency: Boolean,
+        chipFilter: String
+    ): List<DebtorWithSales>
+
 }

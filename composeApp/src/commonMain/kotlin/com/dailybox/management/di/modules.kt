@@ -36,6 +36,7 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 expect val platformModule: Module
@@ -45,7 +46,7 @@ val sharedModuleVM = module {
     viewModelOf(::SigUpViewModel)
     viewModelOf(::MainViewModel)
     viewModelOf(::InventoryViewModel)
-    viewModelOf(::DebtViewModel)
+    viewModel { DebtViewModel(get(), get()) }
     viewModelOf(::SalesViewModel)
     viewModelOf(::ReportViewModel)
     viewModelOf(::ReceiptViewModel)

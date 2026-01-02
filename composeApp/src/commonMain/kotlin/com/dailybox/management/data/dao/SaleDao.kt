@@ -212,4 +212,47 @@ ORDER BY d.first_name, d.last_name;
     )
     fun getProductReportsByDateRange(fromDate: LocalDateTime, toDate: LocalDateTime): Flow<List<ProductReportSummary>>
 
+    @Query("""
+        SELECT 
+            p.name as productName,
+            COALESCE(SUM(sd.quantity), 0) as quantitySold,
+            COALESCE(SUM(sd.total), 0.0) as totalSales,
+            (
+                SELECT SUM(st.total_purchase_price) * 1.0 / SUM(st.quantity_unit_per_box) 
+                FROM stocks st 
+                WHERE st.id_product = p.id_product AND st.quantity_unit_per_box > 0
+            ) as averageCost
+        FROM sales_detail sd
+        JOIN sales s ON sd.id_sale = s.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        GROUP BY p.id_product
+        ORDER BY totalSales DESC
+        LIMIT 10
+    """)
+    fun getTopSellingProducts(): Flow<List<ProductReportSummary>>
+
+    @Query("""
+        SELECT * FROM sales 
+        WHERE id_debtor = :debtorId AND is_credit = 1 AND is_paid = 0
+        ORDER BY sale_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getUnpaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ): List<SalesEntity>
+
+    @Query("""
+        SELECT * FROM sales 
+        WHERE id_debtor = :debtorId AND is_credit = 1 AND is_paid = 1
+        ORDER BY sale_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getPaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ): List<SalesEntity>
+
 }

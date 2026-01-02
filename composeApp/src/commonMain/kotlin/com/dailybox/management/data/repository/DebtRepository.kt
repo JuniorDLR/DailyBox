@@ -44,4 +44,15 @@ class DebtRepository(
             containerDebts = containerDebts
         )
     }
+
+    suspend fun getDebtorsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?,
+        sortByRecency: Boolean,
+        chipFilter: String
+    ): List<DebtUI> {
+        return debtorDao.getDebtorsManualPaged(limit, offset, query, sortByRecency, chipFilter)
+            .map { it.toDebtUI() }
+    }
 }

@@ -30,9 +30,6 @@ class DebtUseCase(
         return debtRepository.getDebtorsWithSales(idDebtor = idDebtor)
     }
 
-    fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
-        salesRepository.getDebtDetails(debtorId)
-
     suspend fun payDebtDetail(detailId: Long, saleId: Long) {
         salesRepository.payDebtDetail(detailId, saleId)
     }
@@ -49,5 +46,15 @@ class DebtUseCase(
 
     suspend fun markContainerAsReturned(id: Long) {
         salesRepository.returnBaseOfDebt(id)
+    }
+
+    suspend fun getDebtorsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?,
+        sortByRecency: Boolean,
+        chipFilter: String
+    ): List<DebtUI> {
+        return debtRepository.getDebtorsManualPaged(limit, offset, query, sortByRecency, chipFilter)
     }
 }

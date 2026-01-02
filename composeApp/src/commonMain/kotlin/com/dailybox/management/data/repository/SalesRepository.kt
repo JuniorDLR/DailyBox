@@ -13,6 +13,7 @@ import com.dailybox.management.data.entities.SalesDetailEntity
 import com.dailybox.management.data.entities.BaseOfDebtEntity
 import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.data.relations.DetailWithProduct
 import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.domain.sale.DailySalesSummary
@@ -239,6 +240,22 @@ class SalesRepository(
         return saleDao.getDebtorsCountWithPendingPayments()
     }
 
+    suspend fun getUnpaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ): List<SalesEntity> {
+        return saleDao.getUnpaidCreditSalesPaged(debtorId, limit, offset)
+    }
+
+    suspend fun getPaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ): List<SalesEntity> {
+        return saleDao.getPaidCreditSalesPaged(debtorId, limit, offset)
+    }
+
     fun getTopDebtors(): Flow<List<DebtorSummary>> {
         return debtorDao.getTopDebtors()
     }
@@ -278,10 +295,10 @@ class SalesRepository(
         saleDao.markAllDebtsAsPaid(debtorId)
     }
 
-    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?> =
+    fun getSaleWithClientById(saleId: Long): Flow<SaleWithClient?> =
         saleDao.getSaleWithClientById(saleId)
 
-    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<DetailWithProduct>> =
         saleDao.getSaleDetailsWithProduct(saleId)
 
     fun getWeeklySalesSummary(

@@ -2,6 +2,7 @@ package com.dailybox.management.domain.sale
 
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
+import com.dailybox.management.data.relations.DetailWithProduct
 import com.dailybox.management.data.repository.SalesRepository
 import com.dailybox.management.domain.saleDetail.SalesDetailModel
 import com.dailybox.management.domain.saleDetail.toEntityList
@@ -12,9 +13,6 @@ import com.dailybox.management.data.relations.SaleWithClient
 class SaleUseCase(
     private val salesRepository: SalesRepository
 ) {
-    suspend fun addSale(saleModel: SaleModel):Long = salesRepository.addSale(
-        salesEntity = saleModel.toEntity()
-    )
 
     suspend fun confirmSale(
         saleModel: SaleModel,
@@ -46,33 +44,19 @@ class SaleUseCase(
     fun searchDebtorsByFullName(fullName: String?): Flow<List<DebtorEntity>> =
         salesRepository.searchDebtorsByFullName(fullName = fullName)
 
-    suspend fun getIdByFullName(firstName: String, lastName: String): Long? =
-        salesRepository.getIdByFullName(
-            firstName = firstName,
-            lastName = lastName
-        )
 
    suspend fun getStockById(idProduct: Long?): Int? = salesRepository.getStockById(idProduct=idProduct)
-    fun getDebtorsWithSalesAndDebt(): Flow<List<DebtorWithSales>> =salesRepository.getDebtorsWithSalesAndDebt()
-    
-    fun getDebtorsWithSalesAndDebtByDateRange(
-        fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
-    ): Flow<List<DebtorWithSales>> = salesRepository.getDebtorsWithSalesAndDebtByDateRange(
-        fromDate = fromDate,
-        toDate = toDate
-    )
 
-    fun getSaleWithClientById(saleId: Long): Flow<com.dailybox.management.data.relations.SaleWithClient?> =
+    fun getSaleWithClientById(saleId: Long): Flow<SaleWithClient?> =
         salesRepository.getSaleWithClientById(saleId)
 
-    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<com.dailybox.management.data.relations.DetailWithProduct>> =
+    fun getSaleDetailsWithProduct(saleId: Long): Flow<List<DetailWithProduct>> =
         salesRepository.getSaleDetailsWithProduct(saleId)
 
-    fun getDailySalesSummary(date: LocalDateTime): Flow<com.dailybox.management.domain.sale.DailySalesSummary> =
+    fun getDailySalesSummary(date: LocalDateTime): Flow<DailySalesSummary> =
         salesRepository.getDailySalesSummary(date)
 
-    fun getWeeklySalesSummary(startOfWeek: LocalDateTime, endOfWeek: LocalDateTime): Flow<com.dailybox.management.domain.sale.DailySalesSummary> =
+    fun getWeeklySalesSummary(startOfWeek: LocalDateTime, endOfWeek: LocalDateTime): Flow<DailySalesSummary> =
         salesRepository.getWeeklySalesSummary(startOfWeek, endOfWeek)
 
     fun getMonthlyProductsSold(startOfMonth: LocalDateTime, endOfMonth: LocalDateTime): Flow<Int> =
@@ -88,4 +72,16 @@ class SaleUseCase(
         limit: Int,
         offset: Int
     ): List<SaleWithClient> = salesRepository.getSalesManualPaged(fromDate, toDate, isCredit, limit, offset)
+
+    suspend fun getUnpaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ) = salesRepository.getUnpaidCreditSalesPaged(debtorId, limit, offset)
+
+    suspend fun getPaidCreditSalesPaged(
+        debtorId: Long,
+        limit: Int,
+        offset: Int
+    ) = salesRepository.getPaidCreditSalesPaged(debtorId, limit, offset)
 }

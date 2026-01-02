@@ -36,6 +36,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import androidx.compose.material3.CircularProgressIndicator
 import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
@@ -94,11 +101,24 @@ fun DebtBody(
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
-    val filterDebt by debtViewModel.filterDebt.collectAsState()
     val totalDebtCounts by debtViewModel.totalDebtCounts.collectAsState()
     val isLoading = debtUIState.processState == ProcessState.Loading
     val isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium || 
                    windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
+    val debtListState = rememberLazyListState()
+
+    LaunchedEffect(debtListState) {
+        snapshotFlow { debtListState.layoutInfo.visibleItemsInfo }
+            .map { it.lastOrNull()?.index ?: -1 }
+            .distinctUntilChanged()
+            .filter { index ->
+                val uiState = debtUIState
+                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
+            }
+            .collect {
+                debtViewModel.loadNextDebtors()
+            }
+    }
 
     Column(
         modifier = Modifier
@@ -121,12 +141,13 @@ fun DebtBody(
         )
 
         LazyColumn(
+            state = debtListState,
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(
-                items = filterDebt,
+                items = debtUIState.items,
                 key = { it.idDebt }) { item ->
                 CardDebtDesign(
                     item = item,
@@ -136,6 +157,18 @@ fun DebtBody(
                 )
             }
 
+            if (debtUIState.isLoading) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+            }
         }
 
     }

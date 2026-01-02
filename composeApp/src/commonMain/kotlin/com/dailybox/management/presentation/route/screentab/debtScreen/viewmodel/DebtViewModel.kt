@@ -25,14 +25,183 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toLocalDateTime
+import com.dailybox.management.util.DefaultPaginator
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
+import com.dailybox.management.domain.sale.SaleUseCase
+import com.dailybox.management.data.entities.SalesEntity
 
 class DebtViewModel(
-    private val debtUseCase: DebtUseCase
+    private val debtUseCase: DebtUseCase,
+    private val saleUseCase: SaleUseCase
 ) : ViewModel() {
 
     private val _debtUIState = MutableStateFlow(DebtUIState())
     val debtUIState: StateFlow<DebtUIState> = _debtUIState
+
+    private val debtorPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _debtUIState.update { it.copy(isLoading = isLoading) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val query = debtUIState.value.searchName.takeIf { it.isNotBlank() }
+                val sortByRecency = debtUIState.value.sortByRecency
+                val chipFilter = debtUIState.value.selectedChipDebt.name
+                Result.success(debtUseCase.getDebtorsManualPaged(20, nextOffset, query, sortByRecency, chipFilter))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { debtorList: List<DebtUI> ->
+            debtUIState.value.items.size + debtorList.size
+        },
+        onError = { throwable: Throwable? ->
+            _debtUIState.update { state: DebtUIState ->
+                state.copy(error = throwable?.message)
+            }
+        },
+        onSuccess = { newDebtors: List<DebtUI>, nextKey: Int ->
+            _debtUIState.update { state: DebtUIState ->
+                val currentItems = state.items
+                state.copy(
+                    items = currentItems + newDebtors,
+                    endReached = newDebtors.size < 20,
+                    uiState = if (currentItems.isEmpty() && newDebtors.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                )
+            }
+        }
+    )
+
+    init {
+        loadNextDebtors()
+    }
+
+    fun loadNextDebtors() {
+        val uiState = debtUIState.value
+        if (uiState.isLoading || uiState.endReached) return
+        viewModelScope.launch { debtorPaginator.loadNextItems() }
+    }
+
+    private fun resetDebtorPagination() {
+        _debtUIState.update { it.copy(items = emptyList(), endReached = false) }
+        debtorPaginator.reset()
+        loadNextDebtors()
+    }
+
+    private val unpaidSalesPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _debtUIState.update { it.copy(debtDetailsLoading = isLoading) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val debtorId = debtUIState.value.debtsFields.idDebt ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
+                Result.success(saleUseCase.getUnpaidCreditSalesPaged(debtorId, 20, nextOffset))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { salesList: List<SalesEntity> ->
+            debtUIState.value.debtDetailsItems.size + salesList.size
+        },
+        onError = { throwable: Throwable? ->
+            _debtUIState.update { state: DebtUIState ->
+                state.copy(error = throwable?.message)
+            }
+        },
+        onSuccess = { newSales: List<SalesEntity>, nextKey: Int ->
+            _debtUIState.update { state: DebtUIState ->
+                val currentItems = state.debtDetailsItems
+                val newItems = newSales.map { sale ->
+                    val date = sale.saleDate
+                    val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
+                    DebtItem(
+                        detailId = 0L,
+                        saleId = sale.id,
+                        product = "Venta #${sale.id}",
+                        quantity = 0,
+                        date = dateStr,
+                        total = sale.totalSale
+                    )
+                }
+                state.copy(
+                    debtDetailsItems = currentItems + newItems,
+                    debtDetailsEndReached = newSales.size < 20,
+                    debtDetailTotal = (currentItems + newItems).sumOf { it.total },
+                    debtDetailActiveCount = (currentItems + newItems).size
+                )
+            }
+        }
+    )
+
+    private val paidSalesPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _debtUIState.update { it.copy(paidSalesLoading = isLoading) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val debtorId = debtUIState.value.debtsFields.idDebt ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
+                Result.success(saleUseCase.getPaidCreditSalesPaged(debtorId, 20, nextOffset))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { salesList: List<SalesEntity> ->
+            debtUIState.value.paidSalesItems.size + salesList.size
+        },
+        onError = { throwable: Throwable? ->
+            _debtUIState.update { state: DebtUIState ->
+                state.copy(error = throwable?.message)
+            }
+        },
+        onSuccess = { newSales: List<SalesEntity>, nextKey: Int ->
+            _debtUIState.update { state: DebtUIState ->
+                val currentItems = state.paidSalesItems
+                val newItems = newSales.map { sale ->
+                    val date = sale.saleDate
+                    val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
+                    DebtItem(
+                        detailId = 0L,
+                        saleId = sale.id,
+                        product = "Venta #${sale.id}",
+                        quantity = 0,
+                        date = dateStr,
+                        total = sale.totalSale
+                    )
+                }
+                state.copy(
+                    paidSalesItems = currentItems + newItems,
+                    paidSalesEndReached = newSales.size < 20
+                )
+            }
+        }
+    )
+
+    fun loadNextUnpaidSales() {
+        val uiState = debtUIState.value
+        if (uiState.debtDetailsLoading || uiState.debtDetailsEndReached) return
+        viewModelScope.launch { unpaidSalesPaginator.loadNextItems() }
+    }
+
+    fun loadNextPaidSales() {
+        val uiState = debtUIState.value
+        if (uiState.paidSalesLoading || uiState.paidSalesEndReached) return
+        viewModelScope.launch { paidSalesPaginator.loadNextItems() }
+    }
+
+    private fun resetUnpaidSalesPagination() {
+        _debtUIState.update { it.copy(debtDetailsItems = emptyList(), debtDetailsEndReached = false) }
+        unpaidSalesPaginator.reset()
+        loadNextUnpaidSales()
+    }
+
+    private fun resetPaidSalesPagination() {
+        _debtUIState.update { it.copy(paidSalesItems = emptyList(), paidSalesEndReached = false) }
+        paidSalesPaginator.reset()
+        loadNextPaidSales()
+    }
 
     private val allDebt: Flow<List<DebtUI>> = debtUseCase.getDebtorsByRecency()
     private fun setProcessState(state: ProcessState) {
@@ -84,41 +253,8 @@ class DebtViewModel(
                         }
                 }
 
-
-                launch {
-                    debtUseCase.getDebtDetails(debtorId = idDebt.idDebt).collect { details ->
-
-                        val activeCount = details.count { it.isPaid == false }
-                        val totalActiveDebt =
-                            details.filter { it.isPaid == false }.sumOf { it.total ?: 0.0 }
-
-                        val historyItems = details
-                            .filter { it.isPaid == false } // Filter unpaid items
-                            .map { item ->
-                            val date =
-                                kotlinx.datetime.Instant.fromEpochMilliseconds(item.saleDate ?: 0L)
-                                    .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                            val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
-                            DebtItem(
-                                detailId = item.detailId ?: 0L,
-                                saleId = item.idSale ?: 0L,
-                                product = "${item.productName} ${item.productMeasure}",
-                                quantity = item.quantity ?: 0,
-                                date = dateStr,
-                                total = item.total ?: 0.0,
-
-                                )
-                        }
-
-                        _debtUIState.update {
-                            it.copy(
-                                debtDetails = historyItems,
-                                debtDetailTotal = totalActiveDebt,
-                                debtDetailActiveCount = activeCount
-                            )
-                        }
-                    }
-                }
+                resetUnpaidSalesPagination()
+                resetPaidSalesPagination()
 
                 launch {
                     debtUseCase.getPendingContainerDebts(debtorId = idDebt.idDebt).collect { containers ->
@@ -215,6 +351,7 @@ class DebtViewModel(
 
     fun selectChipDebt(chipDebt: SelectedChipDebt) {
         _debtUIState.update { it.copy(selectedChipDebt = chipDebt) }
+        resetDebtorPagination()
     }
 
     fun showDialog(handledButtonDebt: HandledButtonDebt) {
@@ -245,7 +382,9 @@ class DebtViewModel(
                 SEARCH -> {
                     debtUIState.copy(
                         searchName = newValue
-                    )
+                    ).also {
+                        resetDebtorPagination()
+                    }
                 }
 
             }

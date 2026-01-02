@@ -12,6 +12,7 @@ data class SalesUIState(
     val isClick: Boolean = false,
     val isUpdate: Boolean = false,
     val processState: ProcessState = ProcessState.Idle,
+    val isActionSuccessful: Boolean = false,
     val uiState: UiState = UiState.LOADING,
     val activeSaleId: Long? = null,
     
@@ -37,7 +38,8 @@ data class SalesUIState(
     val error: String? = null,
     
     // Detail screen fields
-    val saleDetailData: SaleDetailData = SaleDetailData()
+    val saleDetailData: SaleDetailData = SaleDetailData(),
+    val showDeleteDialog: Boolean = false
 )
 
 data class SaleDetailData(

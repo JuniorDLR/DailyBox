@@ -503,6 +503,7 @@ class InventoryViewModel(
                 showTemporarySuccess()
                 unitsToInsert.clear()
                 setFieldNull(TabField.PRODUCT)
+                resetProductPagination()
                 onSuccess()
             } catch (e: Exception) {
                 _inventoryUIState.update { state ->
@@ -798,6 +799,7 @@ class InventoryViewModel(
             handleProcess(isLoading = ProcessState.Loading, field = HandleProcessField.STOCK)
             delay(timeMillis = 1000)
 
+
             val quantityError = if (quantityUnitPerBox.isBlank()) "Campo vacío" else null
             val priceError = if (totalPurchasePrice.isBlank()) "Campo vacío" else null
             val productError = if (idProduct == null) "Debes de seleccionar un producto" else null
@@ -918,6 +920,7 @@ class InventoryViewModel(
 
                 showTemporarySuccess()
                 setFieldNull(tab = TabField.STOCK)
+                resetStockPagination()
                 onSuccess()
 
             } catch (e: Exception) {

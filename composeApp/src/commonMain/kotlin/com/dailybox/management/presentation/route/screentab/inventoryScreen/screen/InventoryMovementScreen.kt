@@ -786,7 +786,13 @@ fun ProductAndUnit(designTokens: DesignTokens, model: InventoryMovementUI) {
             Pair(first = "$sign${abs(model.amount)} Unidades", second = color)
         }
 
-        MovementConstants.MOVEMENT_TYPE_SALE -> Pair(first = "-${model.amount} Unidades", second = Color.Red)
+        MovementConstants.MOVEMENT_TYPE_SALE -> {
+            if (model.amount < 0) {
+                Pair(first = "+${abs(model.amount)} Unidades", second = splashBackground)
+            } else {
+                Pair(first = "-${model.amount} Unidades", second = Color.Red)
+            }
+        }
         else -> Pair(first = "${model.amount} Unidades", second = splashBackground)
     }
 

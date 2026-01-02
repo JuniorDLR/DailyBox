@@ -146,11 +146,7 @@ fun App() {
                 SalesScreen(
                     windowSizeClass = windowSizeClass,
                     mainViewModel = mainViewModel,
-                    salesViewModel = salesViewModel,
-                    onEditSale = { saleId ->
-                        salesViewModel.prepareEdit(saleId)
-                        navController.navigate(AppScreen.AddSalesScreen.route)
-                    }
+                    salesViewModel = salesViewModel
                 )
             }
             composable(route = AppScreen.ReportsScreen.route) { ReportsScreen(windowSizeClass = windowSizeClass, reportViewModel = reportViewModel) }
@@ -208,6 +204,10 @@ fun App() {
                     salesViewModel = salesViewModel,
                     onBackClick = {
                         navController.popBackStack()
+                    },
+                    onEditClick = { id ->
+                        salesViewModel.prepareEdit(id)
+                        navController.navigate(AppScreen.AddSalesScreen.route)
                     }
                 )
             }

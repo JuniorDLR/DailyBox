@@ -58,6 +58,9 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import com.dailybox.management.util.ToastManager
+import com.dailybox.management.util.ToastDurationType
+import org.koin.compose.getKoin
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
@@ -134,6 +137,7 @@ fun formatCordobas(amount: Double?, fallback: String = "C$0"): String {
 
 @Composable
 fun AddSalesScreen(
+    toastManager: ToastManager = getKoin().get(),
     salesViewModel: SalesViewModel,
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass
@@ -142,14 +146,18 @@ fun AddSalesScreen(
         AddSalesBody(
             salesViewModel = salesViewModel,
             onBackClick = onBackClick,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
+            toastManager = toastManager
         )
     }
 }
 
 @Composable
 fun AddSalesBody(
-    windowSizeClass: WindowSizeClass, onBackClick: () -> Unit, salesViewModel: SalesViewModel
+    windowSizeClass: WindowSizeClass, 
+    onBackClick: () -> Unit, 
+    salesViewModel: SalesViewModel,
+    toastManager: ToastManager
 ) {
     val salesUIState by salesViewModel.salesUIState.collectAsState()
     val cartItems = salesUIState.cartItems
@@ -157,6 +165,7 @@ fun AddSalesBody(
     val filteredProducts by salesViewModel.filteredProducts.collectAsState()
     val filteredDebts by salesViewModel.filteredDebts.collectAsState()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
+    val isActionSuccessful = salesUIState.isActionSuccessful
 
     var isDialog by rememberSaveable { mutableStateOf(value = false) }
 
@@ -284,7 +293,12 @@ fun AddSalesBody(
         )
     }
 
-
+    if (isActionSuccessful) {
+        toastManager.showToast(
+            message = if (salesUIState.isUpdate) "Venta actualizada" else "Venta registrada",
+            toastDurationType = ToastDurationType.SHORT
+        )
+    }
 }
 
 @Composable
@@ -849,7 +863,7 @@ fun ClientSection(
                             .padding(horizontal = designTokens.spacing.cardPadding)
                     ) {
                         DropdownSearchBar(
-                            isReadOnly = salesUIState.isUpdate,
+                            isReadOnly = false,
                             query = searchClient ?: "",
                             onQueryChange = { newQuery ->
                                 salesViewModel.onFieldSearchClientChange(name = newQuery)

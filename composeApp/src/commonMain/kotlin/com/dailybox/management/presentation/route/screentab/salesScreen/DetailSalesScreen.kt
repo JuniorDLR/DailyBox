@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.dailybox.management.data.relations.DetailWithProduct
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
+import com.dailybox.management.presentation.route.shared.ConfirmationDialog
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -48,13 +49,18 @@ import dailybox.composeapp.generated.resources.ic_credit_card
 import dailybox.composeapp.generated.resources.ic_inventory
 import dailybox.composeapp.generated.resources.ic_profile
 import org.jetbrains.compose.resources.painterResource
+import com.dailybox.management.util.ToastManager
+import com.dailybox.management.util.ToastDurationType
+import org.koin.compose.getKoin
 
 @Composable
 fun DetailSalesScreen(
     onBackClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
     saleId: Long,
-    salesViewModel: SalesViewModel
+    salesViewModel: SalesViewModel,
+    toastManager: ToastManager = getKoin().get(),
+    onEditClick: (Long) -> Unit
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
@@ -63,9 +69,31 @@ fun DetailSalesScreen(
         salesViewModel.loadSaleDetails(saleId)
     }
 
+    if (salesUIState.showDeleteDialog) {
+        ConfirmationDialog(
+            title = "Eliminar Venta",
+            text = "¿Está seguro que desea eliminar esta venta? Esta acción revertirá el stock y creará un movimiento de ajuste.",
+            onConfirm = {
+                salesViewModel.showDeleteDialog(false)
+                salesViewModel.deleteSale(saleId) {
+                    toastManager.showToast(
+                        message = "Venta eliminada",
+                        toastDurationType = ToastDurationType.SHORT
+                    )
+                    onBackClick()
+                }
+            },
+            onDismiss = {
+                salesViewModel.showDeleteDialog(false)
+            }
+        )
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         DetailSalesBody(
             onBackClick = onBackClick,
+            onEditClick = { onEditClick(saleId) },
+            onDeleteClick = { salesViewModel.showDeleteDialog(true) },
             windowSizeClass = windowSizeClass,
             saleDate = salesUIState.saleDetailData.saleDate,
             clientName = salesUIState.saleDetailData.clientName,
@@ -79,6 +107,8 @@ fun DetailSalesScreen(
 @Composable
 fun DetailSalesBody(
     onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     windowSizeClass: WindowSizeClass,
     saleDate: String,
     clientName: String,
@@ -89,6 +119,30 @@ fun DetailSalesBody(
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    
+    val actions: @Composable () -> Unit = {
+        androidx.compose.material3.TextButton(
+            onClick = onEditClick,
+            border = androidx.compose.foundation.BorderStroke(1.dp, loginButtonBackground),
+            shape = RoundedCornerShape(50)
+        ) {
+            Text(
+                text = "Editar",
+                color = loginButtonBackground
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        androidx.compose.material3.TextButton(
+            onClick = onDeleteClick,
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red),
+            shape = RoundedCornerShape(50)
+        ) {
+            Text(
+                text = "Eliminar",
+                color = Color.Red
+            )
+        }
+    }
 
 
     when (deviceConfiguration) {
@@ -97,6 +151,7 @@ fun DetailSalesBody(
         DeviceConfiguration.TABLET_LANDSCAPE -> {
             HandledCustomScreen(
                 title = "Detalles de Venta",
+                actions = { Row { actions() } },
                 content = {
                     item { ProductsSold(list = list, designTokens = designTokens) }
                     item { TotalPriceCard(total = saleTotal, designTokens = designTokens) }
@@ -123,6 +178,7 @@ fun DetailSalesBody(
                 showScrollToTopButton = true,
                 listSize = list.size,
                 title = "Detalles de Venta",
+                actions = { Row { actions() } },
                 content = {
                     items(items = list) { model ->
 
@@ -161,6 +217,7 @@ fun DetailSalesBody(
 
             HandledCustomScreen(
                 title = "Detalles de Venta",
+                actions = { Row { actions() } },
                 onBackClick = onBackClick,
                 designTokens = designTokens,
                 content = {

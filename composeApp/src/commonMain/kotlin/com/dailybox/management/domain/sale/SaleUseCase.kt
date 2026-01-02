@@ -1,7 +1,6 @@
 package com.dailybox.management.domain.sale
 
 import com.dailybox.management.data.entities.DebtorEntity
-import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.DetailWithProduct
 import com.dailybox.management.data.repository.SalesRepository
 import com.dailybox.management.domain.saleDetail.SalesDetailModel
@@ -36,6 +35,10 @@ class SaleUseCase(
             newDetails = detailModels.toEntityList(),
             createBaseDebt = createBaseDebt
         )
+    }
+
+    suspend fun deleteSaleWithInventoryUpdate(saleId: Long) {
+        salesRepository.deleteSaleWithInventoryUpdate(saleId)
     }
 
     suspend fun getIdProductById(name: String, measure: String): Long? =

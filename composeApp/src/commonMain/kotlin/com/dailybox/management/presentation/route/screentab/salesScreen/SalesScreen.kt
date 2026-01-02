@@ -79,7 +79,6 @@ fun SalesScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
     mainViewModel: MainViewModel,
-    onEditSale: (Long) -> Unit
 ) {
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
@@ -87,8 +86,7 @@ fun SalesScreen(
         SalesBody(
             designTokens = designTokens,
             salesViewModel = salesViewModel,
-            mainViewModel = mainViewModel,
-            onEditSale = onEditSale
+            mainViewModel = mainViewModel
         )
     }
 }
@@ -98,7 +96,6 @@ fun SalesBody(
     designTokens: DesignTokens,
     salesViewModel: SalesViewModel,
     mainViewModel: MainViewModel,
-    onEditSale: (Long) -> Unit
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
@@ -236,16 +233,6 @@ fun SalesBody(
                             mainViewModel.navigateTo(
                                 route = DetailSalesRoute(idSale = id)
                             )
-                        }
-                    },
-                    onTap = {
-                        cardData.id?.let { id ->
-                            onEditSale(id)
-                        }
-                    },
-                    onLongPress = {
-                        cardData.id?.let { id ->
-                            onEditSale(id)
                         }
                     },
                     designTokens = designTokens

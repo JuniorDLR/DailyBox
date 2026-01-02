@@ -12,18 +12,16 @@ import com.dailybox.management.data.entities.SalesEntity
 import com.dailybox.management.data.entities.SalesDetailEntity
 import com.dailybox.management.data.entities.BaseOfDebtEntity
 import com.dailybox.management.data.entities.InventoryMovementEntity
-import com.dailybox.management.data.relations.DebtorWithSales
 import com.dailybox.management.data.relations.DetailWithProduct
-import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.debt.model.DebtorSummary
 import com.dailybox.management.domain.sale.DailySalesSummary
 import com.dailybox.management.domain.sale.ProductReportSummary
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.domain.inventory.model.MovementConstants
+import com.dailybox.management.util.DateUtils
 
 class SalesRepository(
     private val saleDao: SaleDao,
@@ -34,8 +32,6 @@ class SalesRepository(
     private val salesDetailDao: SalesDetailDao,
     private val baseOfDebtDao: BaseOfDebtDao
 ) {
-    suspend fun addSale(salesEntity: SalesEntity): Long = saleDao.addSale(salesEntity = salesEntity)
-
     suspend fun confirmSale(
         sale: SalesEntity,
         details: List<SalesDetailEntity>,
@@ -75,10 +71,8 @@ class SalesRepository(
         newDetails: List<SalesDetailEntity>,
         createBaseDebt: Boolean
     ) {
-        // 1. Fetch current (old) details to revert stock
         val oldDetails = saleDao.getSalesDetailEntities(sale.id)
 
-        // 2. Revert stock for old details (Add back to inventory)
         processStockUpdate(
             details = oldDetails,
             saleDate = sale.saleDate,
@@ -86,17 +80,13 @@ class SalesRepository(
             isDeduction = false // Restore stock
         )
 
-        // 3. Update Sale Header
         saleDao.updateSale(sale)
 
-        // 4. Delete old details
         salesDetailDao.deleteSalesById(sale.id)
 
-        // 5. Insert new details
         val detailsWithId = newDetails.map { it.copy(idSale = sale.id) }
         salesDetailDao.addSalesDetail(detailsWithId)
 
-        // 6. Apply stock for new details (Deduct from inventory)
         processStockUpdate(
             details = detailsWithId,
             saleDate = sale.saleDate,
@@ -104,7 +94,6 @@ class SalesRepository(
             isDeduction = true // Deduct stock
         )
         
-        // Create base debts if needed
         if (createBaseDebt && sale.idDebtor != null) {
              val baseDebts = detailsWithId.map { detail ->
                 BaseOfDebtEntity(
@@ -138,7 +127,6 @@ class SalesRepository(
                 val currentQuantity = stockToUpdate.quantityUnitPerBox
                 val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
 
-                // If Deduction: Subtract. If Restore: Add.
                 val newQuantity = if (isDeduction) {
                     currentQuantity - quantityToProcess
                 } else {
@@ -184,51 +172,8 @@ class SalesRepository(
             fullName = fullName?.let { "%$it%" }
         )
 
-    suspend fun getIdByFullName(firstName: String, lastName: String): Long? =
-        debtorDao.getIdByFullName(
-            firstName = "%$firstName%",
-            lastName = "%$lastName%"
-        )
-
     suspend fun getStockById(idProduct: Long?): Int? = if(idProduct != null) stockDao.getTotalStockForProduct(idProduct = idProduct) else 0
 
-    fun getDebtorsWithSalesAndDebt(): Flow<List<DebtorWithSales>> = combine(
-        flow = saleDao.getAllDebtorsIncludingCashSales(),
-        flow2 = saleDao.getAllSales()
-            .map { allSales ->
-                allSales.groupBy { it.idDebtor ?: -1L }
-            }
-    ) { debtors, salesByDebtorId ->
-        debtors.map { debtor ->
-            val sales = salesByDebtorId[debtor.id] ?: emptyList()
-            DebtorWithSales(
-                debtor = debtor,
-                sales = sales
-            )
-        }
-    }
-
-    fun getDebtorsWithSalesAndDebtByDateRange(
-        fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
-    ): Flow<List<DebtorWithSales>> = combine(
-        flow = saleDao.getAllDebtorsIncludingCashSales(),
-        flow2 = saleDao.getSalesByDateRange(fromDate = fromDate, toDate = toDate)
-            .map { filteredSales ->
-                filteredSales.groupBy { it.idDebtor ?: -1L }
-            }
-    ) { debtors, salesByDebtorId ->
-        debtors.map { debtor ->
-            val sales = salesByDebtorId[debtor.id] ?: emptyList()
-            DebtorWithSales(
-                debtor = debtor,
-                sales = sales
-            )
-        }
-    }
-
-    fun getDebtDetails(debtorId: Long): Flow<List<DebtDetailModel>> =
-        saleDao.getDebtDetails(debtorId = debtorId)
 
     fun getDailySalesSummary(date: LocalDateTime): Flow<DailySalesSummary> {
         val fromDate = LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0)
@@ -338,6 +283,54 @@ class SalesRepository(
 
     suspend fun returnBaseOfDebt(id: Long) {
         baseOfDebtDao.markAsReturned(id)
+    }
+
+    suspend fun deleteSaleWithInventoryUpdate(saleId: Long) {
+        val oldDetails = saleDao.getSalesDetailEntities(saleId)
+        val sale = saleDao.getSaleById(saleId)
+
+        if (sale != null) {
+            oldDetails.forEach { detail ->
+                val productWithUnits = inventoryDao.getProductById(detail.idProduct)
+                val unit = productWithUnits?.units?.find { it.idUnit == detail.idUnit }
+                val conversionFactor = unit?.quantityUnits ?: 1
+                val quantityToProcess = detail.quantity * conversionFactor
+
+                val stocks = inventoryDao.getStocksByProductId(detail.idProduct)
+                val stockToUpdate = stocks.firstOrNull()
+
+                if (stockToUpdate != null) {
+                    val currentQuantity = stockToUpdate.quantityUnitPerBox
+                    val newQuantity = currentQuantity + quantityToProcess
+                    val currentTotalPurchasePrice = stockToUpdate.totalPurchasePrice
+                    val avgCost = if (currentQuantity > 0) currentTotalPurchasePrice / currentQuantity else 0.0
+                    val newTotalPurchasePrice = newQuantity * avgCost
+
+                    val updatedStock = stockToUpdate.copy(
+                        quantityUnitPerBox = newQuantity,
+                        totalPurchasePrice = newTotalPurchasePrice
+                    )
+
+                    val movement = InventoryMovementEntity(
+                        id = 0,
+                        idProduct = detail.idProduct,
+                        idSale = saleId,
+                        movementType = MovementConstants.MOVEMENT_TYPE_SALE,
+                        amount = -quantityToProcess,
+                        movementDate = DateUtils.now(),
+                        total = detail.total,
+                        description = "Venta Eliminada"
+                    )
+
+                    inventoryDao.updateStockAndInsertInventoryMovement(
+                        stockEntity = updatedStock,
+                        inventoryMovementEntity = movement
+                    )
+                }
+            }
+
+            saleDao.deleteSaleById(saleId)
+        }
     }
 
     suspend fun getSalesManualPaged(

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.util.DateUtils
 import com.dailybox.management.util.DefaultPaginator
@@ -584,30 +585,8 @@ class SalesViewModel(
             }
 
             try {
-                // If Updating, preserve original Sale Date, or update it?
-                // Rule: If editing a past sale, we usually keep the date OR update to now?
-                // Requirement: "Edit Sale". Maintaining original date is safer for history unless requested otherwise.
-                // However, the current code generates `DateUtils.now()`.
-                // Let's check `activeSaleId`. If set, we might need to fetch the original date if we want to preserve it.
-                // Or maybe just use `now` if the user intends to "re-issue" it.
-                // Given the flow, let's look at `prepareEdit` logic below (which I will add).
-                // If strict edit: preserve date.
-                // But `saveSale` constructs a new `SaleModel`.
-                // Let's try to preserve date if it's an update.
-                
                 val finalSaleDate = if (currentState.activeSaleId != null) {
-                    // Fetch original date or use the one stored in UI? 
-                    // UI doesn't allow editing date yet.
-                    // For now, let's keep `now()` if we treat it as a new transaction version, 
-                    // BUT for accounting correctness, editing a past sale should usually keep its date.
-                    // I will fetch the original sale date in `prepareEdit` and store it?
-                    // Or since I can't easily pass it here without storing it...
-                    // I will default to `now()` for simplicity unless I store `originalDate` in State.
-                    // Actually, `SaleDetailData` has `saleDate`.
-                    // Let's assume `now()` for this iteration as user didn't specify "Backdating".
-                    // Wait, `SaleModel` requires a date.
-                    
-                    DateUtils.now() // Default behavior
+                    DateUtils.now()
                 } else {
                     DateUtils.now()
                 }
@@ -625,10 +604,9 @@ class SalesViewModel(
                     val idProduct = item.idProduct.value!!
                     val unitsForProduct = salesDetailUseCase.getUnitsByProduct(idProduct)
                     
-                    // Fix: Handle case where unitsForProduct might be empty or not match
                     val targetUnitType = item.typeOfUnit.value?.toSaleString()
                     val unitEntity = unitsForProduct.firstOrNull { it.unitType == targetUnitType }
-                        ?: unitsForProduct.first() // Fallback? Should be safe if logic is correct
+                        ?: unitsForProduct.first()
 
                     SalesDetailModel(
                         id = 0,
@@ -655,9 +633,22 @@ class SalesViewModel(
                     )
                 }
                 
+                showTemporarySuccess()
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+
+    private fun showTemporarySuccess(durationMillis: Long = 2000) {
+        viewModelScope.launch {
+            _salesUIState.update { state ->
+                state.copy(isActionSuccessful = true)
+            }
+            delay(timeMillis = durationMillis)
+            _salesUIState.update { state ->
+                state.copy(isActionSuccessful = false)
             }
         }
     }
@@ -677,12 +668,7 @@ class SalesViewModel(
                 
                 val mappedCartItems = details.map { item ->
                     val typeOfUnit = if (item.unitType == "Cajilla") TypeOfUnit.BOX else TypeOfUnit.UNIT
-                    
-                    // Need to fetch Units per box? Or rely on detail?
-                    // Detail has `unitType`. 
-                    // We need `priceForUnits` and `priceForBox` for potential edits.
-                    // This creates a complexity: `Detail` doesn't have the *other* price (e.g. if I sold Box, I don't know Unit price).
-                    // Solution: Fetch Product Info to fill the gaps.
+
                     val productInfo = inventoryUseCase.getProductById(item.detail.idProduct)
                     val priceUnit = productInfo?.units?.find { it.unitType == "Unidad" }?.sellingPrice
                     val priceBox = productInfo?.units?.find { it.unitType == "Cajilla" }?.sellingPrice
@@ -801,6 +787,22 @@ class SalesViewModel(
 
                 )
             )
+        }
+    }
+
+    fun showDeleteDialog(show: Boolean) {
+        _salesUIState.update { it.copy(showDeleteDialog = show) }
+    }
+
+    fun deleteSale(saleId: Long, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                saleUseCase.deleteSaleWithInventoryUpdate(saleId)
+                resetPagination()
+                onSuccess()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

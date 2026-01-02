@@ -6,31 +6,41 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 
 data class DebtUIState(
     val searchName: String = "",
-    val isUpdate: Boolean = false,
-    val debtsFields: DebtsFields = DebtsFields(),
     val selectedChipDebt: SelectedChipDebt = SelectedChipDebt.ALL,
+    val sortByRecency: Boolean = false,
     val processState: ProcessState = ProcessState.Idle,
-    val uiState: UiState = UiState.LOADING,
     val handleButtonDebt: HandledButtonDebt = HandledButtonDebt.IDL,
-    val debtDetails: List<DebtItem> = emptyList(),
-    val debtDetailTotal: Double = 0.0,
-    val debtDetailActiveCount: Int = 0,
-    val selectedDebtItemToPay: DebtItem? = null,
-    val containerDebts: List<ContainerDebtUI> = emptyList(),
-    val selectedContainerToReturn: ContainerDebtUI? = null,
-    val showFullHistory: Boolean = false,
-    val showFullContainers: Boolean = false,
+    val debtsFields: DebtsFields = DebtsFields(),
+    val isUpdate: Boolean = false,
+    val debtorList: DebtorListState = DebtorListState(),
+    val debtDetail: DebtDetailState = DebtDetailState()
+)
+
+data class DebtorListState(
     val items: List<DebtUI> = emptyList(),
     val isLoading: Boolean = false,
     val endReached: Boolean = false,
     val error: String? = null,
-    val sortByRecency: Boolean = false,
-    val debtDetailsItems: List<DebtItem> = emptyList(),
-    val debtDetailsLoading: Boolean = false,
-    val debtDetailsEndReached: Boolean = false,
-    val paidSalesItems: List<DebtItem> = emptyList(),
-    val paidSalesLoading: Boolean = false,
-    val paidSalesEndReached: Boolean = false
+    val uiState: UiState = UiState.LOADING
+)
+
+data class DebtDetailState(
+    val debtorId: Long? = null,
+    val unpaidSales: PaginatedDebtItems = PaginatedDebtItems(),
+    val paidSales: PaginatedDebtItems = PaginatedDebtItems(),
+    val containerDebts: List<ContainerDebtUI> = emptyList(),
+    val selectedDebtItemToPay: DebtItem? = null,
+    val selectedContainerToReturn: ContainerDebtUI? = null,
+    val showFullHistory: Boolean = false,
+    val showFullContainers: Boolean = false,
+    val totalDebt: Double = 0.0,
+    val activeDebtCount: Int = 0
+)
+
+data class PaginatedDebtItems(
+    val items: List<DebtItem> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false
 )
 
 

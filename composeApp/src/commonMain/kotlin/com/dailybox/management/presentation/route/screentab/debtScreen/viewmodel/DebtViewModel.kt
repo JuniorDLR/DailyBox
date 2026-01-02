@@ -10,6 +10,7 @@ import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtItem
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtUIState
+import com.dailybox.management.presentation.route.screentab.debtScreen.model.PaginatedDebtItems
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtsField.*
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.HandledButtonDebt
@@ -41,7 +42,7 @@ class DebtViewModel(
     private val debtorPaginator = DefaultPaginator(
         initialKey = 0,
         onLoadUpdated = { isLoading ->
-            _debtUIState.update { it.copy(isLoading = isLoading) }
+            _debtUIState.update { it.copy(debtorList = it.debtorList.copy(isLoading = isLoading)) }
         },
         onRequest = { nextOffset ->
             try {
@@ -54,20 +55,22 @@ class DebtViewModel(
             }
         },
         getNextKey = { debtorList: List<DebtUI> ->
-            debtUIState.value.items.size + debtorList.size
+            debtUIState.value.debtorList.items.size + debtorList.size
         },
         onError = { throwable: Throwable? ->
             _debtUIState.update { state: DebtUIState ->
-                state.copy(error = throwable?.message)
+                state.copy(debtorList = state.debtorList.copy(error = throwable?.message))
             }
         },
         onSuccess = { newDebtors: List<DebtUI>, nextKey: Int ->
             _debtUIState.update { state: DebtUIState ->
-                val currentItems = state.items
+                val currentItems = state.debtorList.items
                 state.copy(
-                    items = currentItems + newDebtors,
-                    endReached = newDebtors.size < 20,
-                    uiState = if (currentItems.isEmpty() && newDebtors.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    debtorList = state.debtorList.copy(
+                        items = currentItems + newDebtors,
+                        endReached = newDebtors.size < 20,
+                        uiState = if (currentItems.isEmpty() && newDebtors.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    )
                 )
             }
         }
@@ -78,13 +81,13 @@ class DebtViewModel(
     }
 
     fun loadNextDebtors() {
-        val uiState = debtUIState.value
-        if (uiState.isLoading || uiState.endReached) return
+        val listState = debtUIState.value.debtorList
+        if (listState.isLoading || listState.endReached) return
         viewModelScope.launch { debtorPaginator.loadNextItems() }
     }
 
     private fun resetDebtorPagination() {
-        _debtUIState.update { it.copy(items = emptyList(), endReached = false) }
+        _debtUIState.update { it.copy(debtorList = it.debtorList.copy(items = emptyList(), endReached = false)) }
         debtorPaginator.reset()
         loadNextDebtors()
     }
@@ -92,27 +95,27 @@ class DebtViewModel(
     private val unpaidSalesPaginator = DefaultPaginator(
         initialKey = 0,
         onLoadUpdated = { isLoading ->
-            _debtUIState.update { it.copy(debtDetailsLoading = isLoading) }
+            _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(unpaidSales = it.debtDetail.unpaidSales.copy(isLoading = isLoading))) }
         },
         onRequest = { nextOffset ->
             try {
-                val debtorId = debtUIState.value.debtsFields.idDebt ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
+                val debtorId = debtUIState.value.debtDetail.debtorId ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
                 Result.success(saleUseCase.getUnpaidCreditSalesPaged(debtorId, 20, nextOffset))
             } catch (e: Exception) {
                 Result.failure(e)
             }
         },
         getNextKey = { salesList: List<SalesEntity> ->
-            debtUIState.value.debtDetailsItems.size + salesList.size
+            debtUIState.value.debtDetail.unpaidSales.items.size + salesList.size
         },
         onError = { throwable: Throwable? ->
             _debtUIState.update { state: DebtUIState ->
-                state.copy(error = throwable?.message)
+                state.copy(debtDetail = state.debtDetail.copy(unpaidSales = state.debtDetail.unpaidSales.copy(isLoading = false)))
             }
         },
         onSuccess = { newSales: List<SalesEntity>, nextKey: Int ->
             _debtUIState.update { state: DebtUIState ->
-                val currentItems = state.debtDetailsItems
+                val currentItems = state.debtDetail.unpaidSales.items
                 val newItems = newSales.map { sale ->
                     val date = sale.saleDate
                     val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
@@ -126,10 +129,14 @@ class DebtViewModel(
                     )
                 }
                 state.copy(
-                    debtDetailsItems = currentItems + newItems,
-                    debtDetailsEndReached = newSales.size < 20,
-                    debtDetailTotal = (currentItems + newItems).sumOf { it.total },
-                    debtDetailActiveCount = (currentItems + newItems).size
+                    debtDetail = state.debtDetail.copy(
+                        unpaidSales = state.debtDetail.unpaidSales.copy(
+                            items = currentItems + newItems,
+                            endReached = newSales.size < 20
+                        ),
+                        totalDebt = (currentItems + newItems).sumOf { it.total },
+                        activeDebtCount = (currentItems + newItems).size
+                    )
                 )
             }
         }
@@ -138,27 +145,27 @@ class DebtViewModel(
     private val paidSalesPaginator = DefaultPaginator(
         initialKey = 0,
         onLoadUpdated = { isLoading ->
-            _debtUIState.update { it.copy(paidSalesLoading = isLoading) }
+            _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(paidSales = it.debtDetail.paidSales.copy(isLoading = isLoading))) }
         },
         onRequest = { nextOffset ->
             try {
-                val debtorId = debtUIState.value.debtsFields.idDebt ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
+                val debtorId = debtUIState.value.debtDetail.debtorId ?: return@DefaultPaginator Result.failure(Exception("No debtor ID"))
                 Result.success(saleUseCase.getPaidCreditSalesPaged(debtorId, 20, nextOffset))
             } catch (e: Exception) {
                 Result.failure(e)
             }
         },
         getNextKey = { salesList: List<SalesEntity> ->
-            debtUIState.value.paidSalesItems.size + salesList.size
+            debtUIState.value.debtDetail.paidSales.items.size + salesList.size
         },
         onError = { throwable: Throwable? ->
             _debtUIState.update { state: DebtUIState ->
-                state.copy(error = throwable?.message)
+                state.copy(debtDetail = state.debtDetail.copy(paidSales = state.debtDetail.paidSales.copy(isLoading = false)))
             }
         },
         onSuccess = { newSales: List<SalesEntity>, nextKey: Int ->
             _debtUIState.update { state: DebtUIState ->
-                val currentItems = state.paidSalesItems
+                val currentItems = state.debtDetail.paidSales.items
                 val newItems = newSales.map { sale ->
                     val date = sale.saleDate
                     val dateStr = "${DateUtils.formatDateDDMMYYYY(date)} ${DateUtils.formatTime12Hour(date.hour, date.minute)}"
@@ -172,33 +179,37 @@ class DebtViewModel(
                     )
                 }
                 state.copy(
-                    paidSalesItems = currentItems + newItems,
-                    paidSalesEndReached = newSales.size < 20
+                    debtDetail = state.debtDetail.copy(
+                        paidSales = state.debtDetail.paidSales.copy(
+                            items = currentItems + newItems,
+                            endReached = newSales.size < 20
+                        )
+                    )
                 )
             }
         }
     )
 
     fun loadNextUnpaidSales() {
-        val uiState = debtUIState.value
-        if (uiState.debtDetailsLoading || uiState.debtDetailsEndReached) return
+        val unpaidState = debtUIState.value.debtDetail.unpaidSales
+        if (unpaidState.isLoading || unpaidState.endReached) return
         viewModelScope.launch { unpaidSalesPaginator.loadNextItems() }
     }
 
     fun loadNextPaidSales() {
-        val uiState = debtUIState.value
-        if (uiState.paidSalesLoading || uiState.paidSalesEndReached) return
+        val paidState = debtUIState.value.debtDetail.paidSales
+        if (paidState.isLoading || paidState.endReached) return
         viewModelScope.launch { paidSalesPaginator.loadNextItems() }
     }
 
     private fun resetUnpaidSalesPagination() {
-        _debtUIState.update { it.copy(debtDetailsItems = emptyList(), debtDetailsEndReached = false) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(unpaidSales = PaginatedDebtItems())) }
         unpaidSalesPaginator.reset()
         loadNextUnpaidSales()
     }
 
     private fun resetPaidSalesPagination() {
-        _debtUIState.update { it.copy(paidSalesItems = emptyList(), paidSalesEndReached = false) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(paidSales = PaginatedDebtItems())) }
         paidSalesPaginator.reset()
         loadNextPaidSales()
     }
@@ -246,7 +257,8 @@ class DebtViewModel(
                                             fullName= "${debt.debtor.firstName} ${debt.debtor.lastName}",
                                             firstName = debt.debtor.firstName,
                                             lastName = debt.debtor.lastName
-                                        )
+                                        ),
+                                        debtDetail = it.debtDetail.copy(debtorId = debt.debtor.id)
                                     )
                                 }
                             }
@@ -268,7 +280,7 @@ class DebtViewModel(
                             )
                         }
                         _debtUIState.update {
-                            it.copy(containerDebts = containerItems)
+                            it.copy(debtDetail = it.debtDetail.copy(containerDebts = containerItems))
                         }
                     }
                 }
@@ -452,8 +464,8 @@ class DebtViewModel(
     }
 
     fun payDebt() {
-        val detailId = _debtUIState.value.selectedDebtItemToPay?.detailId ?: return
-        val saleId = _debtUIState.value.selectedDebtItemToPay?.saleId ?: return
+        val detailId = _debtUIState.value.debtDetail.selectedDebtItemToPay?.detailId ?: return
+        val saleId = _debtUIState.value.debtDetail.selectedDebtItemToPay?.saleId ?: return
 
         viewModelScope.launch {
             try {
@@ -478,11 +490,11 @@ class DebtViewModel(
     }
 
     fun onPaySingleClicked(item: DebtItem) {
-        _debtUIState.update {
-            it.copy(
-                handleButtonDebt = HandledButtonDebt.PAY_SINGLE,
-                selectedDebtItemToPay = item
-            )
+        val currentSelected = debtUIState.value.debtDetail.selectedDebtItemToPay
+        if (currentSelected?.saleId == item.saleId) {
+            _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(selectedDebtItemToPay = null)) }
+        } else {
+            _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(selectedDebtItemToPay = item)) }
         }
     }
 
@@ -498,13 +510,13 @@ class DebtViewModel(
         _debtUIState.update {
             it.copy(
                 handleButtonDebt = HandledButtonDebt.RETURN_CONTAINER,
-                selectedContainerToReturn = item
+                debtDetail = it.debtDetail.copy(selectedContainerToReturn = item)
             )
         }
     }
 
     fun returnContainer() {
-        val containerId = _debtUIState.value.selectedContainerToReturn?.id ?: return
+        val containerId = _debtUIState.value.debtDetail.selectedContainerToReturn?.id ?: return
         viewModelScope.launch {
             try {
                 debtUseCase.markContainerAsReturned(containerId)
@@ -516,18 +528,18 @@ class DebtViewModel(
     }
 
     fun openFullHistory() {
-        _debtUIState.update { it.copy(showFullHistory = true) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(showFullHistory = true)) }
     }
 
     fun closeFullHistory() {
-        _debtUIState.update { it.copy(showFullHistory = false) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(showFullHistory = false)) }
     }
 
     fun openFullContainers() {
-        _debtUIState.update { it.copy(showFullContainers = true) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(showFullContainers = true)) }
     }
 
     fun closeFullContainers() {
-        _debtUIState.update { it.copy(showFullContainers = false) }
+        _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(showFullContainers = false)) }
     }
 }

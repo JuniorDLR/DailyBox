@@ -113,7 +113,7 @@ fun DebtBody(
             .distinctUntilChanged()
             .filter { index ->
                 val uiState = debtUIState
-                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
+                index != -1 && index >= uiState.debtorList.items.size - 5 && !uiState.debtorList.endReached && !uiState.debtorList.isLoading
             }
             .collect {
                 debtViewModel.loadNextDebtors()
@@ -147,17 +147,29 @@ fun DebtBody(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(
-                items = debtUIState.items,
+                items = debtUIState.debtorList.items,
                 key = { it.idDebt }) { item ->
-                CardDebtDesign(
-                    item = item,
-                    mainViewModel = mainViewModel,
-                    debtViewModel = debtViewModel,
-                    designTokens = designTokens
-                )
+                when (debtUIState.selectedChipDebt) {
+                    SelectedChipDebt.CONTAINER_DEBT -> {
+                        CardContainerDebtDesign(
+                            item = item,
+                            mainViewModel = mainViewModel,
+                            debtViewModel = debtViewModel,
+                            designTokens = designTokens
+                        )
+                    }
+                    else -> {
+                        CardDebtDesign(
+                            item = item,
+                            mainViewModel = mainViewModel,
+                            debtViewModel = debtViewModel,
+                            designTokens = designTokens
+                        )
+                    }
+                }
             }
 
-            if (debtUIState.isLoading) {
+            if (debtUIState.debtorList.isLoading) {
                 item {
                     Box(
                         modifier = Modifier
@@ -410,6 +422,36 @@ fun CardDebtDesign(
         }
     )
 }
+
+@Composable
+fun CardContainerDebtDesign(
+    debtViewModel: DebtViewModel,
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens,
+    item: DebtUI
+) {
+    val hasContainerDebts = item.containerDebts > 0
+
+    InfoCard(
+        data = InfoCardData(
+            title = "${item.firstName} ${item.lastName}",
+            badgeText = if (hasContainerDebts) item.containerDebts.toString() else null,
+            label = if (hasContainerDebts) "Envases pendientes" else "Sin envases",
+            value = if (hasContainerDebts) item.containerDebts.toString() else null,
+            iconRes = if (hasContainerDebts) Res.drawable.ic_alert else null,
+            selectedCard = SelectedCard.DEBT,
+            isActiveDebts = false,
+            containerDebts = item.containerDebts
+        ),
+        onDoubleTap = {
+            debtViewModel.enableUpdate(isUpdate = true)
+            mainViewModel.navigateTo(route = DetailDebt(idDebt = item.idDebt))
+        },
+        designTokens = designTokens,
+        onTap = { }
+    )
+}
+
 @Composable
 fun FilterChipDebt(
     debtUIState: DebtUIState,

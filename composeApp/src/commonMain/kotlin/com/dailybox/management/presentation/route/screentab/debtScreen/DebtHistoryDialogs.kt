@@ -8,8 +8,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -39,10 +46,26 @@ import com.dailybox.management.presentation.theme.tableBorderColor
 @Composable
 fun FullDebtHistoryDialog(
     debtDetails: List<DebtItem>,
+    isLoading: Boolean,
+    endReached: Boolean,
+    onLoadMore: () -> Unit,
     onDismiss: () -> Unit,
     onPayClicked: (DebtItem) -> Unit,
     designTokens: DesignTokens
 ) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .distinctUntilChanged()
+            .filter { index ->
+                index != -1 && index >= debtDetails.size - 5 && !endReached && !isLoading
+            }
+            .collect {
+                onLoadMore()
+            }
+    }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -96,18 +119,37 @@ fun FullDebtHistoryDialog(
                 )
 
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(0.dp) // TableRow has padding
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    items(debtDetails) { item ->
+                    itemsIndexed(
+                        items = debtDetails,
+                        key = { _, item -> item.saleId }
+                    ) { index, item ->
                         TableRow(
                             item = item,
                             onPayClicked = onPayClicked
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth().height(1.dp),
-                            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                        )
+                        if (index < debtDetails.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth().height(1.dp),
+                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                            )
+                        }
+                    }
+
+                    if (isLoading) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
                     }
                 }
             }
@@ -118,10 +160,26 @@ fun FullDebtHistoryDialog(
 @Composable
 fun FullContainerHistoryDialog(
     containerDebts: List<ContainerDebtUI>,
+    isLoading: Boolean,
+    endReached: Boolean,
+    onLoadMore: () -> Unit,
     onDismiss: () -> Unit,
     onReturnClicked: (ContainerDebtUI) -> Unit,
     designTokens: DesignTokens
 ) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .distinctUntilChanged()
+            .filter { index ->
+                index != -1 && index >= containerDebts.size - 5 && !endReached && !isLoading
+            }
+            .collect {
+                onLoadMore()
+            }
+    }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -175,18 +233,37 @@ fun FullContainerHistoryDialog(
                 )
 
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    items(containerDebts) { item ->
+                    itemsIndexed(
+                        items = containerDebts,
+                        key = { _, item -> item.id }
+                    ) { index, item ->
                         ContainerTableRow(
                             item = item,
                             onReturnClicked = onReturnClicked
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth().height(1.dp),
-                            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                        )
+                        if (index < containerDebts.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth().height(1.dp),
+                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                            )
+                        }
+                    }
+
+                    if (isLoading) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
                     }
                 }
             }

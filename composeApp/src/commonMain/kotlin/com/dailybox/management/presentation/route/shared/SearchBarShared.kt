@@ -2,7 +2,6 @@ package com.dailybox.management.presentation.route.shared
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -190,11 +189,6 @@ fun <T> DropdownSearchBar(
     val focusManager = LocalFocusManager.current
 
 
-    LaunchedEffect(query, searchResults) {
-        expanded = !isReadOnly && query.isNotEmpty() && searchResults.isNotEmpty()
-    }
-
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -212,6 +206,7 @@ fun <T> DropdownSearchBar(
                 value = query,
                 onValueChange = {
                     if (!isReadOnly) {
+                        expanded = true
                         onQueryChange(it)
                     }
                 },

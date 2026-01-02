@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -114,7 +121,22 @@ fun InventoryMovementBody(
 ) {
 
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
-    val finalFilteredMovements by inventoryViewModel.finalFilteredMovements.collectAsState()
+    val movementListState = rememberLazyListState()
+
+
+    LaunchedEffect(movementListState) {
+        snapshotFlow { movementListState.layoutInfo.visibleItemsInfo }
+            .map { it.lastOrNull()?.index ?: -1 }
+            .distinctUntilChanged()
+            .filter { index ->
+                val uiState = inventoryUIState.movementUiState
+                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
+            }
+            .collect {
+                inventoryViewModel.loadNextMovements()
+            }
+    }
+
     val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
     val filteredCount by inventoryViewModel.filteredCount.collectAsState()
 
@@ -122,6 +144,7 @@ fun InventoryMovementBody(
 
     HandledCustomScreen(
         title = "Movimientos de Inventario",
+        listState = movementListState,
         content = {
             item {
                 RecordMovement(
@@ -133,7 +156,8 @@ fun InventoryMovementBody(
                 )
             }
 
-            when (inventoryUIState.movementUiState.uiState) {
+            val movementState = inventoryUIState.movementUiState
+            when (movementState.uiState) {
                 UiState.LOADING -> {
                     item { LoadingContent() }
                 }
@@ -157,11 +181,22 @@ fun InventoryMovementBody(
                 }
 
                 UiState.SUCCESS -> {
-                    items(items = finalFilteredMovements) { model ->
+                    items(items = movementState.items) { model ->
                         MovementCard(
                             designTokens = designTokens,
                             model = model
                         )
+                    }
+                    
+                    if (movementState.isLoading) {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -169,7 +204,6 @@ fun InventoryMovementBody(
         onBackClick = onBackClick,
         designTokens = designTokens,
     )
-
 }
 
 
@@ -701,8 +735,6 @@ fun DetailUnitAndDate(
 ) {
 
     val date = model.movementDate
-    val formattedDate = DateUtils.formatDateTimeSpanish(date)
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,

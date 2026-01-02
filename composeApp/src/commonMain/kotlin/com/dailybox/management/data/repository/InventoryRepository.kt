@@ -8,28 +8,24 @@ import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
-import kotlinx.coroutines.flow.map
-
 class InventoryRepository(
     private val inventoryDao: InventoryDao
 ) {
     fun getProductWithUnits(): Flow<List<ProductWithUnits>> = inventoryDao.getProductWithUnit()
-    fun getProductWithStocks(): Flow<List<ProductWithStock>> = inventoryDao.getProductWithStocks()
+
     suspend fun getProductById(idProduct: Long): ProductWithUnits? =
         inventoryDao.getProductById(idProduct = idProduct)
 
     suspend fun getStockById(idStock: Long): ProductWithStock? =
         inventoryDao.getStockById(idStock = idStock)
 
-    suspend fun getStocksByProductId(idProduct: Long): List<StockEntity> =
-        inventoryDao.getStocksByProductId(idProduct = idProduct)
 
     suspend fun updateStockAndInsertInventoryMovement(
         stockEntity: StockEntity,
         inventoryMovementEntity: InventoryMovementEntity
     ) = inventoryDao.updateStockAndInsertInventoryMovement(
         stockEntity = stockEntity,
-        inventoryMovementEntity = inventoryMovementEntity
+        inventoryMovementEntity = inventoryMovementEntity,
     )
 
     suspend fun insertProductWithStockAndMovement(
@@ -38,47 +34,45 @@ class InventoryRepository(
     ) =
         inventoryDao.insertProductWithStockAndMovement(
             stockEntity = stockEntity,
-            movementEntity = movementEntity
+            movementEntity = movementEntity,
         )
-    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
-        inventoryDao.getMovementsByType(type = type).map { list ->
-            list.map { detail ->
-                InventoryMovementUI(
-                    productName = detail.product.name,
-                    productMeasure = detail.product.measure,
-                    movementType = detail.movement.movementType,
-                    amount = detail.movement.amount,
-                    movementDate = detail.movement.movementDate,
-                    total = detail.movement.total,
-                    description = detail.movement.description,
-                    saleId = detail.sale?.id,
-                    saleTotal = detail.sale?.totalSale
-                )
-            }
-        }
 
-    fun getFilteredMovements(
+
+    suspend fun getStocksManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithStock> {
+        return inventoryDao.getStocksManualPaged(limit, offset, query)
+    }
+
+    suspend fun getMovementsPaginated(
+        limit: Int,
+        offset: Int,
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         productId: Long?,
         movementType: String?
-    ): Flow<List<InventoryMovementUI>> =
-        inventoryDao.getFilteredMovements(fromDate, toDate, productId, movementType).map { list ->
-            list.map { detail ->
-                InventoryMovementUI(
-                    productName = detail.product.name,
-                    productMeasure = detail.product.measure,
-                    movementType = detail.movement.movementType,
-                    amount = detail.movement.amount,
-                    movementDate = detail.movement.movementDate,
-                    total = detail.movement.total,
-                    description = detail.movement.description,
-                    saleId = detail.sale?.id,
-                    saleTotal = detail.sale?.totalSale
-                )
-            }
+    ): List<InventoryMovementUI> {
+        return inventoryDao.getMovementsManualPaged(
+            limit,
+            offset,
+            fromDate,
+            toDate,
+            productId,
+            movementType
+        ).map { detail ->
+            InventoryMovementUI(
+                productName = detail.product.name,
+                productMeasure = detail.product.measure,
+                movementType = detail.movement.movementType,
+                amount = detail.movement.amount,
+                movementDate = detail.movement.movementDate,
+                total = detail.movement.total,
+                description = detail.movement.description,
+                saleId = detail.sale?.id,
+                saleTotal = detail.sale?.totalSale
+            )
         }
-
-
-
+    }
 }

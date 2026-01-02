@@ -13,6 +13,10 @@ data class StockUIState(
     val stockAvailable: Int = 0,
     val isActionSuccessful: Boolean = false,
     val stockFields: StockFields = StockFields(),
+    val items: List<com.dailybox.management.data.relations.ProductWithStock> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false,
+    val error: String? = null,
     val uiState: UiState = UiState.LOADING,
     val processState: ProcessState = ProcessState.Idle,
     val handleProcessField: HandleProcessField = HandleProcessField.NONE

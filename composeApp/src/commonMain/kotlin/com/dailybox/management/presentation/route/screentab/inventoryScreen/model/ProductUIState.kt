@@ -1,5 +1,6 @@
 package com.dailybox.management.presentation.route.screentab.inventoryScreen.model
 
+import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.authentication.login.ProcessState
 
 data class ProductUIState(
@@ -10,6 +11,10 @@ data class ProductUIState(
     val processState: ProcessState = ProcessState.Idle,
     val isActionSuccessful: Boolean = false,
     val isUpdate: Boolean = false,
+    val items: List<ProductWithUnits> = emptyList(),
+    val isLoading: Boolean = false,
+    val endReached: Boolean = false,
+    val error: String? = null,
     val uiState: UiState = UiState.LOADING
 )
 

@@ -8,7 +8,6 @@ import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import com.dailybox.management.domain.inventory.model.toEntity
 import com.dailybox.management.domain.stock.model.StockModel
 import com.dailybox.management.domain.stock.model.toEntity
-import com.dailybox.management.domain.stock.model.toModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -19,17 +18,11 @@ class InventoryUseCase(
     fun getProductWithUnits(): Flow<List<ProductWithUnits>> =
         inventoryRepository.getProductWithUnits()
 
-    fun getProductWithStocks(): Flow<List<ProductWithStock>> =
-        inventoryRepository.getProductWithStocks()
-
     suspend fun getProductById(idProduct: Long): ProductWithUnits? =
         inventoryRepository.getProductById(idProduct = idProduct)
 
     suspend fun getStockById(idStock: Long): ProductWithStock? =
         inventoryRepository.getStockById(idStock = idStock)
-
-    suspend fun getStocksByProductId(idProduct: Long): List<StockModel> =
-        inventoryRepository.getStocksByProductId(idProduct = idProduct).map { it.toModel() }
 
     suspend fun updateStockAndInsertInventoryMovement(
         stockModel: StockModel,
@@ -48,16 +41,30 @@ class InventoryUseCase(
             movementEntity = inventoryMovementModel.toEntity()
         )
 
-    fun getMovementsByType(type: String?): Flow<List<InventoryMovementUI>> =
-        inventoryRepository.getMovementsByType(type = type)
 
-    fun getFilteredMovements(
+    suspend fun getStocksManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithStock> {
+        return inventoryRepository.getStocksManualPaged(limit, offset, query)
+    }
+
+    suspend fun getMovementsPaginated(
+        limit: Int,
+        offset: Int,
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         productId: Long?,
         movementType: String?
-    ): Flow<List<InventoryMovementUI>> =
-        inventoryRepository.getFilteredMovements(fromDate, toDate, productId, movementType)
-
-
+    ): List<InventoryMovementUI> {
+        return inventoryRepository.getMovementsPaginated(
+            limit,
+            offset,
+            fromDate,
+            toDate,
+            productId,
+            movementType
+        )
+    }
 }

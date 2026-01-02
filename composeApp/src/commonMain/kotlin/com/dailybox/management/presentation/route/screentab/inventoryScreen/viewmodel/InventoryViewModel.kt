@@ -25,13 +25,13 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.StockField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
+import com.dailybox.management.util.DefaultPaginator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -47,113 +47,23 @@ class InventoryViewModel(
     val inventoryUIState: StateFlow<InventoryUIState> = _inventoryUIState
 
 
-    private val allProducts: Flow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
-    private val allStock: Flow<List<ProductWithStock>> = inventoryUseCase.getProductWithStocks()
-    private val allMovements: Flow<List<InventoryMovementUI>> = inventoryUseCase.getMovementsByType(type = null)
-
-    private val _isAdvancedFilterActive = MutableStateFlow(false)
-    val isAdvancedFilterActive: StateFlow<Boolean> = _isAdvancedFilterActive
 
 
-    private val _advancedFilteredMovements = MutableStateFlow<List<InventoryMovementUI>>(emptyList())
-    val advancedFilteredMovements: StateFlow<List<InventoryMovementUI>> = _advancedFilteredMovements
-
-
-    private val filteredMovement: StateFlow<List<InventoryMovementUI>> = combine(
-        flow = allMovements,
-        flow2 = inventoryUIState.map { it.movementUiState.selectedChipMovement },
-        flow3 = inventoryUIState.map { it.movementUiState.movementFields.searchMovement }
-    ) { movements, selectedChip, searchQuery ->
-
-        val filteredByType = when (selectedChip) {
-            ChipMovement.ALL -> movements
-            else -> movements.filter {
-                it.movementType.equals(
-                    other = selectedChip.toMovementString(),
-                    ignoreCase = true
-                )
-            }
-        }
-
-        if (searchQuery.isBlank()) {
-            filteredByType
-        } else {
-            filteredByType.filter {
-                val fullProduct = "${it.productName} ${it.productMeasure}"
-                fullProduct.contains(
-                    other = searchQuery,
-                    ignoreCase = true
-                ) || it.description.contains(
-                    other = searchQuery,
-                    ignoreCase = true
-                ) || it.amount.toString().contains(other = searchQuery)
-            }
-        }
-
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-        initialValue = emptyList()
-    )
-
-    val finalFilteredMovements: StateFlow<List<InventoryMovementUI>> =
-        combine(
-            flow = filteredMovement,
-            flow2 = advancedFilteredMovements,
-            flow3 = isAdvancedFilterActive
-        ) { normal, advanced, isAdvanced ->
-            if (isAdvanced) advanced else normal
-        }.stateIn(
+    private val allProducts: StateFlow<List<ProductWithUnits>> = inventoryUseCase.getProductWithUnits()
+        .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-
-    val filteredCount: StateFlow<Int> = finalFilteredMovements.map { it.size }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-            initialValue = 0
-        )
-
-
-    val filteredStocks: StateFlow<List<ProductWithStock>> = combine(
-        flow = allStock,
-        flow2 = inventoryUIState.map { it.searchByName }) { stocks, q ->
-        val query = q.trim()
-        val validStocks = stocks.filter { it.stock.isNotEmpty() }
-        if (query.isBlank()) {
-            validStocks
-        } else {
-            validStocks.filter { filterStock ->
-                val searchableText = listOf(
-                    filterStock.product.name,
-                    filterStock.product.measure
-                ).joinToString(separator = " ")
-                searchableText.contains(other = query, ignoreCase = false)
-            }
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-        initialValue = emptyList()
-    )
-
-
     val filteredProducts: StateFlow<List<ProductWithUnits>> = combine(
-        flow = allProducts,
-        flow2 = inventoryUIState.map { it.searchByName }) { products, q ->
-        val query = q.trim()
-        if (query.isBlank()) {
-            products
-        } else {
-            products.filter {
-                val searchableText = listOf(
-                    it.product.name, it.product.measure
-                ).joinToString(separator = " ")
-                searchableText.contains(other = query, ignoreCase = true)
-            }
+        allProducts,
+        _inventoryUIState.map { it.stockUiState.onResultClick }
+    ) { products, query ->
+        if (query.isBlank()) products
+        else products.filter {
+            it.product.name.contains(query, ignoreCase = true) ||
+                    it.product.measure.contains(query, ignoreCase = true)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -161,47 +71,184 @@ class InventoryViewModel(
         initialValue = emptyList()
     )
 
-    init {
-        viewModelScope.launch {
-            // Set Loading state
-            _inventoryUIState.update { inventoryUIState ->
-                inventoryUIState.copy(
-                    productUIState = inventoryUIState.productUIState.copy(uiState = UiState.LOADING),
-                    stockUiState = inventoryUIState.stockUiState.copy(uiState = UiState.LOADING),
-                    movementUiState = inventoryUIState.movementUiState.copy(uiState = UiState.LOADING)
+    val filteredCount: StateFlow<Int> = _inventoryUIState.map { it.movementUiState.items.size }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    private val productPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _inventoryUIState.update { it.copy(productUIState = it.productUIState.copy(isLoading = isLoading)) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val query = inventoryUIState.value.searchByName
+                Result.success(productUseCase.getProductsManualPaged(20, nextOffset, query))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { productList: List<ProductWithUnits> ->
+            inventoryUIState.value.productUIState.items.size + productList.size
+        },
+        onError = { throwable: Throwable? ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                state.copy(productUIState = state.productUIState.copy(error = throwable?.message))
+            }
+        },
+        onSuccess = { newProducts: List<ProductWithUnits>, nextKey: Int ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                val currentItems = state.productUIState.items
+                state.copy(
+                    productUIState = state.productUIState.copy(
+                        items = currentItems + newProducts,
+                        endReached = newProducts.size < 20,
+                        uiState = if (currentItems.isEmpty() && newProducts.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    )
                 )
             }
-            // Small delay for UX transition instead of 2000
-            delay(500)
+        }
+    )
 
-            // Combine all flows to update UI state in one go or launch collectors concurrently in this scope
-            launch {
-                allProducts.collect { items ->
-                    val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
-                    _inventoryUIState.update { current ->
-                         current.copy(productUIState = current.productUIState.copy(uiState = newState))
-                    }
-                }
+    private val stockPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _inventoryUIState.update { it.copy(stockUiState = it.stockUiState.copy(isLoading = isLoading)) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val query = inventoryUIState.value.searchByName
+                Result.success(inventoryUseCase.getStocksManualPaged(20, nextOffset, query))
+            } catch (e: Exception) {
+                Result.failure(e)
             }
-
-            launch {
-                allStock.collect { items ->
-                     val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
-                     _inventoryUIState.update { current ->
-                         current.copy(stockUiState = current.stockUiState.copy(uiState = newState))
-                     }
-                }
+        },
+        getNextKey = { stockList: List<ProductWithStock> ->
+            inventoryUIState.value.stockUiState.items.size + stockList.size
+        },
+        onError = { throwable: Throwable? ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                state.copy(stockUiState = state.stockUiState.copy(error = throwable?.message))
             }
-
-            launch {
-                allMovements.collect { items ->
-                     val newState = if (items.isEmpty()) UiState.EMPTY else UiState.SUCCESS
-                     _inventoryUIState.update { current ->
-                        current.copy(movementUiState = current.movementUiState.copy(uiState = newState))
-                     }
-                }
+        },
+        onSuccess = { newStocks: List<ProductWithStock>, nextKey: Int ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                val currentItems = state.stockUiState.items
+                state.copy(
+                    stockUiState = state.stockUiState.copy(
+                        items = currentItems + newStocks,
+                        endReached = newStocks.size < 20,
+                        uiState = if (currentItems.isEmpty() && newStocks.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    )
+                )
             }
         }
+    )
+
+    private val movementPaginator = DefaultPaginator(
+        initialKey = 0,
+        onLoadUpdated = { isLoading ->
+            _inventoryUIState.update { it.copy(movementUiState = it.movementUiState.copy(isLoading = isLoading)) }
+        },
+        onRequest = { nextOffset ->
+            try {
+                val state = inventoryUIState.value.movementUiState
+                val query = state.movementFields.searchMovement
+                val chip = state.selectedChipMovement
+                val fromDateStr = state.movementFields.fromDate
+                val toDateStr = state.movementFields.toDate
+                val movementTypeFilter = state.movementFields.movementTypeFilter.onTab
+                
+                // If idProduct is set in the state from the drop-down, use it
+                val idProduct = inventoryUIState.value.stockUiState.idProduct
+
+                val fromDate = fromDateStr.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
+                val toDate = toDateStr.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
+
+                Result.success(
+                    inventoryUseCase.getMovementsPaginated(
+                        limit = 20,
+                        offset = nextOffset,
+                        fromDate = fromDate,
+                        toDate = toDate,
+                        productId = idProduct,
+                        movementType = if (movementTypeFilter != ChipMovement.ALL) {
+                            movementTypeFilter.toMovementString()
+                        } else if (chip != ChipMovement.ALL) {
+                            chip.toMovementString()
+                        } else null
+                    )
+                )
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        },
+        getNextKey = { movementList: List<InventoryMovementUI> ->
+            inventoryUIState.value.movementUiState.items.size + movementList.size
+        },
+        onError = { throwable: Throwable? ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                state.copy(movementUiState = state.movementUiState.copy(error = throwable?.message))
+            }
+        },
+        onSuccess = { newMovements: List<InventoryMovementUI>, nextKey: Int ->
+            _inventoryUIState.update { state: InventoryUIState ->
+                val currentItems = state.movementUiState.items
+                state.copy(
+                    movementUiState = state.movementUiState.copy(
+                        items = currentItems + newMovements,
+                        endReached = newMovements.size < 20,
+                        uiState = if (currentItems.isEmpty() && newMovements.isEmpty()) UiState.EMPTY else UiState.SUCCESS
+                    )
+                )
+            }
+        }
+    )
+
+
+    fun loadNextProducts() {
+        val uiState = inventoryUIState.value.productUIState
+        if (uiState.isLoading || uiState.endReached) return
+        viewModelScope.launch { productPaginator.loadNextItems() }
+    }
+
+    fun loadNextStocks() {
+        val uiState = inventoryUIState.value.stockUiState
+        if (uiState.isLoading || uiState.endReached) return
+        viewModelScope.launch { stockPaginator.loadNextItems() }
+    }
+
+    fun loadNextMovements() {
+        val uiState = inventoryUIState.value.movementUiState
+        if (uiState.isLoading || uiState.endReached) return
+        viewModelScope.launch { movementPaginator.loadNextItems() }
+    }
+
+    private fun resetProductPagination() {
+        _inventoryUIState.update { it.copy(productUIState = it.productUIState.copy(items = emptyList(), endReached = false)) }
+        productPaginator.reset()
+        loadNextProducts()
+    }
+
+    private fun resetStockPagination() {
+        _inventoryUIState.update { it.copy(stockUiState = it.stockUiState.copy(items = emptyList(), endReached = false)) }
+        stockPaginator.reset()
+        loadNextStocks()
+    }
+
+    private fun resetMovementPagination() {
+        _inventoryUIState.update { it.copy(movementUiState = it.movementUiState.copy(items = emptyList(), endReached = false)) }
+        movementPaginator.reset()
+        loadNextMovements()
+    }
+
+    init {
+        loadNextProducts()
+        loadNextStocks()
+        loadNextMovements()
     }
 
     private fun <T> collectUiState(
@@ -226,8 +273,7 @@ class InventoryViewModel(
                 )
             )
         }
-
-
+        resetMovementPagination()
     }
 
     fun onFieldValueStockChanged(field: StockField, value: String) {
@@ -359,7 +405,7 @@ class InventoryViewModel(
     }
 
     fun selectChipMovement(chipMovement: ChipMovement) {
-        _isAdvancedFilterActive.value = false
+
         _inventoryUIState.update { movementUIState ->
             movementUIState.copy(
                 movementUiState = movementUIState.movementUiState.copy(
@@ -367,6 +413,7 @@ class InventoryViewModel(
                 ),
             )
         }
+        resetMovementPagination()
     }
 
     fun selectContentTab(tabField: TabField) {
@@ -646,6 +693,8 @@ class InventoryViewModel(
                 )
 
             }
+            resetProductPagination()
+            resetStockPagination()
         }
     }
 
@@ -880,64 +929,9 @@ class InventoryViewModel(
 
 
     fun applyFilter(onSuccess: () -> Unit) {
-        val currentMovementState = _inventoryUIState.value.movementUiState
-        val currentInventoryState = _inventoryUIState.value.stockUiState
-
-        val fromDate = currentMovementState.movementFields.fromDate
-        val toDate = currentMovementState.movementFields.toDate
-        val movementType = currentMovementState.movementFields.movementTypeFilter.onTab
-        val onResultClick = currentInventoryState.onResultClick
-
-        viewModelScope.launch {
-            try {
-                _isAdvancedFilterActive.value = true
-
-                val name = onResultClick.substringBeforeLast(" ").trim().lowercase()
-                val measure = onResultClick.substringAfterLast(" ").trim().lowercase()
-                val idProduct = stockUseCase.getIdProductById(name, measure)
-
-                val fromDateLocalDateTime = fromDate.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
-                val toDateLocalDateTime = toDate.takeIf { it.isNotBlank() }?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
-
-                val filtered = inventoryUseCase.getFilteredMovements(
-                    fromDate = fromDateLocalDateTime,
-                    toDate = toDateLocalDateTime,
-                    productId = idProduct,
-                    movementType = movementType.takeIf { it != ChipMovement.ALL }?.toMovementString()
-                ).first()
-
-                _advancedFilteredMovements.value = filtered
-
-
-                setFieldMovementNull()
-                onSuccess()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        resetMovementPagination()
+        onSuccess()
     }
-
-    private fun setFieldMovementNull() {
-        _inventoryUIState.update { inventoryUIState ->
-            inventoryUIState.copy(
-                stockUiState = inventoryUIState.stockUiState.copy(
-                    onResultClick = ""
-                ),
-                movementUiState = inventoryUIState.movementUiState.copy(
-
-                    movementFields = inventoryUIState.movementUiState.movementFields.copy(
-                        fromDate = "",
-                        toDate = "",
-                        movementTypeFilter = inventoryUIState.movementUiState.movementFields.movementTypeFilter.copy(
-                            onTab = ChipMovement.ALL
-                        )
-
-                    )
-                )
-            )
-        }
-    }
-
 
     private fun showGeneralError(generalError: String) {
         _inventoryUIState.update {

@@ -47,6 +47,57 @@ interface InventoryDao {
     suspend fun updateStock(stockEntity: StockEntity)
 
     @Transaction
+    @Query("""
+        SELECT * FROM products 
+        WHERE (:query IS NULL OR name LIKE '%' || :query || '%' OR measure LIKE '%' || :query || '%')
+        ORDER BY name ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getProductsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithUnits>
+
+    @Transaction
+    @Query("""
+        SELECT p.* FROM products p
+        INNER JOIN (
+            SELECT id_product, SUM(quantity_unit_per_box) as total_qty 
+            FROM stocks 
+            GROUP BY id_product
+            HAVING total_qty > 0
+        ) s ON p.id_product = s.id_product
+        WHERE (:query IS NULL OR p.name LIKE '%' || :query || '%' OR p.measure LIKE '%' || :query || '%')
+        ORDER BY p.name ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getStocksManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithStock>
+
+    @Transaction
+    @Query("""
+        SELECT * FROM inventory_movement 
+        WHERE (:fromDate IS NULL OR movement_date >= :fromDate)
+        AND (:toDate IS NULL OR movement_date <= :toDate)
+        AND (:productId IS NULL OR id_product = :productId)
+        AND (:movementType IS NULL OR movement_type = :movementType)
+        ORDER BY movement_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getMovementsManualPaged(
+        limit: Int,
+        offset: Int,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        productId: Long?,
+        movementType: String?
+    ): List<InventoryMovementWithDetails>
+
+    @Transaction
     suspend fun updateStockAndInsertInventoryMovement(
         stockEntity: StockEntity,
         inventoryMovementEntity: InventoryMovementEntity

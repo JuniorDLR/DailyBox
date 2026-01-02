@@ -6,6 +6,7 @@ import com.dailybox.management.domain.product.model.toEntity
 import com.dailybox.management.domain.stock.model.ProductNameMeasure
 import com.dailybox.management.domain.unit.model.UnitModel
 import com.dailybox.management.domain.unit.model.toEntity
+import com.dailybox.management.data.relations.ProductWithUnits
 
 class ProductUseCase(
     private val productRepository: ProductRepository
@@ -32,5 +33,12 @@ class ProductUseCase(
         )
     }
 
+    suspend fun getProductsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithUnits> {
+        return productRepository.getProductsManualPaged(limit, offset, query)
+    }
 
 }

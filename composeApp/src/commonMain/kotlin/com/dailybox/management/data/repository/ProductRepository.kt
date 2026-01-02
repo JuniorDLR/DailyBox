@@ -4,6 +4,7 @@ import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
 import com.dailybox.management.domain.stock.model.ProductNameMeasure
+import com.dailybox.management.data.relations.ProductWithUnits
 
 class ProductRepository(
     private val productDao: ProductDao
@@ -32,6 +33,14 @@ class ProductRepository(
             productEntity = productEntity,
             units = units
         )
+    }
+
+    suspend fun getProductsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithUnits> {
+        return productDao.getProductsManualPaged(limit, offset, query)
     }
 
 }

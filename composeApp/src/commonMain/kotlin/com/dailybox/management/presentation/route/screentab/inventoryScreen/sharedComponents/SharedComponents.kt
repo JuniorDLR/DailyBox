@@ -221,13 +221,15 @@ fun SharedCard(
 @Composable
 fun <T> SharedList(
     items: List<T>,
-    key: (item: T) -> Any,
+    key: (item: T) -> Any = { it.hashCode() },
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    footer: (LazyListScope.() -> Unit)? = null,
     itemContent: @Composable (item: T) -> Unit
-
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
+        state = listState,
         verticalArrangement = Arrangement.spacedBy(space = 16.dp)
     ) {
         items(
@@ -235,8 +237,9 @@ fun <T> SharedList(
             key = key
         ) { item ->
             itemContent(item)
-
         }
+
+        footer?.invoke(this)
     }
 }
 

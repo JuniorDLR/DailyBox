@@ -10,7 +10,7 @@ import androidx.room.Update
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
 import com.dailybox.management.domain.stock.model.ProductNameMeasure
-
+import com.dailybox.management.data.relations.ProductWithUnits
 
 @Dao
 interface ProductDao {
@@ -71,4 +71,17 @@ interface ProductDao {
 
     @Query("SELECT id_product FROM products WHERE name = :name AND measure = :measure LIMIT 1")
     suspend fun getIdProductById(name: String, measure: String): Long?
+
+    @Transaction
+    @Query("""
+        SELECT * FROM products 
+        WHERE (:query IS NULL OR name LIKE '%' || :query || '%' OR measure LIKE '%' || :query || '%')
+        ORDER BY name ASC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getProductsManualPaged(
+        limit: Int,
+        offset: Int,
+        query: String?
+    ): List<ProductWithUnits>
 }

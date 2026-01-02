@@ -274,6 +274,7 @@ fun CompactLayout(
                         }
 
                         SALES -> {
+                            salesViewModel.resetForNewSale()
                             navigateTo(AppScreen.AddSalesScreen.route)
                         }
 
@@ -448,6 +449,7 @@ fun ExpandedLayout(
                                     }
 
                                     SALES -> {
+                                        salesViewModel.resetForNewSale()
                                         mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
                                     }
 

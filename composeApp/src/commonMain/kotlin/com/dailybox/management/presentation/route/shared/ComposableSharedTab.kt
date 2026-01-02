@@ -766,7 +766,7 @@ fun InfoCard(
     onLongPress: ((Offset) -> Unit)? = null
 ) {
     val isContainerOnly = !data.isActiveDebts && data.containerDebts > 0
-    val blueColor = Color(0xFF1976D2) // Blue like the "Total" card or similar
+    val blueColor = Color(0xFF1976D2)
     val blueBackground = Color(0xFFE3F2FD)
 
     val backgroundBox = when {

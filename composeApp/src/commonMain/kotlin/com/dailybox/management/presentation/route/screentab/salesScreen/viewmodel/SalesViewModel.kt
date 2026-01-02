@@ -127,6 +127,7 @@ class SalesViewModel(
         }
     }
 
+
     private fun resetPagination() {
         _salesUIState.update {
             it.copy(
@@ -137,6 +138,23 @@ class SalesViewModel(
         }
         paginator.reset()
         loadNextItems()
+    }
+
+    fun resetForNewSale() {
+        _salesUIState.update {
+            it.copy(
+                isUpdate = false,
+                isClick = false,
+                activeSaleId = null,
+                idClient = null,
+                salesType = SalesType.CASH,
+                cartItems = emptyList(),
+                salesField = SalesField(),
+                cartItemsError = null,
+                validationErrorDialog = null,
+                originalDetails = emptyList()
+            )
+        }
     }
 
 

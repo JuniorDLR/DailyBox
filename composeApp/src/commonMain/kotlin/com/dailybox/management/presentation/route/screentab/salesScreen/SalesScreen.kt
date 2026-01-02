@@ -238,6 +238,11 @@ fun SalesBody(
                             )
                         }
                     },
+                    onTap = {
+                        cardData.id?.let { id ->
+                            onEditSale(id)
+                        }
+                    },
                     onLongPress = {
                         cardData.id?.let { id ->
                             onEditSale(id)

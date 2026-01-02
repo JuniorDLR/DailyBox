@@ -195,7 +195,7 @@ ORDER BY d.first_name, d.last_name;
         """
         SELECT 
             p.name as productName,
-            COALESCE(SUM(sd.quantity), 0) as quantitySold,
+            COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (
                 SELECT SUM(st.total_purchase_price) * 1.0 / SUM(st.quantity_unit_per_box) 
@@ -205,6 +205,7 @@ ORDER BY d.first_name, d.last_name;
         FROM sales_detail sd
         JOIN sales s ON sd.id_sale = s.id_sale
         JOIN products p ON sd.id_product = p.id_product
+        JOIN units u ON sd.id_unit = u.id_unit
         WHERE s.sale_date >= :fromDate AND s.sale_date <= :toDate
         GROUP BY p.id_product
         ORDER BY totalSales DESC
@@ -215,7 +216,7 @@ ORDER BY d.first_name, d.last_name;
     @Query("""
         SELECT 
             p.name as productName,
-            COALESCE(SUM(sd.quantity), 0) as quantitySold,
+            COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (
                 SELECT SUM(st.total_purchase_price) * 1.0 / SUM(st.quantity_unit_per_box) 
@@ -225,6 +226,7 @@ ORDER BY d.first_name, d.last_name;
         FROM sales_detail sd
         JOIN sales s ON sd.id_sale = s.id_sale
         JOIN products p ON sd.id_product = p.id_product
+        JOIN units u ON sd.id_unit = u.id_unit
         GROUP BY p.id_product
         ORDER BY totalSales DESC
         LIMIT 10

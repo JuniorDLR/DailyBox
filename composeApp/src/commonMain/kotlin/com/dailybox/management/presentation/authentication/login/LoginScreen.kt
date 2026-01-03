@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +52,9 @@ import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.inputIconErrorColor
 import com.dailybox.management.util.DeviceConfiguration
+import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.ToastManager
+import org.koin.compose.koinInject
 
 
 @Composable
@@ -163,10 +169,23 @@ fun AuthFormContent(
     onNavigateToHome: () -> Unit,
     designTokens: DesignTokens
 ) {
+    val toastManager: ToastManager = koinInject()
     val userNameError = loginUIState.usernameError
     val passwordError = loginUIState.passwordError
     val isLoading = loginUIState.loginProcessState == ProcessState.Loading
     val isError = loginUIState.isError
+
+    val handleLogin = {
+        loginViewModel.onLoginClicked(
+            onNavigateToHome = {
+                toastManager.showToast("Inicio de sesión exitoso", ToastDurationType.SHORT)
+                onNavigateToHome()
+            },
+            onError = {
+                toastManager.showToast("Credenciales incorrectas", ToastDurationType.LONG)
+            }
+        )
+    }
 
     AuthFormShared(
         modifier = modifier,
@@ -183,6 +202,9 @@ fun AuthFormContent(
                         placeholder = "Usuario",
                         icon = Icons.Default.Person,
                         isLoading = isLoading,
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Next
+                        ),
                         onValueChange = { newValue ->
                             loginViewModel.onUsernameChanged(username = newValue)
                         },
@@ -190,26 +212,34 @@ fun AuthFormContent(
                 )
             }
             item {
-                InputShared(
-                    inputDataShared = InputDataShared(
-                        value = loginUIState.password,
-                        warningError = passwordError,
-                        placeholder = "Contraseña",
-                        icon = Icons.Default.Lock,
-                        isPassword = true,
-                        isLoading = isLoading,
-                        onValueChange = { newValue ->
-                            loginViewModel.onPasswordChanged(password = newValue)
-                        },
+                    InputShared(
+                        inputDataShared = InputDataShared(
+                            value = loginUIState.password,
+                            warningError = passwordError,
+                            placeholder = "Contraseña",
+                            icon = Icons.Default.Lock,
+                            isPassword = true,
+                            isLoading = isLoading,
+                            onValueChange = { newValue ->
+                                loginViewModel.onPasswordChanged(password = newValue)
+                            },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    handleLogin()
+                                }
+                            )
+                        )
                     )
-                )
             }
             item {
                 ButtonSharedLS(
                     modifier = Modifier.fillMaxWidth(),
                     buttonText = "Iniciar sesión",
                     onClicked = {
-                        loginViewModel.onLoginClicked(onNavigateToHome = onNavigateToHome)
+                        handleLogin()
                     },
                     isLoading = isLoading,
                     designTokens = designTokens

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -17,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.AuthFormShared
@@ -29,6 +32,9 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.util.DeviceConfiguration
+import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.ToastManager
+import org.koin.compose.koinInject
 
 @Composable
 fun SignUpScreen(
@@ -60,7 +66,7 @@ fun SignUpFormContent(
     onLoginClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
+    val toastManager: ToastManager = koinInject()
     val userName = signUpUIState.username
     val usernameError = signUpUIState.usernameError
 
@@ -71,6 +77,13 @@ fun SignUpFormContent(
     val confirmPasswordError = signUpUIState.confirmPasswordError
 
     val isLoading = signUpUIState.signUpProcessState == ProcessState.Loading
+
+    val handleSignUp = { sigUpViewModel.onSignUpClicked(onNavigateToLogin = {
+            toastManager.showToast("Cuenta creada exitosamente", ToastDurationType.SHORT)
+            onLoginClicked()
+        })
+    }
+
     AuthFormShared(
         modifier = modifier,
         designTokens = designTokens,
@@ -88,6 +101,9 @@ fun SignUpFormContent(
                         warningError = usernameError,
                         icon = Icons.Default.Person,
                         isLoading = isLoading,
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Next
+                        ),
                         onValueChange = { newValue ->
                             sigUpViewModel.onUsernameChanged(username = newValue)
                         }
@@ -103,6 +119,9 @@ fun SignUpFormContent(
                         isPassword = true,
                         icon = Icons.Default.Lock,
                         isLoading = isLoading,
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Next
+                        ),
                         onValueChange = { newValue ->
                             sigUpViewModel.onPasswordChanged(password = newValue)
                         }
@@ -119,7 +138,15 @@ fun SignUpFormContent(
                         isLoading = isLoading,
                         onValueChange = { newValue ->
                             sigUpViewModel.onConfirmPasswordChanged(confirmPassword = newValue)
-                        }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                handleSignUp()
+                            }
+                        )
                     ))
             }
             item {
@@ -127,7 +154,7 @@ fun SignUpFormContent(
                     modifier = Modifier.fillMaxWidth(),
                     buttonText = "Crear cuenta",
                     onClicked = {
-                        sigUpViewModel.onSignUpClicked(onLoginClicked)
+                        handleSignUp()
                     },
                     isLoading = isLoading,
                     designTokens = designTokens

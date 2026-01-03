@@ -36,7 +36,7 @@ class LoginViewModel(
         _loginUIState.update { it.copy(password = password, passwordError = null) }
     }
 
-    fun onLoginClicked(onNavigateToHome: () -> Unit) {
+    fun onLoginClicked(onNavigateToHome: () -> Unit, onError: () -> Unit) {
         viewModelScope.launch {
             val admin = adminUseCase.getAdmin()
             val currentState = _loginUIState.value
@@ -81,15 +81,12 @@ class LoginViewModel(
             val inputHash = com.dailybox.management.util.PasswordHasher.hash(password)
             
             if (admin != null) {
-                if (admin.passwordHash == inputHash) {
-                    saveSessionUseCase.invoke()
-                    onNavigateToHome()
-                    return@launch
-                } else if (admin.passwordHash == password) {
-                     // LEGACY: Plaintext match. Migrate to Hash.
-                    val newAdmin = admin.copy(passwordHash = inputHash)
-                    adminUseCase.updateAdmin(newAdmin)
-                    
+                if (admin.passwordHash == inputHash || admin.passwordHash == password) {
+                    if (admin.passwordHash == password) {
+                         // LEGACY: Plaintext match. Migrate to Hash.
+                        val newAdmin = admin.copy(passwordHash = inputHash)
+                        adminUseCase.updateAdmin(newAdmin)
+                    }
                     saveSessionUseCase.invoke()
                     onNavigateToHome()
                     return@launch
@@ -102,6 +99,7 @@ class LoginViewModel(
                     isError = true
                 )
             }
+            onError()
 
         }
     }

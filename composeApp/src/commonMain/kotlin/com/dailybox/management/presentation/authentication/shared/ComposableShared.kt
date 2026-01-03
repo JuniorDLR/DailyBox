@@ -88,6 +88,8 @@ fun InputShared(
             }
         },
         enabled = !isLoading,
+        keyboardOptions = inputDataShared.keyboardOptions,
+        keyboardActions = inputDataShared.keyboardActions,
         colors = OutlinedTextFieldDefaults.colors(
             errorBorderColor = MaterialTheme.colorScheme.error,
             unfocusedTextColor = Color.Gray,

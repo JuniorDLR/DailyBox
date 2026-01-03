@@ -196,6 +196,7 @@ ORDER BY d.first_name, d.last_name;
         """
         SELECT 
             p.name as productName,
+            p.measure as measure,
             COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (
@@ -218,6 +219,7 @@ ORDER BY d.first_name, d.last_name;
         """
         SELECT 
             p.name as productName,
+            p.measure as measure,
             COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (
@@ -240,6 +242,7 @@ ORDER BY d.first_name, d.last_name;
         """
         SELECT 
             p.name as productName,
+            p.measure as measure,
             COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (
@@ -267,6 +270,7 @@ ORDER BY d.first_name, d.last_name;
     @Query("""
         SELECT 
             p.name as productName,
+            p.measure as measure,
             COALESCE(SUM(sd.quantity * CAST(u.quantity_units AS REAL)), 0) as quantitySold,
             COALESCE(SUM(sd.total), 0.0) as totalSales,
             (

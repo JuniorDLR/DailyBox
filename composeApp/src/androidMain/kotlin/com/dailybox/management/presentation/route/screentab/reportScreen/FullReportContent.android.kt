@@ -50,7 +50,7 @@ actual fun FullReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = item.productName,
+                            text = "${item.productName} ${item.measure}",
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = designTokens.typography.bodyFontSize,
@@ -58,11 +58,19 @@ actual fun FullReportContent(
                             textAlign = TextAlign.Start
                         )
                         Text(
+                            text = item.quantitySold.toString(),
+                            color = tableRowTextColor,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = designTokens.typography.bodyFontSize,
+                            modifier = Modifier.weight(columnWeights.getOrElse(1) { 1f }),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
                             text = NumberFormatter.formatCurrency(item.totalSales),
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = designTokens.typography.bodyFontSize,
-                            modifier = Modifier.weight(columnWeights.getOrElse(1) { 1f }),
+                            modifier = Modifier.weight(columnWeights.getOrElse(2) { 1f }),
                             textAlign = TextAlign.End
                         )
                         Text(
@@ -70,7 +78,7 @@ actual fun FullReportContent(
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Normal,
                             fontSize = designTokens.typography.bodyFontSize,
-                            modifier = Modifier.weight(columnWeights.getOrElse(2) { 1f }),
+                            modifier = Modifier.weight(columnWeights.getOrElse(3) { 1f }),
                             textAlign = TextAlign.End
                         )
                         Text(
@@ -78,7 +86,7 @@ actual fun FullReportContent(
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Normal,
                             fontSize = designTokens.typography.bodyFontSize,
-                            modifier = Modifier.weight(columnWeights.getOrElse(3) { 1f }),
+                            modifier = Modifier.weight(columnWeights.getOrElse(4) { 1f }),
                             textAlign = TextAlign.End
                         )
                     }
@@ -133,15 +141,15 @@ actual fun FullReportContent(
                                 textAlign = TextAlign.Start
                             )
                             Text(
-                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.totalSales }),
+                                text = productReports.sumOf { it.quantitySold }.toString(),
                                 color = Color(0xFF15803d),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = designTokens.typography.bodyFontSize,
                                 modifier = Modifier.weight(columnWeights.getOrElse(1) { 1f }),
-                                textAlign = TextAlign.End
+                                textAlign = TextAlign.Center
                             )
                             Text(
-                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.totalInvestment }),
+                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.totalSales }),
                                 color = Color(0xFF15803d),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = designTokens.typography.bodyFontSize,
@@ -149,11 +157,19 @@ actual fun FullReportContent(
                                 textAlign = TextAlign.End
                             )
                             Text(
-                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.profit }),
+                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.totalInvestment }),
                                 color = Color(0xFF15803d),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = designTokens.typography.bodyFontSize,
                                 modifier = Modifier.weight(columnWeights.getOrElse(3) { 1f }),
+                                textAlign = TextAlign.End
+                            )
+                            Text(
+                                text = NumberFormatter.formatCurrency(productReports.sumOf { it.profit }),
+                                color = Color(0xFF15803d),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = designTokens.typography.bodyFontSize,
+                                modifier = Modifier.weight(columnWeights.getOrElse(4) { 1f }),
                                 textAlign = TextAlign.End
                             )
                         }

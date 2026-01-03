@@ -82,10 +82,11 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         )
 
     // Dynamic Data Mapping
-    val productHeaders = listOf("PRODUCTO", "VENTAS", "INVERSIÓN", "GANANCIA")
+    val productHeaders = listOf("PRODUCTO", "CANTIDAD", "VENTAS", "INVERSIÓN", "GANANCIA")
     val productRows = reportUIState.productReports.map { item ->
         listOf(
-            TableItem(text = item.productName, isBold = true),
+            TableItem(text = "${item.productName} ${item.measure}", isBold = true),
+            TableItem(text = item.quantitySold.toString(), textAlign = TextAlign.Center),
             TableItem(text = formatCurrency(item.totalSales), isBold = true),
             TableItem(text = formatCurrency(item.totalInvestment)),
             TableItem(text = formatCurrency(item.profit))
@@ -96,6 +97,12 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                 TableItem(
                     text = "Total",
                     isBold = true,
+                    color = Color(0xFF15803d)
+                ),
+                TableItem(
+                    text = reportUIState.productReports.sumOf { it.quantitySold }.toString(),
+                    isBold = true,
+                    textAlign = TextAlign.Center,
                     color = Color(0xFF15803d)
                 ),
                 TableItem(
@@ -183,6 +190,8 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                 headers = productHeaders,
                 rows = productRows.take(5), // Preview first 5
                 designTokens = designTokens,
+                columnWeights = listOf(2f, 1f, 1.5f, 1.5f, 1.5f),
+                headerAlignments = mapOf(1 to TextAlign.Center),
                 onViewAllClick = { reportViewModel.openFullReportUI(ReportType.PRODUCTS) }
             )
         }
@@ -205,7 +214,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     // Full Report Dialog Logic
     if (reportUIState.showFullReport != null) {
         val (headers, _, weights) = when (reportUIState.showFullReport) {
-            ReportType.PRODUCTS -> Triple(productHeaders, productRows, listOf(2f, 1f, 1f, 1f))
+            ReportType.PRODUCTS -> Triple(productHeaders, productRows, listOf(2f, 1f, 1.2f, 1.2f, 1.2f))
             ReportType.EXPENSES -> Triple(expenseHeaders, expenseRows, listOf(2.5f, 2f, 2f, 2f))
             null -> Triple(emptyList(), emptyList(), emptyList()) // Should not happen
         }
@@ -218,7 +227,8 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
                 designTokens = designTokens,
                 headers = headers,
                 columnWeights = weights,
-                headerAlignments = if (reportUIState.showFullReport == ReportType.EXPENSES) mapOf(2 to TextAlign.Center) else emptyMap()
+
+                headerAlignments = if (reportUIState.showFullReport == ReportType.EXPENSES) mapOf(2 to TextAlign.Center) else mapOf(1 to TextAlign.Center)
             )
         }
     }

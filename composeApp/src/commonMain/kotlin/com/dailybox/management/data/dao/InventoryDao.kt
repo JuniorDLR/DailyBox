@@ -1,5 +1,6 @@
 package com.dailybox.management.data.dao
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -77,6 +78,22 @@ interface InventoryDao {
         offset: Int,
         query: String?
     ): List<ProductWithStock>
+
+    @Transaction
+    @Query("""
+        SELECT p.* FROM products p
+        INNER JOIN (
+            SELECT id_product, SUM(quantity_unit_per_box) as total_qty 
+            FROM stocks 
+            GROUP BY id_product
+            HAVING total_qty > 0
+        ) s ON p.id_product = s.id_product
+        WHERE (:query IS NULL OR p.name LIKE '%' || :query || '%' OR p.measure LIKE '%' || :query || '%')
+        ORDER BY p.name ASC
+    """)
+    fun getStocksPagingSource(
+        query: String?
+    ): PagingSource<Int, ProductWithStock>
 
     @Transaction
     @Query("""

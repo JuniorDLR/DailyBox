@@ -16,18 +16,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyListState
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -53,21 +47,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
-import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
-import com.dailybox.management.presentation.route.model.AdjustStockRoute
-import com.dailybox.management.presentation.route.model.UpdateProductRoute
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.HandleProcessField
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabData
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.TabField
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.ActionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedCard
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedCardHeader
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedInfo
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedList
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedTabRow
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.TabShared
 import com.dailybox.management.presentation.route.shared.SharedSearchBar
@@ -106,38 +94,7 @@ fun InventoryBody(
     val productListState = rememberLazyListState()
     val stockListState = rememberLazyListState()
     
-    // Infinite Scroll for Products
-    LaunchedEffect(productListState) {
-        snapshotFlow { productListState.layoutInfo.visibleItemsInfo }
-            .map { it.lastOrNull()?.index ?: -1 }
-            .distinctUntilChanged()
-            .filter { index ->
-                val uiState = inventoryUIState.productUIState
-                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
-            }
-            .collect {
-                inventoryViewModel.loadNextProducts()
-            }
-    }
-
-    // Infinite Scroll for Stocks
-    LaunchedEffect(stockListState) {
-        snapshotFlow { stockListState.layoutInfo.visibleItemsInfo }
-            .map { it.lastOrNull()?.index ?: -1 }
-            .distinctUntilChanged()
-            .filter { index ->
-                val uiState = inventoryUIState.stockUiState
-                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
-            }
-            .collect {
-                inventoryViewModel.loadNextStocks()
-            }
-    }
-
     var expandedProductName by remember { mutableStateOf<String?>(null) }
-
-    val productUIState = inventoryUIState.productUIState
-    val stockUIState = inventoryUIState.stockUiState
 
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val selectedTab = inventoryUIState.tab
@@ -177,26 +134,20 @@ fun InventoryBody(
 
         when (selectedTab) {
             TabField.PRODUCT -> {
-                ProductContent(
-                    uiState = productUIState.uiState,
+                ProductListContent(
+                    inventoryViewModel = inventoryViewModel,
                     designTokens = designTokens,
-                    items = productUIState.items,
-                    isLoadingMore = productUIState.isLoading,
+                    mainViewModel = mainViewModel,
                     expandedProductName = expandedProductName,
                     onExpandChange = { expandedProductName = it },
-                    inventoryViewModel = inventoryViewModel,
-                    mainViewModel = mainViewModel,
                     productListState = productListState
                 )
             }
 
             TabField.STOCK -> {
-                StockContent(
-                    uiState = stockUIState.uiState,
-                    items = stockUIState.items,
-                    isLoadingMore = stockUIState.isLoading,
-                    designTokens = designTokens,
+                StockListContent(
                     inventoryViewModel = inventoryViewModel,
+                    designTokens = designTokens,
                     mainViewModel = mainViewModel,
                     stockListState = stockListState
                 )
@@ -205,123 +156,6 @@ fun InventoryBody(
     }
 }
 
-@Composable
-private fun StockContent(
-    designTokens: DesignTokens,
-    items: List<ProductWithStock>,
-    isLoadingMore: Boolean,
-    uiState: UiState,
-    mainViewModel: MainViewModel,
-    inventoryViewModel: InventoryViewModel,
-    stockListState: LazyListState
-) {
-    when (uiState) {
-        UiState.LOADING -> LoadingContent()
-        UiState.EMPTY -> EmptyContent(
-            designTokens = designTokens,
-            title = "No hay stock registrados aun."
-        )
-
-        UiState.SUCCESS -> {
-            SuccessStockContent(
-                items = items,
-                isLoadingMore = isLoadingMore,
-                mainViewModel = mainViewModel,
-                inventoryViewModel = inventoryViewModel,
-                designTokens = designTokens,
-                stockListState = stockListState
-            )
-        }
-
-        UiState.ERROR -> ErrorContent(
-            title = "Ocurrió un error al cargar los stocks.",
-            designTokens = designTokens
-        )
-    }
-
-}
-
-@Composable
-fun SuccessStockContent(
-    items: List<ProductWithStock>,
-    isLoadingMore: Boolean,
-    mainViewModel: MainViewModel,
-    inventoryViewModel: InventoryViewModel,
-    designTokens: DesignTokens,
-    stockListState: LazyListState
-) {
-    SharedList(
-        listState = stockListState,
-        items = items,
-        key = { it.product.idProduct },
-        itemContent = { item ->
-            val name = "${item.product.name} ${item.product.measure}"
-            StockCard(
-                onAdjustStock = {
-                    inventoryViewModel.enableUpdate(
-                        isUpdate = true,
-                        field = HandleProcessField.STOCK
-                    )
-                    mainViewModel.navigateTo(route = AdjustStockRoute(idStock = item.stock.first().idStock))
-                },
-                designTokens = designTokens,
-                name = name,
-                stockAvailable = item.stock.sumOf { it.quantityUnitPerBox }
-
-            )
-        },
-        footer = {
-            if (isLoadingMore) {
-                item {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    }
-                }
-            }
-        }
-    )
-}
-
-
-@Composable
-private fun ProductContent(
-    uiState: UiState,
-    designTokens: DesignTokens,
-    items: List<ProductWithUnits>,
-    isLoadingMore: Boolean,
-    expandedProductName: String?,
-    onExpandChange: (String?) -> Unit,
-    inventoryViewModel: InventoryViewModel,
-    mainViewModel: MainViewModel,
-    productListState: LazyListState
-) {
-    when (uiState) {
-        UiState.LOADING -> LoadingContent()
-        UiState.EMPTY -> EmptyContent(
-            designTokens = designTokens,
-            title = "No hay productos registrados aun."
-        )
-
-        UiState.SUCCESS -> SuccessProductContent(
-            items = items,
-            isLoadingMore = isLoadingMore,
-            designTokens = designTokens,
-            expandedProductName = expandedProductName,
-            onExpandChange = onExpandChange,
-            inventoryViewModel = inventoryViewModel,
-            mainViewModel = mainViewModel,
-            productListState = productListState
-        )
-
-        UiState.ERROR -> ErrorContent(
-            title = "Ocurrió un error al cargar los productos.",
-            designTokens = designTokens
-        )
-    }
-}
 
 @Composable
 fun LoadingContent() {
@@ -341,54 +175,6 @@ fun EmptyContent(
     EmptyFilter(
         title = title,
         designTokens = designTokens
-    )
-}
-
-@Composable
-private fun SuccessProductContent(
-    items: List<ProductWithUnits>,
-    isLoadingMore: Boolean,
-    designTokens: DesignTokens,
-    expandedProductName: String?,
-    onExpandChange: (String?) -> Unit,
-    inventoryViewModel: InventoryViewModel,
-    mainViewModel: MainViewModel,
-    productListState: LazyListState
-) {
-    SharedList(
-        listState = productListState,
-        items = items,
-        key = { it.product.idProduct },
-        itemContent = { item ->
-            val name = "${item.product.name}${item.product.measure}"
-
-            ProductCard(
-                designTokens = designTokens,
-                item = item,
-                inventoryViewModel = inventoryViewModel,
-                isExpanded = name == expandedProductName,
-                onDelete = {},
-                onEdit = {
-                    inventoryViewModel.enableUpdate(isUpdate = true, field = HandleProcessField.PRODUCT)
-                    mainViewModel.navigateTo(route = UpdateProductRoute(idProduct = item.product.idProduct))
-                },
-                onToggleExpanded = {
-                    onExpandChange(if (expandedProductName == name) null else name)
-                }
-            )
-        },
-        footer = {
-            if (isLoadingMore) {
-                item {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    }
-                }
-            }
-        }
     )
 }
 

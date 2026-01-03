@@ -36,6 +36,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class InventoryViewModel(
     private val productUseCase: ProductUseCase,
@@ -45,6 +50,24 @@ class InventoryViewModel(
 
     private val _inventoryUIState = MutableStateFlow(value = InventoryUIState())
     val inventoryUIState: StateFlow<InventoryUIState> = _inventoryUIState
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val productPagingFlow: Flow<PagingData<ProductWithUnits>> =
+        inventoryUIState.map { it.searchByName }
+            .distinctUntilChanged()
+            .flatMapLatest { query ->
+                productUseCase.getProductsPager(query.ifBlank { null }).flow
+            }
+            .cachedIn(viewModelScope)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val stockPagingFlow: Flow<PagingData<ProductWithStock>> =
+        inventoryUIState.map { it.searchByName }
+            .distinctUntilChanged()
+            .flatMapLatest { query ->
+                inventoryUseCase.getStocksPager(query.ifBlank { null }).flow
+            }
+            .cachedIn(viewModelScope)
 
 
 
@@ -56,10 +79,12 @@ class InventoryViewModel(
             initialValue = emptyList()
         )
 
+    private val searchQuery: Flow<String> = _inventoryUIState.map { it.stockUiState.onResultClick }
+
     val filteredProducts: StateFlow<List<ProductWithUnits>> = combine(
         allProducts,
-        _inventoryUIState.map { it.stockUiState.onResultClick }
-    ) { products, query ->
+        searchQuery
+    ) { products: List<ProductWithUnits>, query: String ->
         if (query.isBlank()) products
         else products.filter {
             it.product.name.contains(query, ignoreCase = true) ||
@@ -636,6 +661,10 @@ class InventoryViewModel(
                 tab = tab,
                 searchByName = "",
                 productUIState = inventoryUIState.productUIState.copy(
+                    isUpdate = false,
+                    idProduct = null,
+                    idUnitForUnity = null,
+                    idUnitForCase = null,
                     productFields = inventoryUIState.productUIState.productFields.copy(
                         productName = "",
                         productNameError = null,
@@ -650,6 +679,8 @@ class InventoryViewModel(
                     ), processState = ProcessState.Idle
                 ),
                 stockUiState = inventoryUIState.stockUiState.copy(
+                    isUpdate = false,
+                    idStock = 0L,
                     stockFields = inventoryUIState.stockUiState.stockFields.copy(
                         idProductError = null,
                         quantityUnitPerBox = "",

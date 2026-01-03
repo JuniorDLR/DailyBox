@@ -1,5 +1,6 @@
 package com.dailybox.management.data.repository
 
+import androidx.paging.PagingSource
 import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.entities.ProductEntity
 import com.dailybox.management.data.entities.UnitEntity
@@ -41,6 +42,10 @@ class ProductRepository(
         query: String?
     ): List<ProductWithUnits> {
         return productDao.getProductsManualPaged(limit, offset, query)
+    }
+
+    fun getProductsPagingSource(query: String?): PagingSource<Int, ProductWithUnits> {
+        return productDao.getProductsPagingSource(query)
     }
 
 }

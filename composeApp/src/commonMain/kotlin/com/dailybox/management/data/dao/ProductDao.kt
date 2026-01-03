@@ -1,5 +1,6 @@
 package com.dailybox.management.data.dao
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -84,4 +85,14 @@ interface ProductDao {
         offset: Int,
         query: String?
     ): List<ProductWithUnits>
+
+    @Transaction
+    @Query("""
+        SELECT * FROM products 
+        WHERE (:query IS NULL OR name LIKE '%' || :query || '%' OR measure LIKE '%' || :query || '%')
+        ORDER BY name ASC
+    """)
+    fun getProductsPagingSource(
+        query: String?
+    ): PagingSource<Int, ProductWithUnits>
 }

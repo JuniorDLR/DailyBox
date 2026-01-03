@@ -1,5 +1,6 @@
 package com.dailybox.management.data.repository
 
+import androidx.paging.PagingSource
 import com.dailybox.management.data.dao.InventoryDao
 import com.dailybox.management.data.entities.InventoryMovementEntity
 import com.dailybox.management.data.entities.StockEntity
@@ -44,6 +45,10 @@ class InventoryRepository(
         query: String?
     ): List<ProductWithStock> {
         return inventoryDao.getStocksManualPaged(limit, offset, query)
+    }
+
+    fun getStocksPagingSource(query: String?): PagingSource<Int, ProductWithStock> {
+        return inventoryDao.getStocksPagingSource(query)
     }
 
     suspend fun getMovementsPaginated(

@@ -1,5 +1,7 @@
 package com.dailybox.management.domain.inventory.usecase
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.data.repository.InventoryRepository
@@ -48,6 +50,17 @@ class InventoryUseCase(
         query: String?
     ): List<ProductWithStock> {
         return inventoryRepository.getStocksManualPaged(limit, offset, query)
+    }
+
+    fun getStocksPager(query: String?): Pager<Int, ProductWithStock> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                prefetchDistance = 5,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { inventoryRepository.getStocksPagingSource(query) }
+        )
     }
 
     suspend fun getMovementsPaginated(

@@ -1,5 +1,7 @@
 package com.dailybox.management.domain.product.usecase
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import com.dailybox.management.data.repository.ProductRepository
 import com.dailybox.management.domain.product.model.ProductModel
 import com.dailybox.management.domain.product.model.toEntity
@@ -39,6 +41,17 @@ class ProductUseCase(
         query: String?
     ): List<ProductWithUnits> {
         return productRepository.getProductsManualPaged(limit, offset, query)
+    }
+
+    fun getProductsPager(query: String?): Pager<Int, ProductWithUnits> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                prefetchDistance = 5,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { productRepository.getProductsPagingSource(query) }
+        )
     }
 
 }

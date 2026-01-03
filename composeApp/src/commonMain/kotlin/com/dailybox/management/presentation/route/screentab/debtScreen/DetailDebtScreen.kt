@@ -42,6 +42,10 @@ import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.modalDangerButtonBackground
 import com.dailybox.management.presentation.route.shared.ConfirmationDialog
 import com.dailybox.management.util.NumberFormatter
+import com.dailybox.management.util.ToastManager
+import com.dailybox.management.util.ToastDurationType
+import org.koin.compose.koinInject
+
 
 @Composable
 fun DetailDebtScreen(
@@ -50,13 +54,15 @@ fun DetailDebtScreen(
     windowSizeClass: WindowSizeClass,
     debtId: DetailDebt? = null
 ) {
+    val toastManager: ToastManager = koinInject()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = Modifier.fillMaxSize()) {
         DetailDebtBody(
             idDebt = debtId,
             onBackClick = onBackClick,
             debtViewModel = debtViewModel,
-            designTokens = designTokens
+            designTokens = designTokens,
+            toastManager = toastManager
         )
     }
 }
@@ -66,10 +72,22 @@ fun DetailDebtBody(
     debtViewModel: DebtViewModel,
     onBackClick: () -> Unit,
     designTokens: DesignTokens,
-    idDebt: DetailDebt? = null
+    idDebt: DetailDebt? = null,
+    toastManager: ToastManager
 ) {
     val debtUIState by debtViewModel.debtUIState.collectAsState()
     val isLoading = debtUIState.processState == ProcessState.Loading
+
+    val successMessage = debtUIState.successMessage
+    
+    if (successMessage != null) {
+        LaunchedEffect(successMessage) {
+              toastManager.showToast(
+                message = successMessage,
+                toastDurationType = ToastDurationType.SHORT
+            )
+        }
+    }
 
     LaunchedEffect(idDebt) {
         debtViewModel.restoreToField(idDebt = idDebt)
@@ -95,7 +113,7 @@ fun DetailDebtBody(
                             thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                         )
                         val displayedDebts = debtUIState.debtDetail.unpaidSales.items.take(10)
-                        
+
                         displayedDebts.forEachIndexed { index, item ->
                             TableRow(
                                 item = item,
@@ -110,7 +128,7 @@ fun DetailDebtBody(
                                 )
                             }
                         }
-                        
+
                         if (debtUIState.debtDetail.unpaidSales.items.size > 10) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -164,9 +182,9 @@ fun DetailDebtBody(
                             .height(height = 1.dp),
                         thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
                     )
-                    
+
                     val displayedContainers = debtUIState.debtDetail.containerDebts.take(10)
-                    
+
                     displayedContainers.forEachIndexed { index, item ->
                         ContainerTableRow(
                             item = item,
@@ -181,7 +199,7 @@ fun DetailDebtBody(
                             )
                         }
                     }
-                    
+
                     if (debtUIState.debtDetail.containerDebts.size > 10) {
                         Box(
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -279,14 +297,14 @@ fun DetailDebtBody(
             )
         }
     }
-    
+
     if (debtUIState.debtDetail.showFullHistory) {
-         FullDebtHistoryDialog(
-             debtViewModel = debtViewModel,
-             onDismiss = { debtViewModel.closeFullHistory() },
-             onPayClicked = { item -> debtViewModel.onPaySingleClicked(item) },
-             designTokens = designTokens
-         )
+        FullDebtHistoryDialog(
+            debtViewModel = debtViewModel,
+            onDismiss = { debtViewModel.closeFullHistory() },
+            onPayClicked = { item -> debtViewModel.onPaySingleClicked(item) },
+            designTokens = designTokens
+        )
     }
 
     if (debtUIState.debtDetail.showFullContainers) {
@@ -455,8 +473,8 @@ fun TableRow(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                }
-}
+            }
+        }
 
 
 

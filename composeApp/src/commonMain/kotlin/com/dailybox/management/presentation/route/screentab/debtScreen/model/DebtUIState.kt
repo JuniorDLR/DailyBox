@@ -13,7 +13,8 @@ data class DebtUIState(
     val debtsFields: DebtsFields = DebtsFields(),
     val isUpdate: Boolean = false,
     val debtorList: DebtorListState = DebtorListState(),
-    val debtDetail: DebtDetailState = DebtDetailState()
+    val debtDetail: DebtDetailState = DebtDetailState(),
+    val successMessage: String? = null
 )
 
 data class DebtorListState(

@@ -570,6 +570,7 @@ class DebtViewModel(
                 }
                 clearDebtFields()
                 resetDebtorPagination()
+                showSuccessMessage(if (isUpdate) "Moroso actualizado" else "Moroso agregado")
                 onSuccess()
 
             } catch (e: Exception) {
@@ -599,6 +600,7 @@ class DebtViewModel(
                 // Refresh data
                 resetUnpaidSalesPagination()
                 resetPaidSalesPagination()
+                showSuccessMessage("Deuda pagada exitosamente")
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -614,6 +616,7 @@ class DebtViewModel(
                 // Refresh data
                 resetUnpaidSalesPagination()
                 resetPaidSalesPagination()
+                showSuccessMessage("Todas las deudas activas pagadas")
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -652,6 +655,7 @@ class DebtViewModel(
             try {
                 debtUseCase.markContainerAsReturned(containerId)
                 showDialog(HandledButtonDebt.DISMISS)
+                showSuccessMessage("Envase devuelto exitosamente")
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -672,5 +676,17 @@ class DebtViewModel(
 
     fun closeFullContainers() {
         _debtUIState.update { it.copy(debtDetail = it.debtDetail.copy(showFullContainers = false)) }
+    }
+
+    private fun showSuccessMessage(message: String, durationMillis: Long = 2000) {
+        viewModelScope.launch {
+            _debtUIState.update { state ->
+                state.copy(successMessage = message)
+            }
+            delay(timeMillis = durationMillis)
+            _debtUIState.update { state ->
+                state.copy(successMessage = null)
+            }
+        }
     }
 }

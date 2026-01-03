@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -60,6 +61,10 @@ import dailybox.composeapp.generated.resources.ic_check
 import dailybox.composeapp.generated.resources.ic_debt
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.size
+import com.dailybox.management.util.ToastManager
+import com.dailybox.management.util.ToastDurationType
+import org.koin.compose.koinInject
+
 
 
 @Composable
@@ -69,13 +74,15 @@ fun DebtScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
 ) {
+    val toastManager: ToastManager = koinInject()
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     Box(modifier = modifier) {
         DebtBody(
             debtViewModel = debtViewModel,
             mainViewModel = mainViewModel,
             designTokens = designTokens,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
+            toastManager = toastManager
         )
     }
 
@@ -87,7 +94,8 @@ fun DebtBody(
     debtViewModel: DebtViewModel,
     mainViewModel: MainViewModel,
     designTokens: DesignTokens,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    toastManager: ToastManager
 ) {
 
     val debtUIState by debtViewModel.debtUIState.collectAsState()
@@ -95,6 +103,17 @@ fun DebtBody(
     val isLoading = debtUIState.processState == ProcessState.Loading
     val isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium || 
                    windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
+
+    if (debtUIState.successMessage != null) {
+        val successMessage = debtUIState.successMessage
+        LaunchedEffect(successMessage) {
+            toastManager.showToast(
+                message = successMessage!!,
+                toastDurationType = ToastDurationType.SHORT
+            )
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()

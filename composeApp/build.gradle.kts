@@ -40,6 +40,8 @@ kotlin {
             implementation(libs.koin.android)
             //splash
             implementation(libs.androidx.core.splashscreen)
+            implementation(libs.androidx.paging.runtime)
+            implementation(libs.androidx.paging.compose)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -59,10 +61,12 @@ kotlin {
             implementation(compose.components.resources)
             implementation(libs.kotlinx.datetime)
             implementation(libs.room.runtime)
+            implementation(libs.room.paging)
             implementation(libs.sqlite.bundled)
             implementation(libs.datastore)
             implementation(libs.datastore.preference)
             implementation(libs.sha2)
+            implementation(libs.androidx.paging.common)
 
 
         }

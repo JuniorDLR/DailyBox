@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,18 +41,11 @@ import com.dailybox.management.presentation.route.screentab.salesScreen.model.Fi
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SelectedChipSales
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.shared.CustomOutlinedTextField
-import com.dailybox.management.presentation.route.shared.InfoCard
-import com.dailybox.management.presentation.route.shared.InfoCardData
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.route.shared.TextFieldData
 import com.dailybox.management.presentation.route.mainScreen.MainViewModel
-import com.dailybox.management.presentation.route.model.DetailSalesRoute
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.ErrorContent
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.shared.ChipDesign
-import com.dailybox.management.presentation.route.shared.SelectedCard
 import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -65,11 +56,6 @@ import dailybox.composeapp.generated.resources.ic_all
 import dailybox.composeapp.generated.resources.ic_calendar
 import dailybox.composeapp.generated.resources.ic_contado
 import dailybox.composeapp.generated.resources.ic_credit_card
-import dailybox.composeapp.generated.resources.ic_sales
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.painterResource
 
 
@@ -99,22 +85,7 @@ fun SalesBody(
 ) {
 
     val salesUIState by salesViewModel.salesUIState.collectAsState()
-    val lazyListState = rememberLazyListState()
 
-    LaunchedEffect(salesUIState.items.size) {
-        snapshotFlow { 
-            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
-        }
-        .distinctUntilChanged()
-        .collect { lastVisibleIndex ->
-            if (lastVisibleIndex == salesUIState.items.size - 1 && 
-                !salesUIState.endReached && 
-                !salesUIState.isLoading && 
-                salesUIState.items.isNotEmpty()) {
-                salesViewModel.loadNextItems()
-            }
-        }
-    }
 
     val listChip = listOf(
         TabItemShared(
@@ -152,109 +123,37 @@ fun SalesBody(
         ),
     )
 
-    LazyColumn(
-        state = lazyListState,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(all = designTokens.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        item {
-            SharedCardDesign(
-                modifier = Modifier.fillMaxWidth(),
-                designTokens = designTokens
+    SalesListContent(
+        salesViewModel = salesViewModel,
+        mainViewModel = mainViewModel,
+        designTokens = designTokens,
+        headerContent = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = designTokens.spacing.verticalItemSpacing),
+                verticalArrangement = Arrangement.spacedBy(designTokens.spacing.verticalItemSpacing)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = designTokens.spacing.cardPadding)
-                ) {
-                    SectionDateSales(
-                        designTokens = designTokens,
-                        salesUIState = salesUIState,
-                        salesViewModel = salesViewModel
-                    )
-                }
+                SharedCardDesign(
+                     modifier = Modifier.fillMaxWidth(),
+                     designTokens = designTokens
+                 ) {
+                     Box(
+                         modifier = Modifier
+                             .fillMaxWidth()
+                             .padding(horizontal = designTokens.spacing.cardPadding)
+                     ) {
+                         SectionDateSales(
+                             designTokens = designTokens,
+                             salesUIState = salesUIState,
+                             salesViewModel = salesViewModel
+                         )
+                     }
+                 }
+                 ItemSalesTab(listChip, designTokens)
             }
         }
-
-        item {
-            ItemSalesTab(listChip, designTokens)
-        }
-
-        if (salesUIState.items.isEmpty() && salesUIState.isLoading) {
-            item {
-                LoadingContent()
-            }
-        } else if (salesUIState.error != null) {
-            item {
-                ErrorContent(
-                    title = salesUIState.error ?: "Ocurrió un error al cargar las ventas.",
-                    designTokens = designTokens
-                )
-            }
-        } else if (salesUIState.items.isEmpty() && !salesUIState.isLoading) {
-            item {
-                EmptyContent(
-                    designTokens = designTokens,
-                    title = if (salesUIState.fromDate.isNotEmpty()) "No hay ventas en el rango de fechas seleccionado." else "No hay ventas registradas aún."
-                )
-            }
-        } else {
-            items(
-                items = salesUIState.items,
-                key = { it.sale.id }
-            ) { saleWithClient ->
-                val sale = saleWithClient.sale
-                val firstName = saleWithClient.clientFirstName ?: ""
-                val lastName = saleWithClient.clientLastName ?: ""
-                val fullName = if (sale.isCredit) {
-                    "$firstName $lastName".trim()
-                } else null
-
-                val cardData = InfoCardData(
-                    id = sale.id,
-                    title = formatCordobas(sale.totalSale),
-                    badgeText = if (sale.isCredit) "Crédito" else "Contado",
-                    label = "Fecha:",
-                    value = DateUtils.formatDateTimeSpanish(sale.saleDate),
-                    extraValue = fullName,
-                    iconRes = Res.drawable.ic_sales,
-                    selectedCard = SelectedCard.SALE,
-                    isActiveDebts = false
-                )
-
-                InfoCard(
-                    data = cardData,
-                    onDoubleTap = {
-                        cardData.id?.let { id ->
-                            mainViewModel.navigateTo(
-                                route = DetailSalesRoute(idSale = id)
-                            )
-                        }
-                    },
-                    designTokens = designTokens
-                )
-            }
-
-            if (salesUIState.isLoading && salesUIState.items.isNotEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(designTokens.spacing.cardPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        androidx.compose.material3.CircularProgressIndicator(
-                            color = splashBackground
-                        )
-                    }
-                }
-            }
-        }
-    }
+    )
 }
 
 

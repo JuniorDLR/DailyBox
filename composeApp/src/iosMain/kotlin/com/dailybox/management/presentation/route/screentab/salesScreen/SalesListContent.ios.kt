@@ -1,0 +1,144 @@
+package com.dailybox.management.presentation.route.screentab.salesScreen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.dailybox.management.presentation.route.mainScreen.MainViewModel
+import com.dailybox.management.presentation.route.model.DetailSalesRoute
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.ErrorContent
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.LoadingContent
+import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
+import com.dailybox.management.presentation.route.shared.InfoCard
+import com.dailybox.management.presentation.route.shared.InfoCardData
+import com.dailybox.management.presentation.route.shared.SelectedCard
+import com.dailybox.management.presentation.theme.DesignTokens
+import com.dailybox.management.presentation.theme.splashBackground
+import com.dailybox.management.util.DateUtils
+import dailybox.composeapp.generated.resources.Res
+import dailybox.composeapp.generated.resources.ic_sales
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+@Composable
+actual fun SalesListContent(
+    salesViewModel: SalesViewModel,
+    mainViewModel: MainViewModel,
+    designTokens: DesignTokens,
+    headerContent: @Composable () -> Unit
+) {
+    val salesUIState by salesViewModel.salesUIState.collectAsState()
+    val lazyListState = rememberLazyListState()
+
+    LaunchedEffect(salesUIState.items.size) {
+        snapshotFlow { 
+            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
+        }
+        .distinctUntilChanged()
+        .collect { lastVisibleIndex ->
+            if (lastVisibleIndex == salesUIState.items.size - 1 && 
+                !salesUIState.endReached && 
+                !salesUIState.isLoading && 
+                salesUIState.items.isNotEmpty()) {
+                salesViewModel.loadNextItems()
+            }
+        }
+    }
+
+    LazyColumn(
+        state = lazyListState,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(all = designTokens.spacing.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        item {
+            headerContent()
+        }
+
+        if (salesUIState.items.isEmpty() && salesUIState.isLoading) {
+            item {
+                LoadingContent()
+            }
+        } else if (salesUIState.error != null) {
+            item {
+                ErrorContent(
+                    title = salesUIState.error ?: "Ocurrió un error al cargar las ventas.",
+                    designTokens = designTokens
+                )
+            }
+        } else if (salesUIState.items.isEmpty() && !salesUIState.isLoading) {
+            item {
+                EmptyContent(
+                    designTokens = designTokens,
+                    title = if (salesUIState.fromDate.isNotEmpty()) "No hay ventas en el rango de fechas seleccionado." else "No hay ventas registradas aún."
+                )
+            }
+        } else {
+            items(
+                items = salesUIState.items,
+                key = { it.sale.id }
+            ) { saleWithClient ->
+                val sale = saleWithClient.sale
+                val firstName = saleWithClient.clientFirstName ?: ""
+                val lastName = saleWithClient.clientLastName ?: ""
+                val fullName = if (sale.isCredit) {
+                    "$firstName $lastName".trim()
+                } else null
+
+                val cardData = InfoCardData(
+                    id = sale.id,
+                    title = formatCordobas(sale.totalSale),
+                    badgeText = if (sale.isCredit) "Crédito" else "Contado",
+                    label = "Fecha:",
+                    value = DateUtils.formatDateTimeSpanish(sale.saleDate),
+                    extraValue = fullName,
+                    iconRes = Res.drawable.ic_sales,
+                    selectedCard = SelectedCard.SALE,
+                    isActiveDebts = false
+                )
+
+                InfoCard(
+                    data = cardData,
+                    onDoubleTap = {
+                        cardData.id?.let { id ->
+                            mainViewModel.navigateTo(
+                                route = DetailSalesRoute(idSale = id)
+                            )
+                        }
+                    },
+                    designTokens = designTokens
+                )
+            }
+
+            if (salesUIState.isLoading && salesUIState.items.isNotEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(designTokens.spacing.cardPadding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = splashBackground
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

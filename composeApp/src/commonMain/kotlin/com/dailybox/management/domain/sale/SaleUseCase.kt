@@ -87,4 +87,21 @@ class SaleUseCase(
         limit: Int,
         offset: Int
     ) = salesRepository.getPaidCreditSalesPaged(debtorId, limit, offset)
+
+    fun getSalesPager(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?
+    ): androidx.paging.Pager<Int, SaleWithClient> {
+        return androidx.paging.Pager(
+            config = androidx.paging.PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                salesRepository.getSalesPagingSource(fromDate, toDate, isCredit)
+            }
+        )
+    }
 }

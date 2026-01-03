@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.ProductWithUnits
+import com.dailybox.management.data.relations.SaleWithClient
 import com.dailybox.management.domain.inventory.usecase.InventoryUseCase
 import com.dailybox.management.domain.sale.SaleModel
 import com.dailybox.management.domain.sale.SaleUseCase
@@ -32,6 +33,11 @@ import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.util.DateUtils
 import com.dailybox.management.util.DefaultPaginator
 
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+
 class SalesViewModel(
     private val saleUseCase: SaleUseCase,
     private val inventoryUseCase: InventoryUseCase,
@@ -53,6 +59,36 @@ class SalesViewModel(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = Pair("", "")
     )
+    
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val salesPagingFlow: Flow<PagingData<SaleWithClient>> = combine(
+        dateFilter,
+        salesUIState.map { it.selectedChipSales }.distinctUntilChanged()
+    ) { dates, chip ->
+        val fromDateLocalDateTime: LocalDateTime? = dates.first.takeIf { it.isNotBlank() }
+            ?.let { DateUtils.parseSpanishDateToLocalDateTime(it) }
+        val toDateLocalDateTime: LocalDateTime? = dates.second.takeIf { it.isNotBlank() }
+            ?.let {
+                DateUtils.parseSpanishDateToLocalDateTime(it)?.let { start ->
+                    DateUtils.getEndOfDay(start)
+                }
+            }
+
+        val isCredit = when (chip) {
+            SelectedChipSales.ALL -> null
+            SelectedChipSales.CASH -> false
+            SelectedChipSales.CREDIT -> true
+        }
+
+        val (finalFromDate, finalToDate) = if (fromDateLocalDateTime != null && toDateLocalDateTime != null) {
+            Pair(fromDateLocalDateTime, toDateLocalDateTime)
+        } else {
+            DateUtils.getTodayRange()
+        }
+
+        saleUseCase.getSalesPager(finalFromDate, finalToDate, isCredit).flow
+    }.flatMapLatest { it }
+    .cachedIn(viewModelScope)
 
     private val paginator = DefaultPaginator(
         initialKey = 0,
@@ -209,7 +245,7 @@ class SalesViewModel(
 
     init {
         viewModelScope.launch {
-            // Reaccionamos a cambios en filtros reiniciando la paginación
+            // Reaccionamos a cambios en filtros reiniciando la paginación manual para iOS
             combine(
                 dateFilter,
                 salesUIState.map { it.selectedChipSales }.distinctUntilChanged()

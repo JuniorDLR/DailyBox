@@ -257,4 +257,21 @@ ORDER BY d.first_name, d.last_name;
         offset: Int
     ): List<SalesEntity>
 
+    @Query(
+        """
+        SELECT s.*, d.first_name as clientFirstName, d.last_name as clientLastName 
+        FROM sales s
+        LEFT JOIN debtor d ON s.id_debtor = d.id_debtor
+        WHERE (:fromDate IS NULL OR s.sale_date >= :fromDate)
+        AND (:toDate IS NULL OR s.sale_date <= :toDate)
+        AND (:isCredit IS NULL OR s.is_credit = :isCredit)
+        ORDER BY s.sale_date DESC
+    """
+    )
+    fun getSalesPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?
+    ): androidx.paging.PagingSource<Int, SaleWithClient>
+
 }

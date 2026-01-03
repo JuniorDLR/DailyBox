@@ -176,8 +176,8 @@ class SalesRepository(
 
 
     fun getDailySalesSummary(date: LocalDateTime): Flow<DailySalesSummary> {
-        val fromDate = LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0)
-        val toDate = LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
+        val fromDate = LocalDateTime(date.year, date.month, date.day, 0, 0, 0)
+        val toDate = LocalDateTime(date.year, date.month, date.day, 23, 59, 59, 999_999_999)
         return saleDao.getSalesSummaryByDateRange(fromDate = fromDate, toDate = toDate)
     }
 
@@ -341,5 +341,13 @@ class SalesRepository(
         offset: Int
     ): List<SaleWithClient> {
         return saleDao.getSalesManualPaged(fromDate, toDate, isCredit, limit, offset)
+    }
+
+    fun getSalesPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        isCredit: Boolean?
+    ): androidx.paging.PagingSource<Int, SaleWithClient> {
+        return saleDao.getSalesPagingSource(fromDate, toDate, isCredit)
     }
 }

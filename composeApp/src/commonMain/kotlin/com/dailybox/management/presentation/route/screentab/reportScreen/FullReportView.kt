@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -28,23 +27,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.presentation.route.screentab.reportScreen.model.ReportType
-import com.dailybox.management.presentation.route.shared.TableItem
+import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.containerColorCard
 import com.dailybox.management.presentation.theme.modalTitleColor
 import com.dailybox.management.presentation.theme.tableBorderColor
 import com.dailybox.management.presentation.theme.tableHeaderTextColor
-import com.dailybox.management.presentation.theme.tableRowTextColor
 
 @Composable
 fun FullReportView(
     type: ReportType,
+    reportViewModel: ReportViewModel,
     onDismiss: () -> Unit,
     designTokens: DesignTokens,
     headers: List<String>,
-    rows: List<List<TableItem>>,
     columnWeights: List<Float>,
-    headerAlignments: Map<Int, TextAlign> = emptyMap() // New parameter
+    headerAlignments: Map<Int, TextAlign> = emptyMap()
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -122,36 +120,23 @@ fun FullReportView(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                // Scrollable List
-                LazyColumn(
+                FullReportContent(
+                    type = type,
+                    reportViewModel = reportViewModel,
+                    designTokens = designTokens,
                     modifier = Modifier.weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(rows.size) { rowIndex ->
-                        val rowItems = rows[rowIndex]
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            rowItems.forEachIndexed { index, item ->
-                                Text(
-                                    text = item.text,
-                                    color = item.color ?: tableRowTextColor,
-                                    fontWeight = if (item.isBold) FontWeight.Bold else FontWeight.Normal,
-                                    fontSize = designTokens.typography.bodyFontSize,
-                                    modifier = Modifier.weight(columnWeights.getOrElse(index) { 1f }),
-                                    textAlign = item.textAlign ?: if (index == 0) TextAlign.Start else TextAlign.End
-                                )
-                            }
-                        }
-                        HorizontalDivider(
-                            color = tableBorderColor.copy(alpha = 0.5f),
-                            thickness = 0.5.dp,
-                            modifier = Modifier.padding(top = 12.dp)
-                        )
-                    }
-                }
+                    columnWeights = columnWeights
+                )
             }
         }
     }
 }
+
+@Composable
+expect fun FullReportContent(
+    type: ReportType,
+    reportViewModel: ReportViewModel,
+    designTokens: DesignTokens,
+    columnWeights: List<Float>,
+    modifier: Modifier = Modifier
+)

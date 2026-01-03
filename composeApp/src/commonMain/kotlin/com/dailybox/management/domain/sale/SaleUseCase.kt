@@ -137,4 +137,29 @@ class SaleUseCase(
             }
         )
     }
+
+    suspend fun getProductReportsManualPaged(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime,
+        limit: Int,
+        offset: Int
+    ): List<ProductReportSummary> {
+        return salesRepository.getProductReportsManualPaged(fromDate, toDate, limit, offset)
+    }
+
+    fun getProductReportsPager(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime
+    ): Pager<Int, ProductReportSummary> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                salesRepository.getProductReportsPagingSource(fromDate, toDate)
+            }
+        )
+    }
 }

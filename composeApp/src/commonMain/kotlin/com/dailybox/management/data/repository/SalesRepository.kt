@@ -364,4 +364,20 @@ class SalesRepository(
     ): PagingSource<Int, DebtDetailModel> {
         return saleDao.getPaidCreditSalesPagingSource(debtorId)
     }
+
+    suspend fun getProductReportsManualPaged(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime,
+        limit: Int,
+        offset: Int
+    ): List<ProductReportSummary> {
+        return saleDao.getProductReportsManualPaged(fromDate, toDate, limit, offset)
+    }
+
+    fun getProductReportsPagingSource(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime
+    ): PagingSource<Int, ProductReportSummary> {
+        return saleDao.getProductReportsPagingSource(fromDate, toDate)
+    }
 }

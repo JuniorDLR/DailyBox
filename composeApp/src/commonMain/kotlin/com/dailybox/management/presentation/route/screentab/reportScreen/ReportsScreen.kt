@@ -204,7 +204,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
 
     // Full Report Dialog Logic
     if (reportUIState.showFullReport != null) {
-        val (headers, rows, weights) = when (reportUIState.showFullReport) {
+        val (headers, _, weights) = when (reportUIState.showFullReport) {
             ReportType.PRODUCTS -> Triple(productHeaders, productRows, listOf(2f, 1f, 1f, 1f))
             ReportType.EXPENSES -> Triple(expenseHeaders, expenseRows, listOf(2.5f, 2f, 2f, 2f))
             null -> Triple(emptyList(), emptyList(), emptyList()) // Should not happen
@@ -213,10 +213,10 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
         key(reportUIState.showFullReport) {
             FullReportView(
                 type = reportUIState.showFullReport!!,
+                reportViewModel = reportViewModel,
                 onDismiss = { reportViewModel.dismissFullReportUI() },
                 designTokens = designTokens,
                 headers = headers,
-                rows = rows,
                 columnWeights = weights,
                 headerAlignments = if (reportUIState.showFullReport == ReportType.EXPENSES) mapOf(2 to TextAlign.Center) else emptyMap()
             )

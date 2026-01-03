@@ -61,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
@@ -101,6 +100,8 @@ import com.dailybox.management.presentation.theme.fabBackground
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.navItemActiveColor
 import com.dailybox.management.presentation.theme.navItemInactiveColor
+import com.dailybox.management.util.DeviceConfiguration
+import com.dailybox.management.presentation.theme.AppDesign
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dashboard
 import dailybox.composeapp.generated.resources.ic_debt
@@ -138,16 +139,24 @@ fun MainScreen(
     val visibleDialog by mainViewModel.visibleDialog.collectAsState()
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
-    val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
-    LaunchedEffect(sessionState) {
-        when (sessionState) {
-            is SessionState.LoggedIn -> {}
-            is SessionState.LoggedOut -> {
-                mainViewModel.navigateTo(route = AppScreen.Login.route)
-            }
-            is SessionState.LoggedLoading -> {}
-        }
+
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val designTokens = if (deviceConfiguration == DeviceConfiguration.MOBILE_LANDSCAPE) {
+        AppDesign.Compact
+    } else {
+        getAppDesignTokens(windowSizeClass = windowSizeClass)
     }
+
+    val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
+//    LaunchedEffect(sessionState) {
+//        when (sessionState) {
+//            is SessionState.LoggedIn -> {}
+//            is SessionState.LoggedOut -> {
+//                mainViewModel.navigateTo(route = AppScreen.Login.route)
+//            }
+//            is SessionState.LoggedLoading -> {}
+//        }
+//    }
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -172,7 +181,8 @@ fun MainScreen(
             dashboardViewModel = dashboardViewModel,
             salesViewModel = salesViewModel,
             reportViewModel = reportViewModel,
-            profileViewModel = profileViewModel
+            profileViewModel = profileViewModel,
+            designTokens = designTokens
         )
     } else {
         ExpandedLayout(
@@ -187,7 +197,8 @@ fun MainScreen(
             dashboardViewModel = dashboardViewModel,
             salesViewModel = salesViewModel,
             reportViewModel = reportViewModel,
-            profileViewModel = profileViewModel
+            profileViewModel = profileViewModel,
+            designTokens = designTokens
         )
     }
 
@@ -232,9 +243,9 @@ fun CompactLayout(
     dashboardViewModel: DashboardViewModel,
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
-    profileViewModel: ProfileViewModel
+    profileViewModel: ProfileViewModel,
+    designTokens: DesignTokens
 ) {
-    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -246,7 +257,7 @@ fun CompactLayout(
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
                 navigationTo = navigateTo,
-                windowSizeClass = windowSizeClass
+                designTokens = designTokens
             )
         },
         bottomBar = {
@@ -299,7 +310,8 @@ fun CompactLayout(
             profileViewModel = profileViewModel,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            designTokens = designTokens
         )
     }
 }
@@ -321,9 +333,8 @@ fun ExpandedLayout(
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
     profileViewModel: ProfileViewModel,
+    designTokens: DesignTokens
 ) {
-
-    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     var expanded by remember { mutableStateOf(value = false) }
     val showLine = when (mainUIState.selectedTab) {
         DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
@@ -350,7 +361,8 @@ fun ExpandedLayout(
                 modifier = Modifier
                     .windowInsetsPadding(insets = WindowInsets.safeDrawing)
                     .weight(weight = 1f)
-                    .fillMaxHeight()
+                    .fillMaxHeight(),
+                designTokens = designTokens
             )
             NavigationSideBar(
                 designTokens = designTokens,
@@ -554,19 +566,15 @@ fun NavigationSideBar(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(state = scrollState),
-            verticalArrangement = Arrangement.spacedBy(space = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(space = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             navItems.forEach { item ->
                 val isSelected = mainUIState.selectedTab == item.tab
                 NavigationRailItem(
                     modifier = Modifier
-                        .bringIntoViewRequester(
-                            bringIntoViewRequester = requesters
-                                .getValue(
-                                    key = item.tab
-                                )
-                        ),
+                        .bringIntoViewRequester(bringIntoViewRequester = requesters
+                                .getValue(key = item.tab)),
                     selected = isSelected,
                     onClick = {
                         onTabSelected(item.tab)
@@ -588,7 +596,6 @@ fun NavigationSideBar(
                             modifier = Modifier.fillMaxWidth()
                         )
                     },
-                    alwaysShowLabel = isSelected,
                     colors = navBarItemColors
                 )
             }
@@ -609,7 +616,8 @@ fun MainContent(
     dashboardViewModel: DashboardViewModel,
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
-    profileViewModel: ProfileViewModel
+    profileViewModel: ProfileViewModel,
+    designTokens: DesignTokens
 ) {
     when (selectedTab) {
         DEBT -> DebtScreen(
@@ -621,8 +629,8 @@ fun MainContent(
 
         DASHBOARD -> DashboardScreen(
             modifier = modifier,
-            windowSizeClass = windowSizeClass,
-            dashboardViewModel = dashboardViewModel
+            dashboardViewModel = dashboardViewModel,
+            designTokens = designTokens
         )
         INVENTORY -> InventoryScreen(
             modifier = modifier,

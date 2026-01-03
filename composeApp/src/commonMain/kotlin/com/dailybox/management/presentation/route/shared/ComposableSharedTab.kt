@@ -87,7 +87,6 @@ import com.dailybox.management.presentation.theme.bottomNavBackground
 import com.dailybox.management.presentation.theme.containerColorCard
 import com.dailybox.management.presentation.theme.fabBackground
 import com.dailybox.management.presentation.theme.fabTextColor
-import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.navItemActiveColor
 import com.dailybox.management.presentation.theme.navItemInactiveColor
@@ -702,10 +701,9 @@ fun MainTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     navigationTo: (String) -> Unit,
     mainViewModel: MainViewModel,
-    windowSizeClass: WindowSizeClass,
-    debtViewModel: DebtViewModel
+    debtViewModel: DebtViewModel,
+    designTokens: DesignTokens
 ) {
-    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val title = when (selectedTab) {
         DASHBOARD -> "Dashboard"
         INVENTORY -> "Inventario"

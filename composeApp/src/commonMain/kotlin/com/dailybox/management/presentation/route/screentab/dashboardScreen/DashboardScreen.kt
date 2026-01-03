@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,6 @@ import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.dashboardCardBrush
-import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.inputIconErrorColor
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.splashBackground
@@ -50,10 +48,9 @@ import com.dailybox.management.domain.debt.model.DebtorSummary
 @Composable
 fun DashboardScreen(
     modifier: Modifier,
-    windowSizeClass: WindowSizeClass,
-    dashboardViewModel: DashboardViewModel
+    dashboardViewModel: DashboardViewModel,
+    designTokens: DesignTokens
 ) {
-    val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val uiState by dashboardViewModel.uiState.collectAsState()
     
     Box(modifier = modifier) {

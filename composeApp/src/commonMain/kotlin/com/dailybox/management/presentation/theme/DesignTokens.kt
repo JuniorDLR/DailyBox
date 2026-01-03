@@ -62,7 +62,8 @@ object AppDesign {
             iconCardSize = 30.dp,
             sizeBox = 45.dp,
             iconItemSize = 20.dp
-        )
+        ),
+        isWide = false
     )
 
     val Medium = DesignTokens(
@@ -108,7 +109,8 @@ object AppDesign {
             shapeRoundedBoxExpanded = 15.dp,
             sizeBox = 48.dp,
             iconItemSize = 24.dp
-        )
+        ),
+        isWide = true
     )
 
     val Expanded = DesignTokens(
@@ -154,7 +156,8 @@ object AppDesign {
             shapeRoundedBoxExpanded = 18.dp,
             sizeBox = 51.dp,
             iconItemSize = 28.dp
-        )
+        ),
+        isWide = true
     )
 }
 
@@ -207,5 +210,6 @@ data class ComponentTokens(
 data class DesignTokens(
     val spacing: SpacingTokens,
     val typography: TypographyTokens,
-    val components: ComponentTokens
+    val components: ComponentTokens,
+    val isWide: Boolean
 )

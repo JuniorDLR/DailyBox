@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.util.DateUtils
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SharedImage
@@ -47,6 +50,7 @@ import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.screentab.salesScreen.model.SaleField
 import com.dailybox.management.presentation.route.shared.ChipDesign
 import com.dailybox.management.presentation.route.shared.TabItemShared
+import com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesUIState
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
@@ -135,22 +139,27 @@ fun SalesBody(
                 verticalArrangement = Arrangement.spacedBy(designTokens.spacing.verticalItemSpacing)
             ) {
                 SharedCardDesign(
-                     modifier = Modifier.fillMaxWidth(),
-                     designTokens = designTokens
-                 ) {
-                     Box(
-                         modifier = Modifier
-                             .fillMaxWidth()
-                             .padding(horizontal = designTokens.spacing.cardPadding)
-                     ) {
-                         SectionDateSales(
-                             designTokens = designTokens,
-                             salesUIState = salesUIState,
-                             salesViewModel = salesViewModel
-                         )
-                     }
-                 }
-                 ItemSalesTab(listChip, designTokens)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let {
+                            if (designTokens.isWide) it.widthIn(max = 600.dp)
+                                .align(Alignment.CenterHorizontally) else it
+                        },
+                    designTokens = designTokens
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = designTokens.spacing.cardPadding)
+                    ) {
+                        SectionDateSales(
+                            designTokens = designTokens,
+                            salesUIState = salesUIState,
+                            salesViewModel = salesViewModel
+                        )
+                    }
+                }
+                ItemSalesTab(listChip, designTokens)
             }
         }
     )
@@ -161,7 +170,7 @@ fun SalesBody(
 @Composable
 fun SectionDateSales(
     designTokens: DesignTokens,
-    salesUIState: com.dailybox.management.presentation.route.screentab.salesScreen.model.SalesUIState,
+    salesUIState: SalesUIState,
     salesViewModel: SalesViewModel
 ) {
     var showDatePicker by rememberSaveable { mutableStateOf(value = false) }
@@ -246,45 +255,32 @@ fun SectionDateSales(
                 )
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
-        ) {
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.weight(weight = 1f),
-                    value = salesUIState.fromDate,
-                    text = "Desde",
-                    placeholder = "dd/mm/aaaa",
-                    isLoading = false,
-                    isFilterMovement = true,
-                    warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens,
-                    onValueChange = {},
-                    onClick = {
-                        editingField = FilterSaleField.FROM_DATE
-                        showDatePicker = true
-                    }
-                )
-            )
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.weight(weight = 1f),
-                    value = salesUIState.toDate,
-                    text = "Hasta",
-                    placeholder = "dd/mm/aaaa",
-                    isFilterMovement = true,
-                    warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens,
-                    onValueChange = {},
-                    onClick = {
-                        editingField = FilterSaleField.TO_DATE
-                        showDatePicker = true
-                    },
-                )
-            )
+        if (designTokens.isWide) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+            ) {
+                DateFields(
+                    salesUIState = salesUIState,
+                    designTokens = designTokens
+                ) { field ->
+                    editingField = field
+                    showDatePicker = true
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+            ) {
+                DateFields(
+                    salesUIState = salesUIState,
+                    designTokens = designTokens
+                ) { field ->
+                    editingField = field
+                    showDatePicker = true
+                }
+            }
         }
     }
 
@@ -394,19 +390,94 @@ fun SectionDateSales(
 
 @Composable
 fun ItemSalesTab(listChip: List<TabItemShared>, designTokens: DesignTokens) {
-    LazyRow(
+    Box(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        contentAlignment = if (designTokens.isWide) Alignment.Center else Alignment.CenterStart
     ) {
-        items(items = listChip, key = { it.textTab }) {
-            ChipDesign(
-                selected = it.isSelected,
-                label = it.textTab,
-                onClick = it.onClick,
-                leadingIcon = it.iconTab,
-                designTokens = designTokens
-            )
+        LazyRow(
+            modifier = if (designTokens.isWide) Modifier.widthIn(max = 600.dp) else Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalItemSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(items = listChip, key = { it.textTab }) {
+                ChipDesign(
+                    selected = it.isSelected,
+                    label = it.textTab,
+                    onClick = it.onClick,
+                    leadingIcon = it.iconTab,
+                    designTokens = designTokens
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun RowScope.DateFields(
+    salesUIState: SalesUIState,
+    designTokens: DesignTokens,
+    onDateClick: (FilterSaleField) -> Unit
+) {
+    DateFieldsContent(
+        salesUIState = salesUIState,
+        designTokens = designTokens,
+        modifier = Modifier.weight(1f),
+        onDateClick = onDateClick
+    )
+}
+
+@Composable
+private fun DateFields(
+    salesUIState: SalesUIState,
+    designTokens: DesignTokens,
+    onDateClick: (FilterSaleField) -> Unit
+) {
+    DateFieldsContent(
+        salesUIState = salesUIState,
+        designTokens = designTokens,
+        modifier = Modifier.fillMaxWidth(),
+        onDateClick = onDateClick
+    )
+}
+
+@Composable
+private fun DateFieldsContent(
+    salesUIState: SalesUIState,
+    designTokens: DesignTokens,
+    modifier: Modifier,
+    onDateClick: (FilterSaleField) -> Unit
+) {
+    CustomOutlinedTextField(
+        textFieldData = TextFieldData(
+            modifier = modifier,
+            value = salesUIState.fromDate,
+            text = "Desde",
+            placeholder = "dd/mm/aaaa",
+            isLoading = false,
+            isFilterMovement = true,
+            warningError = null,
+            trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+            designTokens = designTokens,
+            onValueChange = {},
+            onClick = {
+                onDateClick(FilterSaleField.FROM_DATE)
+            }
+        )
+    )
+    CustomOutlinedTextField(
+        textFieldData = TextFieldData(
+            modifier = modifier,
+            value = salesUIState.toDate,
+            text = "Hasta",
+            placeholder = "dd/mm/aaaa",
+            isFilterMovement = true,
+            warningError = null,
+            trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+            designTokens = designTokens,
+            onValueChange = {},
+            onClick = {
+                onDateClick(FilterSaleField.TO_DATE)
+            },
+        )
+    )
 }

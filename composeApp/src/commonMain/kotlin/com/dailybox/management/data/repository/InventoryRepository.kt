@@ -8,6 +8,7 @@ import com.dailybox.management.data.relations.ProductWithStock
 import com.dailybox.management.data.relations.ProductWithUnits
 import com.dailybox.management.domain.inventory.model.InventoryMovementUI
 import kotlinx.coroutines.flow.Flow
+import com.dailybox.management.data.relations.InventoryMovementWithDetails
 import kotlinx.datetime.LocalDateTime
 class InventoryRepository(
     private val inventoryDao: InventoryDao
@@ -51,6 +52,20 @@ class InventoryRepository(
         return inventoryDao.getStocksPagingSource(query)
     }
 
+    fun getMovementsPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        productId: Long?,
+        movementType: String?
+    ): PagingSource<Int, InventoryMovementWithDetails> {
+        return inventoryDao.getMovementsPagingSource(
+            fromDate,
+            toDate,
+            productId,
+            movementType
+        )
+    }
+
     suspend fun getMovementsPaginated(
         limit: Int,
         offset: Int,
@@ -68,6 +83,7 @@ class InventoryRepository(
             movementType
         ).map { detail ->
             InventoryMovementUI(
+                id = detail.movement.id,
                 productName = detail.product.name,
                 productMeasure = detail.product.measure,
                 movementType = detail.movement.movementType,

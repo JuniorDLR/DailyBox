@@ -69,6 +69,47 @@ class InventoryViewModel(
             }
             .cachedIn(viewModelScope)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val movementPagingFlow: Flow<PagingData<InventoryMovementUI>> =
+        inventoryUIState.map {
+            Pair(
+                it.movementUiState,
+                it.stockUiState.idProduct
+            )
+        }
+            .distinctUntilChanged()
+            .flatMapLatest { (movementState, idProduct) ->
+                val chip = movementState.selectedChipMovement
+                val fields = movementState.movementFields
+                val movementTypeFilter = fields.movementTypeFilter.onTab
+
+                fun ChipMovement.toType(): String? = when (this) {
+                    ChipMovement.SALES -> MovementConstants.MOVEMENT_TYPE_SALE
+                    ChipMovement.PURCHASE -> MovementConstants.MOVEMENT_TYPE_PURCHASE
+                    ChipMovement.ADJUST -> MovementConstants.MOVEMENT_TYPE_ADJUST
+                    else -> null
+                }
+
+                val type = if (movementTypeFilter != ChipMovement.ALL) {
+                    movementTypeFilter.toType()
+                } else if (chip != ChipMovement.ALL) {
+                    chip.toType()
+                } else null
+
+                val fromDate = if (fields.fromDate.isNotBlank()) DateUtils.parseSpanishDateToLocalDateTime(fields.fromDate) else null
+                val toDate = if (fields.toDate.isNotBlank()) DateUtils.parseSpanishDateToLocalDateTime(fields.toDate) else null
+
+                val prodId = if (idProduct != 0L) idProduct else null
+
+                inventoryUseCase.getMovementsPagingFlow(
+                    fromDate = fromDate,
+                    toDate = toDate,
+                    productId = prodId,
+                    movementType = type
+                )
+            }
+            .cachedIn(viewModelScope)
+
 
 
 

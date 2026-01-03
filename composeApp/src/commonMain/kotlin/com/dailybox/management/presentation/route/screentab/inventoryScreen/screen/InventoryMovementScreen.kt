@@ -12,14 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -66,8 +58,6 @@ import com.dailybox.management.presentation.route.screentab.inventoryScreen.mode
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.InventoryUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.MovementUIState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.MovementTypeFilter
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.model.UiState
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.viewmodel.InventoryViewModel
 import com.dailybox.management.presentation.route.shared.ChipDesign
@@ -121,88 +111,18 @@ fun InventoryMovementBody(
 ) {
 
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
-    val movementListState = rememberLazyListState()
-
-
-    LaunchedEffect(movementListState) {
-        snapshotFlow { movementListState.layoutInfo.visibleItemsInfo }
-            .map { it.lastOrNull()?.index ?: -1 }
-            .distinctUntilChanged()
-            .filter { index ->
-                val uiState = inventoryUIState.movementUiState
-                index != -1 && index >= uiState.items.size - 5 && !uiState.endReached && !uiState.isLoading
-            }
-            .collect {
-                inventoryViewModel.loadNextMovements()
-            }
-    }
-
     val filteredProducts by inventoryViewModel.filteredProducts.collectAsState()
     val filteredCount by inventoryViewModel.filteredCount.collectAsState()
-
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
 
-    HandledCustomScreen(
-        title = "Movimientos de Inventario",
-        listState = movementListState,
-        content = {
-            item {
-                RecordMovement(
-                    filteredProducts = filteredProducts,
-                    filteredCount = filteredCount,
-                    designTokens = designTokens,
-                    inventoryUIState = inventoryUIState,
-                    inventoryViewModel = inventoryViewModel
-                )
-            }
-
-            val movementState = inventoryUIState.movementUiState
-            when (movementState.uiState) {
-                UiState.LOADING -> {
-                    item { LoadingContent() }
-                }
-
-                UiState.EMPTY -> {
-                    item {
-                        EmptyContent(
-                            designTokens = designTokens,
-                            title = "No hay movimientos registrados aún."
-                        )
-                    }
-                }
-
-                UiState.ERROR -> {
-                    item {
-                        ErrorContent(
-                            title = "Ocurrió un error al cargar los movimientos.",
-                            designTokens = designTokens
-                        )
-                    }
-                }
-
-                UiState.SUCCESS -> {
-                    items(items = movementState.items) { model ->
-                        MovementCard(
-                            designTokens = designTokens,
-                            model = model
-                        )
-                    }
-                    
-                    if (movementState.isLoading) {
-                        item {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        },
+    MovementListContent(
         onBackClick = onBackClick,
-        designTokens = designTokens,
+        inventoryViewModel = inventoryViewModel,
+        windowSizeClass = windowSizeClass,
+        inventoryUIState = inventoryUIState,
+        filteredProducts = filteredProducts,
+        filteredCount = filteredCount,
+        designTokens = designTokens
     )
 }
 

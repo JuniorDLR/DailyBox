@@ -115,6 +115,22 @@ interface InventoryDao {
     ): List<InventoryMovementWithDetails>
 
     @Transaction
+    @Query("""
+        SELECT * FROM inventory_movement 
+        WHERE (:fromDate IS NULL OR movement_date >= :fromDate)
+        AND (:toDate IS NULL OR movement_date <= :toDate)
+        AND (:productId IS NULL OR id_product = :productId)
+        AND (:movementType IS NULL OR movement_type = :movementType)
+        ORDER BY movement_date DESC
+    """)
+    fun getMovementsPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        productId: Long?,
+        movementType: String?
+    ): PagingSource<Int, InventoryMovementWithDetails>
+
+    @Transaction
     suspend fun updateStockAndInsertInventoryMovement(
         stockEntity: StockEntity,
         inventoryMovementEntity: InventoryMovementEntity

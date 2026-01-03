@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.authIconBackground
 import com.dailybox.management.presentation.theme.authTitleColor
@@ -167,7 +166,8 @@ fun ButtonSharedLS(
 fun RegisterOrLogInText(
     isLogin: Boolean,
     onRegisterClicked: () -> Unit,
-    onLoginClicked: () -> Unit
+    onLoginClicked: () -> Unit,
+    designTokens: DesignTokens
 ) {
     Row(
         modifier = Modifier
@@ -179,7 +179,7 @@ fun RegisterOrLogInText(
             Text(
                 text = "¿No tienes una cuenta? ",
                 color = Color.Black,
-                fontSize = 16.sp,
+                fontSize = designTokens.typography.bodyFontSize,
                 modifier = Modifier.alignByBaseline()
             )
             Spacer(modifier = Modifier.padding(horizontal = 5.dp))
@@ -187,7 +187,7 @@ fun RegisterOrLogInText(
                 text = "Regístrate",
                 color = splashBackground,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                fontSize = designTokens.typography.bodyFontSize,
                 modifier = Modifier
                     .clickable { onRegisterClicked() }
                     .alignByBaseline()
@@ -196,7 +196,7 @@ fun RegisterOrLogInText(
             Text(
                 text = "¿Ya tienes cuenta? ",
                 color = Color.Black,
-                fontSize = 16.sp,
+                fontSize = designTokens.typography.bodyFontSize,
                 modifier = Modifier.alignByBaseline()
             )
             Spacer(modifier = Modifier.padding(horizontal = 5.dp))
@@ -204,7 +204,7 @@ fun RegisterOrLogInText(
                 text = "Iniciar Sesión",
                 color = splashBackground,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                fontSize = designTokens.typography.bodyFontSize,
                 modifier = Modifier
                     .clickable { onLoginClicked() }
                     .alignByBaseline()
@@ -215,11 +215,12 @@ fun RegisterOrLogInText(
 
 @Composable
 fun HeaderLS(
-    isLogin: Boolean
+    isLogin: Boolean,
+    designTokens: DesignTokens
 ) {
     val title = if (isLogin) "Bienvenido a DailyBox" else "Crear Cuenta"
     val description = if (isLogin) "Inicia sesión para continuar" else "Únete a DailyBox"
-    val size = Modifier.size(size = 80.dp)
+    val size = Modifier.size(size = designTokens.components.mainIconSize)
     val iconColor = splashBackground
 
     Column(
@@ -230,7 +231,7 @@ fun HeaderLS(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(size = 128.dp)
+                .size(size = designTokens.components.mainIconSize * 1.5f) // Adjusted relative to main size
                 .background(color = authIconBackground, shape = CircleShape)
                 .padding(all = 16.dp)
         ) {
@@ -253,16 +254,16 @@ fun HeaderLS(
 
         Text(
             text = title,
-            fontSize = 36.sp,
+            fontSize = designTokens.typography.primaryContentFontSize,
             fontWeight = FontWeight.Bold,
             color = authTitleColor,
             textAlign = TextAlign.Center,
-            lineHeight = 42.sp
+            lineHeight = designTokens.typography.primaryContentFontSize * 1.2f
         )
 
         Text(
             text = description,
-            fontSize = 18.sp,
+            fontSize = designTokens.typography.bodyFontSize,
             fontWeight = FontWeight.Normal,
             color = Color.Black.copy(alpha = 0.8f)
         )

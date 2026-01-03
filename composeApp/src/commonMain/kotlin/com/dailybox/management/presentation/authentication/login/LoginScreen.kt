@@ -47,6 +47,8 @@ import com.dailybox.management.presentation.authentication.shared.HeaderLS
 import com.dailybox.management.presentation.authentication.shared.InputDataShared
 import com.dailybox.management.presentation.authentication.shared.InputShared
 import com.dailybox.management.presentation.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.presentation.theme.AppDesign
+
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -110,6 +112,8 @@ fun LoginBody(
         }
 
         DeviceConfiguration.MOBILE_LANDSCAPE -> {
+            val landscapeTokens = AppDesign.Compact
+            
             Row(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -119,7 +123,7 @@ fun LoginBody(
                     modifier = Modifier.weight(weight = 1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    HeaderLS(isLogin = true)
+                    HeaderLS(isLogin = true, designTokens = landscapeTokens)
                 }
 
                 Box(
@@ -132,7 +136,7 @@ fun LoginBody(
                         loginViewModel = loginViewModel,
                         onRegisterClicked = onRegisterClicked,
                         onNavigateToHome = onNavigateToHome,
-                        designTokens = designTokens,
+                        designTokens = landscapeTokens,
                     )
                 }
             }
@@ -192,7 +196,7 @@ fun AuthFormContent(
         designTokens = designTokens,
         formContent = {
             if (isCompact) {
-                item { HeaderLS(isLogin = true) }
+                item { HeaderLS(isLogin = true, designTokens = designTokens) }
             }
             item {
                 InputShared(
@@ -254,7 +258,8 @@ fun AuthFormContent(
                             if (!isLoading) {
                                 onRegisterClicked()
                             }
-                        }
+                        },
+                        designTokens = designTokens
                     )
                 }
             }

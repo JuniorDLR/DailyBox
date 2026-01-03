@@ -28,6 +28,7 @@ import com.dailybox.management.presentation.authentication.shared.HeaderLS
 import com.dailybox.management.presentation.authentication.shared.InputDataShared
 import com.dailybox.management.presentation.authentication.shared.InputShared
 import com.dailybox.management.presentation.authentication.shared.RegisterOrLogInText
+import com.dailybox.management.presentation.theme.AppDesign
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.getAppDesignTokens
@@ -90,7 +91,7 @@ fun SignUpFormContent(
         formContent = {
             item {
                 if (isCompact) {
-                    HeaderLS(isLogin = false)
+                    HeaderLS(isLogin = false, designTokens = designTokens)
                 }
             }
             item {
@@ -168,7 +169,8 @@ fun SignUpFormContent(
                             onLoginClicked()
                         }
                     },
-                    onRegisterClicked = {}
+                    onRegisterClicked = {},
+                    designTokens = designTokens
                 )
             }
         }
@@ -199,6 +201,7 @@ fun SignUpBody(
         }
 
         DeviceConfiguration.MOBILE_LANDSCAPE -> {
+            val landscapeTokens = AppDesign.Compact
 
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -208,7 +211,7 @@ fun SignUpBody(
                     modifier = Modifier.weight(weight = 1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    HeaderLS(isLogin = false)
+                    HeaderLS(isLogin = false, designTokens = landscapeTokens)
                 }
 
                 Box(
@@ -219,7 +222,7 @@ fun SignUpBody(
                         isCompact = false,
                         signUpUIState = signUpUIState,
                         sigUpViewModel = sigUpViewModel,
-                        designTokens = designTokens,
+                        designTokens = landscapeTokens,
                         onLoginClicked = onLoginClicked,
                     )
                 }

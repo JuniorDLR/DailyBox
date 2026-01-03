@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone.Companion.currentSystemDefault
 import kotlinx.datetime.toLocalDateTime
@@ -57,7 +57,7 @@ class MainViewModel(
 
             val now = Clock.System.now().toLocalDateTime(currentSystemDefault())
             val startOfMonth = LocalDateTime(now.year, now.month, 1, 0, 0, 0)
-            val endOfDay = LocalDateTime(now.year, now.month, now.dayOfMonth, 23, 59, 59)
+            val endOfDay = LocalDateTime(now.year, now.month, now.day, 23, 59, 59)
 
             saleUseCase.getProductReports(fromDate = startOfMonth, toDate = endOfDay).collect { reports ->
                 val topProducts = reports

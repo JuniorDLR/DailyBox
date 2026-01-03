@@ -1,25 +1,29 @@
 package com.dailybox.management.util
 
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.datetime.*
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 object DateUtils {
 
     fun now(): LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
     fun getEndOfDay(date: LocalDateTime): LocalDateTime {
-        return LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
+        return LocalDateTime(date.year, date.month, date.day, 23, 59, 59, 999_999_999)
     }
 
     fun getEndOfDay(date: LocalDate): LocalDateTime {
-        return LocalDateTime(date.year, date.month, date.dayOfMonth, 23, 59, 59, 999_999_999)
+        return LocalDateTime(date.year, date.month, date.day, 23, 59, 59, 999_999_999)
     }
 
     fun getStartOfDay(date: LocalDateTime): LocalDateTime {
-        return LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0, 0)
+        return LocalDateTime(date.year, date.month, date.day, 0, 0, 0, 0)
     }
 
     fun getStartOfDay(date: LocalDate): LocalDateTime {
-        return LocalDateTime(date.year, date.month, date.dayOfMonth, 0, 0, 0, 0)
+        return LocalDateTime(date.year, date.month, date.day, 0, 0, 0, 0)
     }
 
     fun getTodayRange(): Pair<LocalDateTime, LocalDateTime> {
@@ -47,14 +51,14 @@ object DateUtils {
     }
 
     fun formatDateDDMMYYYY(date: LocalDateTime): String {
-        val day = date.dayOfMonth.toString().padStart(2, '0')
-        val month = date.monthNumber.toString().padStart(2, '0')
+        val day = date.day.toString().padStart(2, '0')
+        val month = date.month.number.toString().padStart(2, '0')
         return "$day/$month/${date.year}"
     }
 
     fun formatDateTimeSpanish(date: LocalDateTime): String {
-        val day = date.dayOfMonth.toString().padStart(2, '0')
-        val month = date.monthNumber.toString().padStart(2, '0')
+        val day = date.day.toString().padStart(2, '0')
+        val month = date.month.number.toString().padStart(2, '0')
         val year = date.year
         val hour = if (date.hour > 12) date.hour - 12 else if (date.hour == 0) 12 else date.hour
         val minute = date.minute.toString().padStart(2, '0')
@@ -70,10 +74,9 @@ object DateUtils {
                 val month = parts[1].toInt()
                 val year = parts[2].toInt()
 
-                LocalDateTime(
-                    year = year,
-                    monthNumber = month,
-                    dayOfMonth = day,
+                LocalDateTime(year = year,
+                    month = month,
+                    day = day,
                     hour = 0,
                     minute = 0,
                     second = 0,
@@ -92,8 +95,8 @@ object DateUtils {
         val date = Instant.fromEpochMilliseconds(millis)
             .toLocalDateTime(TimeZone.currentSystemDefault())
             .date
-        return "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-                "${date.monthNumber.toString().padStart(2, '0')}/" +
+        return "${date.day.toString().padStart(2, '0')}/" +
+                "${date.month.number.toString().padStart(2, '0')}/" +
                 "${date.year}"
     }
 
@@ -102,7 +105,7 @@ object DateUtils {
         val date = Instant.fromEpochMilliseconds(millis)
             .toLocalDateTime(TimeZone.currentSystemDefault())
             .date
-        return "${date.monthNumber.toString().padStart(2, '0')}/${date.year}"
+        return "${date.month.number.toString().padStart(2, '0')}/${date.year}"
     }
 
     fun formatTime12Hour(hour: Int, minute: Int): String {

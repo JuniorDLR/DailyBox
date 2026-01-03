@@ -69,10 +69,6 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-
-        dependencies {
-            ksp(libs.room.compiler)
-        }
     }
 }
 android {
@@ -104,6 +100,12 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
+    
+    // KSP para Room en KMP
+    add("kspCommonMainMetadata", libs.room.compiler)
+    add("kspAndroid", libs.room.compiler)
+    add("kspIosX64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
 }
-
 

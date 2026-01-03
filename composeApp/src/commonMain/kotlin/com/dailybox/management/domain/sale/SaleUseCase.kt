@@ -1,5 +1,7 @@
 package com.dailybox.management.domain.sale
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DetailWithProduct
 import com.dailybox.management.data.repository.SalesRepository
@@ -8,6 +10,7 @@ import com.dailybox.management.domain.saleDetail.toEntityList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.data.relations.SaleWithClient
+import com.dailybox.management.domain.debt.model.DebtDetailModel
 
 class SaleUseCase(
     private val salesRepository: SalesRepository
@@ -80,27 +83,57 @@ class SaleUseCase(
         debtorId: Long,
         limit: Int,
         offset: Int
-    ) = salesRepository.getUnpaidCreditSalesPaged(debtorId, limit, offset)
+    ): List<DebtDetailModel> = salesRepository.getUnpaidCreditSalesPaged(debtorId, limit, offset)
 
     suspend fun getPaidCreditSalesPaged(
         debtorId: Long,
         limit: Int,
         offset: Int
-    ) = salesRepository.getPaidCreditSalesPaged(debtorId, limit, offset)
+    ): List<DebtDetailModel> = salesRepository.getPaidCreditSalesPaged(debtorId, limit, offset)
 
     fun getSalesPager(
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         isCredit: Boolean?
-    ): androidx.paging.Pager<Int, SaleWithClient> {
-        return androidx.paging.Pager(
-            config = androidx.paging.PagingConfig(
+    ): Pager<Int, SaleWithClient> {
+        return Pager(
+            config = PagingConfig(
                 pageSize = 20,
                 enablePlaceholders = false,
                 prefetchDistance = 5
             ),
             pagingSourceFactory = {
                 salesRepository.getSalesPagingSource(fromDate, toDate, isCredit)
+            }
+        )
+    }
+
+    fun getUnpaidCreditSalesPager(
+        debtorId: Long
+    ): Pager<Int, DebtDetailModel> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                salesRepository.getUnpaidCreditSalesPagingSource(debtorId)
+            }
+        )
+    }
+
+    fun getPaidCreditSalesPager(
+        debtorId: Long
+    ): Pager<Int, DebtDetailModel> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                salesRepository.getPaidCreditSalesPagingSource(debtorId)
             }
         )
     }

@@ -1,5 +1,6 @@
 package com.dailybox.management.data.dao
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -233,29 +234,6 @@ ORDER BY d.first_name, d.last_name;
     """)
     fun getTopSellingProducts(): Flow<List<ProductReportSummary>>
 
-    @Query("""
-        SELECT * FROM sales 
-        WHERE id_debtor = :debtorId AND is_credit = 1 AND is_paid = 0
-        ORDER BY sale_date DESC
-        LIMIT :limit OFFSET :offset
-    """)
-    suspend fun getUnpaidCreditSalesPaged(
-        debtorId: Long,
-        limit: Int,
-        offset: Int
-    ): List<SalesEntity>
-
-    @Query("""
-        SELECT * FROM sales 
-        WHERE id_debtor = :debtorId AND is_credit = 1 AND is_paid = 1
-        ORDER BY sale_date DESC
-        LIMIT :limit OFFSET :offset
-    """)
-    suspend fun getPaidCreditSalesPaged(
-        debtorId: Long,
-        limit: Int,
-        offset: Int
-    ): List<SalesEntity>
 
     @Query(
         """
@@ -272,6 +250,83 @@ ORDER BY d.first_name, d.last_name;
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         isCredit: Boolean?
-    ): androidx.paging.PagingSource<Int, SaleWithClient>
+    ): PagingSource<Int, SaleWithClient>
 
+    @Query("""
+        SELECT 
+            sd.id as detailId,
+            s.id_sale as idSale,
+            p.name as productName,
+            p.measure as productMeasure,
+            sd.quantity as quantity, 
+            s.sale_date as saleDate, 
+            sd.total as total, 
+            s.is_paid as isPaid
+        FROM sales s
+        JOIN sales_detail sd ON s.id_sale = sd.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.id_debtor = :debtorId AND s.is_credit = 1 AND s.is_paid = 0
+        ORDER BY s.sale_date DESC
+    """)
+    fun getUnpaidCreditSalesPagingSource(
+        debtorId: Long
+    ): PagingSource<Int, DebtDetailModel>
+
+    @Query("""
+        SELECT 
+            sd.id as detailId,
+            s.id_sale as idSale,
+            p.name as productName,
+            p.measure as productMeasure,
+            sd.quantity as quantity, 
+            s.sale_date as saleDate, 
+            sd.total as total, 
+            s.is_paid as isPaid
+        FROM sales s
+        JOIN sales_detail sd ON s.id_sale = sd.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.id_debtor = :debtorId AND s.is_credit = 1 AND s.is_paid = 1
+        ORDER BY s.sale_date DESC
+    """)
+    fun getPaidCreditSalesPagingSource(
+        debtorId: Long
+    ): PagingSource<Int, DebtDetailModel>
+
+    @Query("""
+        SELECT 
+            sd.id as detailId,
+            s.id_sale as idSale,
+            p.name as productName,
+            p.measure as productMeasure,
+            sd.quantity as quantity, 
+            s.sale_date as saleDate, 
+            sd.total as total, 
+            s.is_paid as isPaid
+        FROM sales s
+        JOIN sales_detail sd ON s.id_sale = sd.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.id_debtor = :debtorId AND s.is_credit = 1 AND s.is_paid = 0
+        ORDER BY s.sale_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getUnpaidCreditSalesPaged(debtorId: Long, limit: Int, offset: Int): List<DebtDetailModel>
+
+    @Query("""
+        SELECT 
+            sd.id as detailId,
+            s.id_sale as idSale,
+            p.name as productName,
+            p.measure as productMeasure,
+            sd.quantity as quantity, 
+            s.sale_date as saleDate, 
+            sd.total as total, 
+            s.is_paid as isPaid
+        FROM sales s
+        JOIN sales_detail sd ON s.id_sale = sd.id_sale
+        JOIN products p ON sd.id_product = p.id_product
+        WHERE s.id_debtor = :debtorId AND s.is_credit = 1 AND s.is_paid = 1
+        ORDER BY s.sale_date DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getPaidCreditSalesPaged(debtorId: Long, limit: Int, offset: Int): List<DebtDetailModel>
 }

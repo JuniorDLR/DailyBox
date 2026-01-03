@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,13 +33,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import androidx.compose.material3.CircularProgressIndicator
 import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
@@ -105,21 +95,6 @@ fun DebtBody(
     val isLoading = debtUIState.processState == ProcessState.Loading
     val isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium || 
                    windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
-    val debtListState = rememberLazyListState()
-
-    LaunchedEffect(debtListState) {
-        snapshotFlow { debtListState.layoutInfo.visibleItemsInfo }
-            .map { it.lastOrNull()?.index ?: -1 }
-            .distinctUntilChanged()
-            .filter { index ->
-                val uiState = debtUIState
-                index != -1 && index >= uiState.debtorList.items.size - 5 && !uiState.debtorList.endReached && !uiState.debtorList.isLoading
-            }
-            .collect {
-                debtViewModel.loadNextDebtors()
-            }
-    }
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -140,48 +115,11 @@ fun DebtBody(
             designTokens = designTokens
         )
 
-        LazyColumn(
-            state = debtListState,
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            items(
-                items = debtUIState.debtorList.items,
-                key = { it.idDebt }) { item ->
-                when (debtUIState.selectedChipDebt) {
-                    SelectedChipDebt.CONTAINER_DEBT -> {
-                        CardContainerDebtDesign(
-                            item = item,
-                            mainViewModel = mainViewModel,
-                            debtViewModel = debtViewModel,
-                            designTokens = designTokens
-                        )
-                    }
-                    else -> {
-                        CardDebtDesign(
-                            item = item,
-                            mainViewModel = mainViewModel,
-                            debtViewModel = debtViewModel,
-                            designTokens = designTokens
-                        )
-                    }
-                }
-            }
-
-            if (debtUIState.debtorList.isLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-            }
-        }
+        DebtorListContent(
+            debtViewModel = debtViewModel,
+            mainViewModel = mainViewModel,
+            designTokens = designTokens
+        )
 
     }
 
@@ -348,7 +286,9 @@ fun UpsertDebtDialog(
                     isLoading = isLoading,
                     warningError = lastNameError,
                     designTokens = designTokens,
-                    imeAction = ImeAction.Done
+                    imeAction = ImeAction.Done,
+                    isDone = true,
+                    onClick = onConfirm
                 )
             )
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.ContainerDebtUI
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtItem
+import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.containerColorCard
 import com.dailybox.management.presentation.theme.modalTitleColor
@@ -45,27 +46,11 @@ import com.dailybox.management.presentation.theme.tableBorderColor
 
 @Composable
 fun FullDebtHistoryDialog(
-    debtDetails: List<DebtItem>,
-    isLoading: Boolean,
-    endReached: Boolean,
-    onLoadMore: () -> Unit,
+    debtViewModel: DebtViewModel,
     onDismiss: () -> Unit,
     onPayClicked: (DebtItem) -> Unit,
     designTokens: DesignTokens
 ) {
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
-            .distinctUntilChanged()
-            .filter { index ->
-                index != -1 && index >= debtDetails.size - 5 && !endReached && !isLoading
-            }
-            .collect {
-                onLoadMore()
-            }
-    }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -118,40 +103,12 @@ fun FullDebtHistoryDialog(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    itemsIndexed(
-                        items = debtDetails,
-                        key = { _, item -> item.saleId }
-                    ) { index, item ->
-                        TableRow(
-                            item = item,
-                            onPayClicked = onPayClicked
-                        )
-                        if (index < debtDetails.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth().height(1.dp),
-                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                            )
-                        }
-                    }
-
-                    if (isLoading) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator()
-                            }
-                        }
-                    }
-                }
+                FullDebtHistoryContent(
+                    debtViewModel = debtViewModel,
+                    designTokens = designTokens,
+                    onPayClicked = onPayClicked,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
             }
         }
     }

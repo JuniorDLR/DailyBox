@@ -6,10 +6,12 @@ import com.dailybox.management.data.repository.DebtRepository
 import com.dailybox.management.domain.debt.model.DebtModel
 import com.dailybox.management.domain.debt.model.DebtUI
 import kotlinx.coroutines.flow.Flow
-
-
-import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.data.repository.SalesRepository
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map
+import kotlinx.coroutines.flow.map
 
 class DebtUseCase(
     private val debtRepository: DebtRepository,
@@ -56,5 +58,26 @@ class DebtUseCase(
         chipFilter: String
     ): List<DebtUI> {
         return debtRepository.getDebtorsManualPaged(limit, offset, query, sortByRecency, chipFilter)
+    }
+
+    fun getDebtorsPagingFlow(
+        query: String?,
+        sortByRecency: Boolean,
+        chipFilter: String
+    ): Flow<PagingData<DebtUI>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = { 
+                debtRepository.getDebtorsPagingSource(query, sortByRecency, chipFilter) 
+            }
+        ).flow.map { pagingData ->
+            pagingData.map { debtorWithSales ->
+                with(debtRepository) { debtorWithSales.toDebtUI() }
+            }
+        }
     }
 }

@@ -68,12 +68,10 @@ fun DetailDebtBody(
     designTokens: DesignTokens,
     idDebt: DetailDebt? = null
 ) {
-
     val debtUIState by debtViewModel.debtUIState.collectAsState()
-    val isUpdate = debtUIState.isUpdate
     val isLoading = debtUIState.processState == ProcessState.Loading
 
-    LaunchedEffect(isUpdate && idDebt != null) {
+    LaunchedEffect(idDebt) {
         debtViewModel.restoreToField(idDebt = idDebt)
     }
 
@@ -284,10 +282,7 @@ fun DetailDebtBody(
     
     if (debtUIState.debtDetail.showFullHistory) {
          FullDebtHistoryDialog(
-             debtDetails = debtUIState.debtDetail.unpaidSales.items,
-             isLoading = debtUIState.debtDetail.unpaidSales.isLoading,
-             endReached = debtUIState.debtDetail.unpaidSales.endReached,
-             onLoadMore = { debtViewModel.loadNextUnpaidSales() },
+             debtViewModel = debtViewModel,
              onDismiss = { debtViewModel.closeFullHistory() },
              onPayClicked = { item -> debtViewModel.onPaySingleClicked(item) },
              designTokens = designTokens

@@ -1,5 +1,6 @@
 package com.dailybox.management.data.repository
 
+import androidx.paging.PagingSource
 import com.dailybox.management.data.dao.DebtorDao
 import com.dailybox.management.data.entities.DebtorEntity
 import com.dailybox.management.data.relations.DebtorWithSales
@@ -27,7 +28,7 @@ class DebtRepository(
     fun getDebtorsWithSales(idDebtor: Long): Flow<List<DebtorWithSales>> =
         debtorDao.getDebtorsWithSales(idDebtor = idDebtor)
 
-    private fun DebtorWithSales.toDebtUI(): DebtUI {
+    internal fun DebtorWithSales.toDebtUI(): DebtUI {
         val pendingSales = this.sales.filter { it.isCredit && !it.isPaid }
         val totalDebt = pendingSales.sumOf { it.totalSale }
         val activeDebts = pendingSales.size
@@ -55,4 +56,12 @@ class DebtRepository(
         return debtorDao.getDebtorsManualPaged(limit, offset, query, sortByRecency, chipFilter)
             .map { it.toDebtUI() }
     }
+    fun getDebtorsPagingSource(
+        query: String?,
+        sortByRecency: Boolean,
+        chipFilter: String
+    ): PagingSource<Int, DebtorWithSales> {
+        return debtorDao.getDebtorsPagingSource(query, sortByRecency, chipFilter)
+    }
+
 }

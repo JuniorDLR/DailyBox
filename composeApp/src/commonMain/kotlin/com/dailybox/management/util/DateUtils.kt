@@ -114,4 +114,11 @@ object DateUtils {
         val amPm = if (hour >= 12) "PM" else "AM"
         return "$h:$m $amPm"
     }
+
+    fun formatDateTimeMillis(millis: Long?): String {
+        if (millis == null) return ""
+        val ldt = Instant.fromEpochMilliseconds(millis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+        return formatDateTimeSpanish(ldt)
+    }
 }

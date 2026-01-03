@@ -1,5 +1,6 @@
 package com.dailybox.management.data.repository
 
+import androidx.paging.PagingSource
 import com.dailybox.management.data.dao.DebtorDao
 import com.dailybox.management.data.dao.ProductDao
 import com.dailybox.management.data.dao.SaleDao
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import com.dailybox.management.data.relations.SaleWithClient
+import com.dailybox.management.domain.debt.model.DebtDetailModel
 import com.dailybox.management.domain.inventory.model.MovementConstants
 import com.dailybox.management.util.DateUtils
 
@@ -189,7 +191,7 @@ class SalesRepository(
         debtorId: Long,
         limit: Int,
         offset: Int
-    ): List<SalesEntity> {
+    ): List<DebtDetailModel> {
         return saleDao.getUnpaidCreditSalesPaged(debtorId, limit, offset)
     }
 
@@ -197,7 +199,7 @@ class SalesRepository(
         debtorId: Long,
         limit: Int,
         offset: Int
-    ): List<SalesEntity> {
+    ): List<DebtDetailModel> {
         return saleDao.getPaidCreditSalesPaged(debtorId, limit, offset)
     }
 
@@ -347,7 +349,19 @@ class SalesRepository(
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         isCredit: Boolean?
-    ): androidx.paging.PagingSource<Int, SaleWithClient> {
+    ): PagingSource<Int, SaleWithClient> {
         return saleDao.getSalesPagingSource(fromDate, toDate, isCredit)
+    }
+
+    fun getUnpaidCreditSalesPagingSource(
+        debtorId: Long
+    ): PagingSource<Int, DebtDetailModel> {
+        return saleDao.getUnpaidCreditSalesPagingSource(debtorId)
+    }
+
+    fun getPaidCreditSalesPagingSource(
+        debtorId: Long
+    ): PagingSource<Int, DebtDetailModel> {
+        return saleDao.getPaidCreditSalesPagingSource(debtorId)
     }
 }

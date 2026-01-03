@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -74,7 +72,6 @@ import com.dailybox.management.presentation.theme.splashBackground
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_filter
-import dailybox.composeapp.generated.resources.ic_inbox_empty
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -765,37 +762,4 @@ fun ProductAndUnit(designTokens: DesignTokens, model: InventoryMovementUI) {
     }
 }
 
-@Composable
-fun EmptyFilter(
-    title: String,
-    designTokens: DesignTokens
-) {
-    SharedCardDesign(
-        modifier = Modifier.fillMaxWidth(),
-        designTokens = designTokens
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = designTokens.spacing.dialogPadding),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(resource = Res.drawable.ic_inbox_empty),
-                contentDescription = "Vacio",
-                modifier = Modifier.size(size = designTokens.components.iconCardSize),
-                colorFilter = ColorFilter.tint(color = Color.Gray)
-            )
-            Spacer(modifier = Modifier.height(height = designTokens.spacing.dialogItemPaddingVertical))
-            Text(
-                text = title,
-                fontSize = designTokens.typography.headerTitleFontSize,
-                color = Color.Gray,
-                fontWeight = FontWeight.Medium,
-                fontFamily = FontFamily.SansSerif
-            )
-        }
-    }
 
-}

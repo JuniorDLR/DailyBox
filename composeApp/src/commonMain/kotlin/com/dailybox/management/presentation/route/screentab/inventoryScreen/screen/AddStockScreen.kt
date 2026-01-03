@@ -70,6 +70,8 @@ import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.stacked
 import com.dailybox.management.util.DateUtils
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin
 
@@ -106,7 +108,7 @@ fun AddStockBody(
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val stockAvailable = inventoryUIState.stockUiState.stockAvailable
     val isUpdate = inventoryUIState.stockUiState.isUpdate
-    val isActionSuccessful = inventoryUIState.stockUiState.isActionSuccessful
+    val successMessage = inventoryUIState.stockUiState.successMessage
 
 
     LaunchedEffect(isUpdate, idStock) {
@@ -138,11 +140,13 @@ fun AddStockBody(
         designTokens = designTokens,
     )
 
-    if (isActionSuccessful) {
-        toastManager.showToast(
-            message = if (isUpdate && idStock != null) "Stock actualizado" else "Stock agregado",
-            toastDurationType = ToastDurationType.SHORT
-        )
+    LaunchedEffect(successMessage) {
+        successMessage?.let {
+            toastManager.showToast(
+                message = it,
+                toastDurationType = ToastDurationType.SHORT
+            )
+        }
     }
 }
 
@@ -391,8 +395,8 @@ fun SectionStockAndMovements(
 ) {
     val date = DateUtils.now().date
 
-    val dateFormat = "${date.dayOfMonth.toString().padStart(2, '0')}/" +
-            "${date.monthNumber.toString().padStart(2, '0')}/" +
+    val dateFormat = "${date.day.toString().padStart(2, '0')}/" +
+            "${date.month.number.toString().padStart(2, '0')}/" +
             "${date.year}"
 
     val description = when {

@@ -566,7 +566,8 @@ class InventoryViewModel(
                         unitModel = unitsToInsert
                     )
                 }
-                showTemporarySuccess()
+                val msg = if (current.isUpdate) "Producto actualizado" else "Producto agregado"
+                showProductSuccess(msg)
                 unitsToInsert.clear()
                 setFieldNull(TabField.PRODUCT)
                 onSuccess()
@@ -586,17 +587,31 @@ class InventoryViewModel(
         }
     }
 
-    private fun showTemporarySuccess(durationMillis: Long = 2000) {
+    private fun showProductSuccess(message: String) {
         viewModelScope.launch {
             _inventoryUIState.update { state ->
-                state.copy(stockUiState = state.stockUiState.copy(isActionSuccessful = true))
+                state.copy(productUIState = state.productUIState.copy(successMessage = message))
             }
-            delay(timeMillis = durationMillis)
+            delay(timeMillis = 2000)
             _inventoryUIState.update { state ->
-                state.copy(stockUiState = state.stockUiState.copy(isActionSuccessful = false))
+                state.copy(productUIState = state.productUIState.copy(successMessage = null))
             }
         }
     }
+
+    private fun showStockSuccess(message: String) {
+        viewModelScope.launch {
+            _inventoryUIState.update { state ->
+                state.copy(stockUiState = state.stockUiState.copy(successMessage = message))
+            }
+            delay(timeMillis = 2000)
+            _inventoryUIState.update { state ->
+                state.copy(stockUiState = state.stockUiState.copy(successMessage = null))
+            }
+        }
+    }
+
+
 
     private fun validateProductFields(fields: ProductFields): Map<ProductField, String?> {
 
@@ -722,6 +737,9 @@ class InventoryViewModel(
                 stockUiState = inventoryUIState.stockUiState.copy(
                     isUpdate = false,
                     idStock = 0L,
+                    idProduct = null,
+                    onResultClick = "",
+                    stockAvailable = 0,
                     stockFields = inventoryUIState.stockUiState.stockFields.copy(
                         idProductError = null,
                         quantityUnitPerBox = "",
@@ -730,7 +748,10 @@ class InventoryViewModel(
                         totalPurchasePriceError = null,
                         generalError = null,
                         adjustDescriptionError = null,
-                        adjustDescription = ""
+                        adjustDescription = "",
+                        purchaseDate = null,
+                        previousQuantityUnitPerBox = "",
+                        previousTotalPurchasePrice = ""
                     ), processState = ProcessState.Idle
                 )
             )
@@ -989,7 +1010,8 @@ class InventoryViewModel(
 
 
 
-                showTemporarySuccess()
+                val msg = if (isUpdate) "Stock actualizado" else "Stock agregado"
+                showStockSuccess(msg)
                 setFieldNull(tab = TabField.STOCK)
                 resetStockPagination()
                 onSuccess()

@@ -11,7 +11,7 @@ data class StockUIState(
     val isUpdate: Boolean = false,
     val onResultClick: String = "",
     val stockAvailable: Int = 0,
-    val isActionSuccessful: Boolean = false,
+    val successMessage: String? = null,
     val stockFields: StockFields = StockFields(),
     val items: List<com.dailybox.management.data.relations.ProductWithStock> = emptyList(),
     val isLoading: Boolean = false,

@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyFilter
+import com.dailybox.management.presentation.route.shared.SharedEmptyState
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
 import com.dailybox.management.presentation.theme.DesignTokens
@@ -59,7 +59,7 @@ actual fun ReceiptListContent(
                 is LoadState.NotLoading -> {
                      if (lazyPagingItems.itemCount == 0) {
                         item {
-                            EmptyFilter(
+                            SharedEmptyState(
                                 title = "Aún no tienes gastos.",
                                 designTokens = designTokens
                             )

@@ -63,6 +63,7 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.ic_warehouse
+import com.dailybox.management.presentation.route.shared.SharedEmptyState
 
 
 @Composable
@@ -172,7 +173,7 @@ fun EmptyContent(
     title: String,
     designTokens: DesignTokens
 ) {
-    EmptyFilter(
+    SharedEmptyState(
         title = title,
         designTokens = designTokens
     )
@@ -183,7 +184,7 @@ fun ErrorContent(
     title: String,
     designTokens: DesignTokens
 ) {
-    EmptyFilter(
+    SharedEmptyState(
         title = title,
         designTokens = designTokens
     )

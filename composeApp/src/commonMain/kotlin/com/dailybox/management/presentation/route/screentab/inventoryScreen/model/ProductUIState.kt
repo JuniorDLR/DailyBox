@@ -9,7 +9,7 @@ data class ProductUIState(
     val idUnitForCase: Long? = null,
     val productFields: ProductFields = ProductFields(),
     val processState: ProcessState = ProcessState.Idle,
-    val isActionSuccessful: Boolean = false,
+    val successMessage: String? = null,
     val isUpdate: Boolean = false,
     val items: List<ProductWithUnits> = emptyList(),
     val isLoading: Boolean = false,

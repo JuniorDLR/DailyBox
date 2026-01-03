@@ -24,6 +24,7 @@ import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.SelectedChipDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.viewmodel.DebtViewModel
 import com.dailybox.management.presentation.theme.DesignTokens
+import com.dailybox.management.presentation.route.shared.SharedEmptyState
 
 @Composable
 actual fun DebtorListContent(
@@ -88,7 +89,16 @@ actual fun DebtorListContent(
                     }
                 }
             }
-            else -> {}
+            else -> {
+                if (debtorPagingItems.itemCount == 0) {
+                     item {
+                        SharedEmptyState(
+                            title = "No hay morosos registrados",
+                            designTokens = designTokens
+                        )
+                    }
+                }
+            }
         }
 
         when (debtorPagingItems.loadState.append) {

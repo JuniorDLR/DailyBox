@@ -86,7 +86,7 @@ fun AddProductBody(
     val isLoading = inventoryUIState.productUIState.processState == ProcessState.Loading
     val designTokens = getAppDesignTokens(windowSizeClass = windowSizeClass)
     val isUpdate = inventoryUIState.productUIState.isUpdate
-    val isActionSuccessful = inventoryUIState.productUIState.isActionSuccessful
+    val successMessage = inventoryUIState.productUIState.successMessage
 
     LaunchedEffect(isUpdate, idProduct) {
         if (isUpdate && idProduct != null) {
@@ -119,11 +119,13 @@ fun AddProductBody(
         designTokens = designTokens,
     )
 
-    if (isActionSuccessful) {
-        toastManager.showToast(
-            message = if (isUpdate && idProduct != null) "Producto actualizado" else "Producto agregado",
-            toastDurationType = ToastDurationType.SHORT
-        )
+    LaunchedEffect(successMessage) {
+        successMessage?.let {
+            toastManager.showToast(
+                message = it,
+                toastDurationType = ToastDurationType.SHORT
+            )
+        }
     }
 
 

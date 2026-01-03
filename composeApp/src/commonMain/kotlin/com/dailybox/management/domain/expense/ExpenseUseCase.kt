@@ -1,5 +1,7 @@
 package com.dailybox.management.domain.expense
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import com.dailybox.management.data.entities.ExpenseEntity
 import com.dailybox.management.data.repository.ExpenseRepository
 import kotlinx.coroutines.flow.Flow
@@ -32,5 +34,21 @@ class ExpenseUseCase(
 
     fun getTotalExpensesAmount(fromDate: LocalDateTime?, toDate: LocalDateTime?): Flow<Double?> {
         return expenseRepository.getTotalExpensesAmount(fromDate, toDate)
+    }
+
+    fun getExpensesPager(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): Pager<Int, ExpenseEntity> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                expenseRepository.getExpensesPagingSource(fromDate, toDate)
+            }
+        )
     }
 }

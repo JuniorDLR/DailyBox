@@ -16,18 +16,6 @@ class ExpenseRepository(
         expenseDao.updateExpense(expense)
     }
 
-    fun getAllExpenses(): Flow<List<ExpenseEntity>> {
-        return expenseDao.getAllExpenses()
-    }
-
-    suspend fun deleteExpense(expense: ExpenseEntity) {
-        expenseDao.deleteExpense(expense)
-    }
-
-    suspend fun deleteExpenseById(idExpense: Long) {
-        expenseDao.deleteExpenseById(idExpense)
-    }
-
     suspend fun getExpensesManualPaged(
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
@@ -46,5 +34,12 @@ class ExpenseRepository(
 
     fun getTotalExpensesAmount(fromDate: LocalDateTime?, toDate: LocalDateTime?): Flow<Double?> {
         return expenseDao.getTotalExpensesAmount(fromDate, toDate)
+    }
+
+    fun getExpensesPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): androidx.paging.PagingSource<Int, ExpenseEntity> {
+        return expenseDao.getExpensesPagingSource(fromDate, toDate)
     }
 }

@@ -58,4 +58,15 @@ interface ExpenseDao {
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?
     ): Flow<Double?>
+
+    @Query("""
+        SELECT * FROM expense 
+        WHERE (:fromDate IS NULL OR movement_date >= :fromDate) 
+        AND (:toDate IS NULL OR movement_date <= :toDate) 
+        ORDER BY movement_date DESC
+    """)
+    fun getExpensesPagingSource(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): androidx.paging.PagingSource<Int, ExpenseEntity>
 }

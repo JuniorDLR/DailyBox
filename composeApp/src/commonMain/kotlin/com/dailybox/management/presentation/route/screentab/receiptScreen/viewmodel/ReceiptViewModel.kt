@@ -18,8 +18,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.dailybox.management.util.DefaultPaginator
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.dailybox.management.util.DateUtils
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.datetime.LocalDate
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import kotlinx.coroutines.flow.Flow
 
 class ReceiptViewModel(
     private val expenseUseCase: ExpenseUseCase
@@ -27,6 +32,32 @@ class ReceiptViewModel(
 
     private val _receiptUIState = MutableStateFlow(value = ReceiptUIState())
     val receiptUIState: MutableStateFlow<ReceiptUIState> = _receiptUIState
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val receiptPagingFlow: Flow<PagingData<ExpenseEntity>> = combine(
+        receiptUIState.map { it.filterState.selectedChip }.distinctUntilChanged(),
+        receiptUIState.map { it.filterState.startDate }.distinctUntilChanged(),
+        receiptUIState.map { it.filterState.endDate }.distinctUntilChanged()
+    ) { chip: SelectedChipReceipt, start: String, end: String ->
+        Triple(chip, start, end)
+    }.flatMapLatest { (chip, start, end) ->
+        val (fromDate, toDate) = when (chip) {
+            SelectedChipReceipt.TODAY -> DateUtils.getTodayRange()
+            SelectedChipReceipt.THIS_WEEK -> DateUtils.getThisWeekRange()
+            SelectedChipReceipt.THIS_MONTH -> DateUtils.getThisMonthRange()
+            SelectedChipReceipt.ALL -> Pair(null, null)
+            SelectedChipReceipt.CUSTOM -> {
+                val s = parseDate(start)?.let { DateUtils.getStartOfDay(it) }
+                val e = parseDate(end)?.let { DateUtils.getEndOfDay(it) }
+                Pair(s, e)
+            }
+        }
+        expenseUseCase.getExpensesPager(fromDate, toDate).flow
+    }
+    .cachedIn(viewModelScope)
+
+
+
 
     private val paginator = DefaultPaginator(
         initialKey = 0,

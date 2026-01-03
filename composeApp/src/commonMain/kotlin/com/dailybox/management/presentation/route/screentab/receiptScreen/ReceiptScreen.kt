@@ -41,9 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,8 +52,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyFilter
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.SectionButton
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.ReceiptUIState
 import com.dailybox.management.presentation.route.screentab.receiptScreen.model.SelectedChipReceipt
@@ -154,84 +149,18 @@ fun ReceiptBody(
             onClick = { viewModel.selectedChip(chip = SelectedChipReceipt.ALL) }
         ),
 
+
         )
 
-    val lazyListState = rememberLazyListState()
-
-    LaunchedEffect(receiptUIState.dataState.items.size) {
-        snapshotFlow { 
-            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
-        }
-        .distinctUntilChanged()
-        .collect { lastVisibleIndex ->
-            val itemsCount = receiptUIState.dataState.items.size
-            if (lastVisibleIndex == itemsCount && 
-                !receiptUIState.dataState.endReached && 
-                !receiptUIState.dataState.isLoading && 
-                itemsCount > 0) {
-                viewModel.loadNextItems()
-            }
-        }
-    }
-
-    HandledCustomScreen(
-        title = "Historial de Gastos",
-        listState = lazyListState,
-        content = {
-            if (receiptUIState.dataState.items.isEmpty() && !receiptUIState.dataState.isLoading) {
-                item {
-                    EmptyFilter(
-                        title = "Aún no tienes gastos.",
-                        designTokens = designTokens
-                    )
-                }
-            } else {
-                item {
-                    ReceiptItemCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "Total gastos",
-                        primaryInfo = "$${receiptUIState.dataState.totalAmount}",
-                        secondaryInfo = "${receiptUIState.dataState.items.size} gastos",
-                        isHeader = true,
-                        designTokens = designTokens,
-                    )
-                }
-
-                items(items = receiptUIState.dataState.items, key = { it.id }) { expense ->
-                    val date = expense.movementDate
-                    val formattedDate = DateUtils.formatDateTimeSpanish(date)
-                    ReceiptItemCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = expense.description,
-                        primaryInfo = formattedDate,
-                        secondaryInfo = "$${expense.expenseAmount}",
-                        isHeader = false,
-                        designTokens = designTokens,
-                        onDoubleClick = {
-                            viewModel.startEditing(expense)
-                            isAddFab = true
-                        }
-                    )
-                }
-
-                if (receiptUIState.dataState.isLoading) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(designTokens.spacing.cardPadding),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            androidx.compose.material3.CircularProgressIndicator(
-                                color = splashBackground
-                            )
-                        }
-                    }
-                }
-            }
+    ReceiptListContent(
+        viewModel = viewModel,
+        designTokens = designTokens,
+        onAdd = {
+            isAddFab = !isAddFab
+            viewModel.clearError()
         },
         onBackClick = onBackClick,
-        contentHeader = {
+        headerContent = {
             FilterCustom(
                 designTokens = designTokens,
                 viewModel = viewModel,
@@ -242,14 +171,10 @@ fun ReceiptBody(
                 listChip = listChip,
                 designTokens = designTokens
             )
-        },
-        designTokens = designTokens,
-        showFloating = true,
-        onAdd = {
-            isAddFab = !isAddFab
-            viewModel.clearError()
         }
     )
+
+
 
     if (isAddFab) {
         DialogReceipt(

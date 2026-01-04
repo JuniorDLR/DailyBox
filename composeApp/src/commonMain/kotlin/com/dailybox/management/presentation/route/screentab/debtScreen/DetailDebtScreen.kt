@@ -93,130 +93,97 @@ fun DetailDebtBody(
         debtViewModel.restoreToField(idDebt = idDebt)
     }
 
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val maxWidth = maxWidth
+        // Layout optimizado (Tablas lado a lado) solo si hay mucho espacio (> 1000dp)
+        // De lo contrario se vería muy pequeño como indicó el usuario.
+        val useSideBySide = maxWidth >= 1000.dp
 
-    HandledCustomScreen(
-        title = "Detalles del Moroso",
-        content = {
-            item {
-                if (debtUIState.debtDetail.unpaidSales.items.isNotEmpty()) {
-                    SharedCardDesign(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateContentSize(),
-                        designTokens = designTokens,
-                    ) {
-                        TableHeader()
-                        HorizontalDivider(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(height = 1.dp),
-                            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                        )
-                        val displayedDebts = debtUIState.debtDetail.unpaidSales.items.take(10)
-
-                        displayedDebts.forEachIndexed { index, item ->
-                            TableRow(
-                                item = item,
-                                onPayClicked = {
-                                    debtViewModel.onPaySingleClicked(item)
-                                }
-                            )
-                            if (index < displayedDebts.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.fillMaxWidth().height(1.dp),
-                                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                                )
-                            }
+        HandledCustomScreen(
+            title = "Detalles del Moroso",
+            content = {
+                if (useSideBySide) {
+                     item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                             Box(modifier = Modifier.weight(1f)) {
+                                 Column {
+                                    DebtHistorySection()
+                                    UnpaidSalesSection(
+                                        debtUIState = debtUIState,
+                                        designTokens = designTokens,
+                                        debtViewModel = debtViewModel
+                                    )
+                                 }
+                             }
+                             
+                             Box(modifier = Modifier.weight(1f)) {
+                                 Column {
+                                     ContainerSection()
+                                     ContainerDebtsSection(
+                                         debtUIState = debtUIState,
+                                         designTokens = designTokens,
+                                         debtViewModel = debtViewModel
+                                     )
+                                 }
+                             }
                         }
-
-                        if (debtUIState.debtDetail.unpaidSales.items.size > 10) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                TextButton(onClick = { debtViewModel.openFullHistory() }) {
-                                    Text("Ver todos (${debtUIState.debtDetail.unpaidSales.items.size})")
-                                }
-                            }
-                        }
-
                     }
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(all = 20.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Este cliente no tiene historial de deudas.", color = Color.Gray)
+                     // Mobile / Tablet Portrait Layout (Stacked)
+                    item {
+                        UnpaidSalesSection(
+                            debtUIState = debtUIState,
+                            designTokens = designTokens,
+                            debtViewModel = debtViewModel
+                        )
                     }
                 }
-            }
-        },
-        onBackClick = onBackClick,
-        contentHeader = {
-            DetailDebtHeader(
-                debtUIState = debtUIState,
-                designTokens = designTokens,
-                onClick = {
-                    debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.EDIT)
-                },
-                onPayAllClick = {
-                    debtViewModel.onPayAllClicked()
+            },
+            onBackClick = onBackClick,
+            contentHeader = {
+                val headerModifier = if (useSideBySide) {
+                     Modifier.widthIn(max = 800.dp).align(Alignment.Center)
+                } else {
+                     Modifier.fillMaxWidth()
                 }
-            )
 
-            if (debtUIState.debtDetail.containerDebts.isNotEmpty()) {
-                ContainerSection()
-                SharedCardDesign(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animateContentSize()
-                        .padding(top = 8.dp),
-                    designTokens = designTokens,
-                ) {
-                    ContainerTableHeader()
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(height = 1.dp),
-                        thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                    )
-
-                    val displayedContainers = debtUIState.debtDetail.containerDebts.take(10)
-
-                    displayedContainers.forEachIndexed { index, item ->
-                        ContainerTableRow(
-                            item = item,
-                            onReturnClicked = {
-                                debtViewModel.onReturnContainerClicked(item)
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(
+                         modifier = headerModifier,
+                         horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        DetailDebtHeader(
+                            debtUIState = debtUIState,
+                            designTokens = designTokens,
+                            onClick = {
+                                debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.EDIT)
+                            },
+                            onPayAllClick = {
+                                debtViewModel.onPayAllClicked()
                             }
                         )
-                        if (index < displayedContainers.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth().height(1.dp),
-                                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
-                            )
-                        }
-                    }
 
-                    if (debtUIState.debtDetail.containerDebts.size > 10) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TextButton(onClick = { debtViewModel.openFullContainers() }) {
-                                Text("Ver todos (${debtUIState.debtDetail.containerDebts.size})")
+                        if (!useSideBySide) {
+                             if (debtUIState.debtDetail.containerDebts.isNotEmpty()) {
+                                ContainerSection()
+                                ContainerDebtsSection(
+                                    debtUIState = debtUIState,
+                                    designTokens = designTokens,
+                                    debtViewModel = debtViewModel
+                                )
                             }
+                            DebtHistorySection()
                         }
                     }
                 }
-            }
-
-            DebtHistorySection()
-        },
-        designTokens = designTokens,
-    )
+            },
+            designTokens = designTokens,
+        )
+    }
 
 
     when (debtUIState.handleButtonDebt) {
@@ -320,6 +287,118 @@ fun DetailDebtBody(
     }
 }
 
+@Composable
+fun UnpaidSalesSection(
+    debtUIState: DebtUIState,
+    designTokens: DesignTokens,
+    debtViewModel: DebtViewModel
+) {
+    if (debtUIState.debtDetail.unpaidSales.items.isNotEmpty()) {
+        SharedCardDesign(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(),
+            designTokens = designTokens,
+        ) {
+            TableHeader()
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height = 1.dp),
+                thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+            )
+            val displayedDebts = debtUIState.debtDetail.unpaidSales.items.take(10)
+
+            displayedDebts.forEachIndexed { index, item ->
+                TableRow(
+                    item = item,
+                    onPayClicked = {
+                        debtViewModel.onPaySingleClicked(item)
+                    }
+                )
+                if (index < displayedDebts.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.fillMaxWidth().height(1.dp),
+                        thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                    )
+                }
+            }
+
+            if (debtUIState.debtDetail.unpaidSales.items.size > 10) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TextButton(onClick = { debtViewModel.openFullHistory() }) {
+                        Text("Ver todos (${debtUIState.debtDetail.unpaidSales.items.size})")
+                    }
+                }
+            }
+
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Este cliente no tiene historial de deudas.", color = Color.Gray)
+        }
+    }
+}
+
+@Composable
+fun ContainerDebtsSection(
+    debtUIState: DebtUIState,
+    designTokens: DesignTokens,
+    debtViewModel: DebtViewModel
+) {
+     SharedCardDesign(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+            .padding(top = 8.dp),
+        designTokens = designTokens,
+    ) {
+        ContainerTableHeader()
+        HorizontalDivider(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(height = 1.dp),
+            thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+        )
+
+        val displayedContainers = debtUIState.debtDetail.containerDebts.take(10)
+
+        displayedContainers.forEachIndexed { index, item ->
+            ContainerTableRow(
+                item = item,
+                onReturnClicked = {
+                    debtViewModel.onReturnContainerClicked(item)
+                }
+            )
+            if (index < displayedContainers.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier.fillMaxWidth().height(1.dp),
+                    thickness = DividerDefaults.Thickness, color = Color(0xFFE5E7EB)
+                )
+            }
+        }
+
+        if (debtUIState.debtDetail.containerDebts.size > 10) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(onClick = { debtViewModel.openFullContainers() }) {
+                    Text("Ver todos (${debtUIState.debtDetail.containerDebts.size})")
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 fun DetailDebtHeader(
@@ -381,6 +460,8 @@ fun DebtHistorySection() {
             .padding(top = 16.dp)
     )
 }
+
+
 
 @Composable
 fun TableHeader() {

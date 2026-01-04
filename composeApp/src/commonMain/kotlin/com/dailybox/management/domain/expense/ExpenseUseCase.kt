@@ -14,6 +14,10 @@ class ExpenseUseCase(
         expenseRepository.addExpense(expense)
     }
 
+    suspend fun getExpenseById(id: Long): ExpenseEntity? {
+        return expenseRepository.getExpenseById(id)
+    }
+
     suspend fun updateExpense(expense: ExpenseEntity) {
         expenseRepository.updateExpense(expense)
     }

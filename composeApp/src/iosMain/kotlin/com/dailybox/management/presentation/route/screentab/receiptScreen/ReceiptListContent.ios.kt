@@ -13,7 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyFilter
+import com.dailybox.management.data.entities.ExpenseEntity
+import com.dailybox.management.presentation.route.screentab.inventoryScreen.screen.EmptyContent
 import com.dailybox.management.presentation.route.screentab.inventoryScreen.sharedComponents.HandledCustomScreen
 import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
 import com.dailybox.management.presentation.theme.DesignTokens
@@ -26,6 +27,7 @@ actual fun ReceiptListContent(
     viewModel: ReceiptViewModel,
     designTokens: DesignTokens,
     onAdd: () -> Unit,
+    onEdit: (ExpenseEntity) -> Unit,
     onBackClick: () -> Unit,
     headerContent: @Composable () -> Unit
 ) {
@@ -33,19 +35,20 @@ actual fun ReceiptListContent(
     val lazyListState = rememberLazyListState()
 
     LaunchedEffect(receiptUIState.dataState.items.size) {
-        snapshotFlow { 
-            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index 
+        snapshotFlow {
+            lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
         }
-        .distinctUntilChanged()
-        .collect { lastVisibleIndex ->
-            val itemsCount = receiptUIState.dataState.items.size
-            if (lastVisibleIndex == itemsCount && 
-                !receiptUIState.dataState.endReached && 
-                !receiptUIState.dataState.isLoading && 
-                itemsCount > 0) {
-                viewModel.loadNextItems()
+            .distinctUntilChanged()
+            .collect { lastVisibleIndex ->
+                val itemsCount = receiptUIState.dataState.items.size
+                if (lastVisibleIndex == itemsCount &&
+                    !receiptUIState.dataState.endReached &&
+                    !receiptUIState.dataState.isLoading &&
+                    itemsCount > 0
+                ) {
+                    viewModel.loadNextItems()
+                }
             }
-        }
     }
 
     HandledCustomScreen(
@@ -59,7 +62,7 @@ actual fun ReceiptListContent(
         content = {
             if (receiptUIState.dataState.items.isEmpty() && !receiptUIState.dataState.isLoading) {
                 item {
-                    EmptyFilter(
+                    EmptyContent(
                         title = "Aún no tienes gastos.",
                         designTokens = designTokens
                     )
@@ -87,8 +90,7 @@ actual fun ReceiptListContent(
                         isHeader = false,
                         designTokens = designTokens,
                         onDoubleClick = {
-                            viewModel.startEditing(expense)
-                            onAdd()
+                            onEdit(expense)
                         }
                     )
                 }

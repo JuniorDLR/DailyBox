@@ -33,6 +33,7 @@ actual fun ReceiptListContent(
     viewModel: ReceiptViewModel,
     designTokens: DesignTokens,
     onAdd: () -> Unit,
+    onEdit: (com.dailybox.management.data.entities.ExpenseEntity) -> Unit,
     onBackClick: () -> Unit,
     headerContent: @Composable () -> Unit
 ) {
@@ -114,8 +115,7 @@ actual fun ReceiptListContent(
                                         isHeader = false,
                                         designTokens = designTokens,
                                         onDoubleClick = {
-                                            viewModel.startEditing(expense)
-                                            onAdd()
+                                            onEdit(expense)
                                         }
                                     )
                                 }

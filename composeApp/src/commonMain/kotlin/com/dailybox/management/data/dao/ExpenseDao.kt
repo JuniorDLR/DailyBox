@@ -25,6 +25,9 @@ interface ExpenseDao {
     @Query(value="DELETE FROM expense WHERE id_expense=:idExpense")
     suspend fun deleteExpenseById(idExpense:Long)
 
+    @Query("SELECT * FROM expense WHERE id_expense = :id")
+    suspend fun getExpenseById(id: Long): ExpenseEntity?
+
     @Query("SELECT * FROM expense ORDER BY movement_date DESC")
     fun getAllExpenses(): Flow<List<ExpenseEntity>>
 

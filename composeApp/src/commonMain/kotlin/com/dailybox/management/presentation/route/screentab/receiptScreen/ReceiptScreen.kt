@@ -122,7 +122,8 @@ fun ReceiptBody(
 
     LaunchedEffect(isAddSuccess) {
         if (isAddSuccess) {
-            toastManager.showToast("Gasto Agregado Exitosamente", ToastDurationType.SHORT)
+            val message = if (receiptUIState.formState.fields.id == 0L) "Gasto Agregado Exitosamente" else "Gasto Editado Exitosamente"
+            toastManager.showToast(message, ToastDurationType.SHORT)
             isAddFab = false
             viewModel.resetAddSuccess()
         }
@@ -159,6 +160,12 @@ fun ReceiptBody(
         onAdd = {
             isAddFab = !isAddFab
             viewModel.clearError()
+            viewModel.clearFields()
+        },
+        onEdit = { expense ->
+             viewModel.startEditing(expense)
+             isAddFab = !isAddFab
+             viewModel.clearError()
         },
         onBackClick = onBackClick,
         headerContent = {

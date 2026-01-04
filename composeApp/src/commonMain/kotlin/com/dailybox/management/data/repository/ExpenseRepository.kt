@@ -12,6 +12,10 @@ class ExpenseRepository(
         expenseDao.addExpense(expense)
     }
 
+    suspend fun getExpenseById(id: Long): ExpenseEntity? {
+        return expenseDao.getExpenseById(id)
+    }
+
     suspend fun updateExpense(expense: ExpenseEntity) {
         expenseDao.updateExpense(expense)
     }

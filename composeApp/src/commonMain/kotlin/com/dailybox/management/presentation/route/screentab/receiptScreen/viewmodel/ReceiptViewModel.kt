@@ -241,7 +241,22 @@ class ReceiptViewModel(
                 val currentTotalExpenses = expenseUseCase.getTotalExpensesAmount(start, end).first() ?: 0.0
                 
                 val totalSales = totalSalesSummary.total
-                val availableBalance: Double = totalSales - currentTotalExpenses
+                var availableBalance: Double = totalSales - currentTotalExpenses
+
+                // If editing, add back the original expense amount to available balance
+                // If editing, add back the original expense amount to available balance
+                if (id != 0L) {
+                    val originalExpense = expenseUseCase.getExpenseById(id)
+
+                    if (originalExpense != null) {
+                        val originalDate = originalExpense.movementDate
+                        val isOriginalFromToday = originalDate >= start && originalDate <= end
+                        
+                        if (isOriginalFromToday) {
+                             availableBalance += originalExpense.expenseAmount
+                        }
+                    }
+                }
 
                 if (availableBalance < expenseAmount) {
                      updateFormState { it.copy(isLoading = false, generalError = "⚠️ No hay suficiente dinero en caja (HOY).\nSaldo: $${availableBalance}\nGasto: $${expenseAmount}", descriptionError = null, expenseAmountError = null) }
@@ -276,6 +291,16 @@ class ReceiptViewModel(
                     updateFormState { it.copy(descriptionError = "Error al guardar: ${e.message}") }
                 }
             }
+        }
+    }
+
+    fun clearFields() {
+         updateFields {
+            it.copy(
+                id = 0,
+                amount = "",
+                description = ""
+            )
         }
     }
 

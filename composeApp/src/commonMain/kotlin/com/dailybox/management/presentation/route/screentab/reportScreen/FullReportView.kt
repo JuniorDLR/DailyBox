@@ -51,7 +51,7 @@ fun FullReportView(
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .heightIn(max = 600.dp),
+                .heightIn(min = 400.dp, max = 600.dp),
             shape = RoundedCornerShape(designTokens.components.generalRoundedCornerShape),
             colors = CardDefaults.cardColors(
                 containerColor = containerColorCard

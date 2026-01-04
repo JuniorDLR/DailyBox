@@ -3,6 +3,7 @@ package com.dailybox.management.presentation.route.screentab.reportScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -151,63 +152,104 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     } else emptyList()
 
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(all = designTokens.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        item {
-            SharedCardDesign(
-                modifier = Modifier.fillMaxWidth(),
-                designTokens = designTokens
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(all = designTokens.spacing.cardPadding),
-                    verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
-                    horizontalAlignment = Alignment.CenterHorizontally
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val maxWidth = maxWidth
+        val useSideBySide = maxWidth >= 1000.dp
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(all = designTokens.spacing.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            item {
+                SharedCardDesign(
+                    modifier = Modifier.fillMaxWidth(),
+                    designTokens = designTokens
                 ) {
-                    FilterTab(listChip = listChip, designTokens = designTokens)
-                    // Removed redundant Apply button as chips apply immediately
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(all = designTokens.spacing.cardPadding),
+                        verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalCardContentSpacing),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        FilterTab(listChip = listChip, designTokens = designTokens)
+                    }
                 }
             }
-        }
-        item {
-            EarningsSummary(
-                designTokens = designTokens,
-                totalSales = reportUIState.totalSales,
-                netProfit = reportUIState.totalProfit
-            )
-        }
+            item {
+                EarningsSummary(
+                    designTokens = designTokens,
+                    totalSales = reportUIState.totalSales,
+                    netProfit = reportUIState.totalProfit
+                )
+            }
 
-        item {
-            // Reporte por Producto
-            SharedTable(
-                title = "Reporte por Producto",
-                headers = productHeaders,
-                rows = productRows.take(5), // Preview first 5
-                designTokens = designTokens,
-                columnWeights = listOf(2f, 1f, 1.5f, 1.5f, 1.5f),
-                headerAlignments = mapOf(1 to TextAlign.Center),
-                onViewAllClick = { reportViewModel.openFullReportUI(ReportType.PRODUCTS) }
-            )
-        }
+            if (useSideBySide) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        // Reporte por Producto
+                        Box(modifier = Modifier.weight(1f)) {
+                            SharedTable(
+                                title = "Reporte por Producto",
+                                headers = productHeaders,
+                                rows = productRows.take(5), // Preview first 5
+                                designTokens = designTokens,
+                                columnWeights = listOf(2f, 1f, 1.5f, 1.5f, 1.5f),
+                                headerAlignments = mapOf(1 to TextAlign.Center),
+                                onViewAllClick = { reportViewModel.openFullReportUI(ReportType.PRODUCTS) }
+                            )
+                        }
 
-        item {
-            // Reporte de Gastos
-            SharedTable(
-                title = "Reporte de Gastos",
-                headers = expenseHeaders,
-                rows = expenseRows.take(5), // Preview first 5
-                designTokens = designTokens,
-                columnWeights = listOf(2.5f, 2f, 2f, 2f),
-                headerAlignments = mapOf(2 to TextAlign.Center),
-                onViewAllClick = { reportViewModel.openFullReportUI(ReportType.EXPENSES) },
-                modifier = Modifier.padding(bottom = designTokens.spacing.screenPadding)
-            )
+                        // Reporte de Gastos
+                        Box(modifier = Modifier.weight(1f)) {
+                            SharedTable(
+                                title = "Reporte de Gastos",
+                                headers = expenseHeaders,
+                                rows = expenseRows.take(5), // Preview first 5
+                                designTokens = designTokens,
+                                columnWeights = listOf(2.5f, 2f, 2f, 2f),
+                                headerAlignments = mapOf(2 to TextAlign.Center),
+                                onViewAllClick = { reportViewModel.openFullReportUI(ReportType.EXPENSES) },
+                                modifier = Modifier.padding(bottom = designTokens.spacing.screenPadding)
+                            )
+                        }
+                    }
+                }
+            } else {
+                item {
+                    // Reporte por Producto
+                    SharedTable(
+                        title = "Reporte por Producto",
+                        headers = productHeaders,
+                        rows = productRows.take(5), // Preview first 5
+                        designTokens = designTokens,
+                        columnWeights = listOf(2f, 1f, 1.5f, 1.5f, 1.5f),
+                        headerAlignments = mapOf(1 to TextAlign.Center),
+                        onViewAllClick = { reportViewModel.openFullReportUI(ReportType.PRODUCTS) }
+                    )
+                }
+
+                item {
+                    // Reporte de Gastos
+                    SharedTable(
+                        title = "Reporte de Gastos",
+                        headers = expenseHeaders,
+                        rows = expenseRows.take(5), // Preview first 5
+                        designTokens = designTokens,
+                        columnWeights = listOf(2.5f, 2f, 2f, 2f),
+                        headerAlignments = mapOf(2 to TextAlign.Center),
+                        onViewAllClick = { reportViewModel.openFullReportUI(ReportType.EXPENSES) },
+                        modifier = Modifier.padding(bottom = designTokens.spacing.screenPadding)
+                    )
+                }
+            }
         }
     }
 

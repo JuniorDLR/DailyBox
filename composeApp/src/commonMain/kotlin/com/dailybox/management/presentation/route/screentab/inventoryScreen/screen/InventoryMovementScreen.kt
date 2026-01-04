@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -575,45 +576,49 @@ fun FilterOption(
     inventoryViewModel: InventoryViewModel,
     designTokens: DesignTokens
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        ChipDesign(
-            selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.ALL,
-            label = "Todos",
-            designTokens = designTokens,
-            onClick = {
-                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ALL)
-            },
-        )
-        ChipDesign(
-            selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.SALES,
-            label = "Ventas",
-            designTokens = designTokens,
-            onClick = {
-                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.SALES)
-            },
-        )
-        ChipDesign(
-            selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.PURCHASE,
-            label = "Compras",
-            designTokens = designTokens,
-            onClick = {
-                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.PURCHASE)
-            },
-        )
-        ChipDesign(
-            selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.ADJUST,
-            label = "Ajustes",
-            designTokens = designTokens,
-            onClick = {
-                inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ADJUST)
-            },
-        )
-    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val width = maxWidth
+        val arrangement = if (width < 600.dp) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp)
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = arrangement
+        ) {
+            ChipDesign(
+                selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.ALL,
+                label = "Todos",
+                designTokens = designTokens,
+                onClick = {
+                    inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ALL)
+                },
+            )
+            ChipDesign(
+                selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.SALES,
+                label = "Ventas",
+                designTokens = designTokens,
+                onClick = {
+                    inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.SALES)
+                },
+            )
+            ChipDesign(
+                selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.PURCHASE,
+                label = "Compras",
+                designTokens = designTokens,
+                onClick = {
+                    inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.PURCHASE)
+                },
+            )
+            ChipDesign(
+                selected = inventoryUIState.movementUiState.selectedChipMovement == ChipMovement.ADJUST,
+                label = "Ajustes",
+                designTokens = designTokens,
+                onClick = {
+                    inventoryViewModel.selectChipMovement(chipMovement = ChipMovement.ADJUST)
+                },
+            )
+        }
+    }
 }
 
 @Composable

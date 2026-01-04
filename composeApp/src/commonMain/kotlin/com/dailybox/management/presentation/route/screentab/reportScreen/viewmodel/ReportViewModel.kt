@@ -169,12 +169,10 @@ class ReportViewModel(
                     expenseUseCase.getExpensesByDateRange(start, end)
                 ) { products, expenses ->
                 val totalSales = products.sumOf { it.totalSales }
-                val totalInvestment = products.sumOf { it.totalInvestment }
-                val productProfit = products.sumOf { it.profit }
                 val totalExpenses = expenses.sumOf { it.expenseAmount }
 
-                // Net Profit = (Sales - Cost) - Expenses
-                val netProfit = productProfit - totalExpenses
+                // Net Profit (User definition) = Total Sales - Total Expenses
+                val netProfit = totalSales - totalExpenses
 
                 Triple(products, expenses, Pair(totalSales, netProfit))
             }.collect { (products, expenses, stats) ->

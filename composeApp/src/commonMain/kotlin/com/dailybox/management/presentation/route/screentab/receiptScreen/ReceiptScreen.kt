@@ -201,6 +201,7 @@ fun ReceiptBody(
 
             isEditing = receiptUIState.formState.fields.id != 0L,
             isLoading = receiptUIState.formState.isLoading,
+            generalError = receiptUIState.formState.generalError
         )
 
     }
@@ -705,7 +706,8 @@ fun DialogReceipt(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     isLoading: Boolean = false,
-    isEditing: Boolean = false
+    isEditing: Boolean = false,
+    generalError: String? = null
 ) {
     Dialog(
         onDismissRequest = onDismissRequest, properties = DialogProperties(
@@ -726,6 +728,15 @@ fun DialogReceipt(
                 .padding(all = designTokens.spacing.dialogPadding),
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         ) {
+            if (generalError != null) {
+                 Text(
+                     text = generalError,
+                     color = Color.Red,
+                     style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                     fontWeight = FontWeight.Bold,
+                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                 )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

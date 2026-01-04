@@ -25,9 +25,12 @@ import kotlinx.datetime.LocalDate
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import com.dailybox.management.domain.sale.SaleUseCase
 
 class ReceiptViewModel(
-    private val expenseUseCase: ExpenseUseCase
+    private val expenseUseCase: ExpenseUseCase,
+    private val saleUseCase: SaleUseCase
 ) : ViewModel() {
 
     private val _receiptUIState = MutableStateFlow(value = ReceiptUIState())
@@ -230,6 +233,21 @@ class ReceiptViewModel(
                 kotlinx.coroutines.delay(1000)
 
                 val currentDateTime = DateUtils.now()
+
+                // Validate Available Balance (Cash Flow - TODAY ONLY)
+                val (start, end) = DateUtils.getTodayRange()
+                
+                val totalSalesSummary = saleUseCase.getSalesSummary(start, end).first()
+                val currentTotalExpenses = expenseUseCase.getTotalExpensesAmount(start, end).first() ?: 0.0
+                
+                val totalSales = totalSalesSummary.total
+                val availableBalance: Double = totalSales - currentTotalExpenses
+
+                if (availableBalance < expenseAmount) {
+                     updateFormState { it.copy(isLoading = false, generalError = "⚠️ No hay suficiente dinero en caja (HOY).\nSaldo: $${availableBalance}\nGasto: $${expenseAmount}", descriptionError = null, expenseAmountError = null) }
+                     return@launch
+                }
+
                 val expense = ExpenseEntity(
                     id = id,
                     description = description,
@@ -279,6 +297,7 @@ class ReceiptViewModel(
             it.copy(
                 expenseAmountError = null,
                 descriptionError = null,
+                generalError = null,
                 isAddSuccess = false
             )
         }

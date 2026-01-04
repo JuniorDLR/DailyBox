@@ -550,7 +550,6 @@ class SalesViewModel(
             val isBaseOfDeb = currentState.salesField.isBaseOfDeb.value
             val searchClient = currentState.salesField.searchClientClick.value
             val total = currentState.salesField.total.value
-            val saleDate = DateUtils.now()
             val isCredit = salesType == SalesType.CREDIT
             val idDebtor = currentState.idClient
             val isPaid = salesType == SalesType.CASH
@@ -712,7 +711,7 @@ class SalesViewModel(
                     
                     SalesField(
                         idProduct = ValidateField(value = item.detail.idProduct),
-                        searchProductClick = ValidateField(value = item.productName),
+                        searchProductClick = ValidateField(value = "${item.productName} ${item.productMeasure}"),
                         amount = ValidateField(value = item.detail.quantity),
                         typeOfUnit = ValidateField(value = typeOfUnit),
                         subtotal = ValidateField(value = item.detail.total),

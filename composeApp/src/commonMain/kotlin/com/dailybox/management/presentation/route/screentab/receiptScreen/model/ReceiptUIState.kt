@@ -31,6 +31,7 @@ data class ReceiptFormState(
     val fields: ReceiptFields = ReceiptFields(),
     val expenseAmountError: String? = null,
     val descriptionError: String? = null,
+    val generalError: String? = null,
     val isAddSuccess: Boolean = false,
     val isLoading: Boolean = false
 )

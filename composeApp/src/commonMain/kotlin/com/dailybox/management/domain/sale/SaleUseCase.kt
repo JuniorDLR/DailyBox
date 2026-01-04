@@ -62,6 +62,9 @@ class SaleUseCase(
     fun getDailySalesSummary(date: LocalDateTime): Flow<DailySalesSummary> =
         salesRepository.getDailySalesSummary(date)
 
+    fun getSalesSummary(start: LocalDateTime, end: LocalDateTime): Flow<DailySalesSummary> =
+        salesRepository.getSalesSummaryByDateRange(start, end)
+
     fun getWeeklySalesSummary(startOfWeek: LocalDateTime, endOfWeek: LocalDateTime): Flow<DailySalesSummary> =
         salesRepository.getWeeklySalesSummary(startOfWeek, endOfWeek)
 

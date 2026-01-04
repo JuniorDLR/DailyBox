@@ -255,6 +255,13 @@ class SalesRepository(
         return saleDao.getSalesSummaryByDateRange(fromDate = startOfWeek, toDate = endOfWeek)
     }
 
+    fun getSalesSummaryByDateRange(
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime
+    ): Flow<DailySalesSummary> {
+        return saleDao.getSalesSummaryByDateRange(fromDate = fromDate, toDate = toDate)
+    }
+
     fun getMonthlyProductsSold(
         startOfMonth: LocalDateTime,
         endOfMonth: LocalDateTime

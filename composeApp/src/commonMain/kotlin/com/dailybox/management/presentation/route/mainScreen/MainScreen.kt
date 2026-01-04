@@ -300,6 +300,7 @@ fun CompactLayout(
                             if (inventoryUIState.tab == TabField.PRODUCT) {
                                 navigateTo(AppScreen.AddProduct.route)
                             } else {
+                                inventoryViewModel.setFieldNull(TabField.STOCK)
                                 navigateTo(AppScreen.AddStockScreen.route)
                             }
                         }
@@ -476,6 +477,7 @@ fun ExpandedLayout(
                                         if (inventoryUIState.tab == TabField.PRODUCT) {
                                             mainViewModel.navigateTo(route = AppScreen.AddProduct.route)
                                         } else {
+                                            inventoryViewModel.setFieldNull(TabField.STOCK)
                                             mainViewModel.navigateTo(route = AppScreen.AddStockScreen.route)
                                         }
                                     }

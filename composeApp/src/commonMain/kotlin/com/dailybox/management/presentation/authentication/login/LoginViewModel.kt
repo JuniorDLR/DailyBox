@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.user.usecase.AdminUseCase
 import com.dailybox.management.domain.user.usecase.SaveSessionUseCase
+import com.dailybox.management.util.PasswordHasher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -84,7 +85,7 @@ class LoginViewModel(
                 return@launch
             }
 
-            val inputHash = com.dailybox.management.util.PasswordHasher.hash(password)
+            val inputHash = PasswordHasher.hash(password)
             
             if (admin != null) {
                 if (admin.passwordHash == inputHash || admin.passwordHash == password) {

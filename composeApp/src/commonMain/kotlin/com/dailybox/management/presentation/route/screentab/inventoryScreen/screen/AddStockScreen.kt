@@ -70,7 +70,6 @@ import dailybox.composeapp.generated.resources.calendar
 import dailybox.composeapp.generated.resources.ic_cart
 import dailybox.composeapp.generated.resources.stacked
 import com.dailybox.management.util.DateUtils
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.getKoin

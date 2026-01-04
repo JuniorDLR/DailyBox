@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -225,10 +226,7 @@ fun FilterCustom(
                 space = designTokens.spacing.verticalCardContentSpacing
             )
         ) {
-
             PeriodoHeader(designTokens = designTokens)
-
-
             AnimatedVisibility(
                 visible = !showCustomRange,
                 enter = expandVertically() + fadeIn(),
@@ -239,7 +237,6 @@ fun FilterCustom(
                     onClick = { viewModel.changeFilterDate() }
                 )
             }
-
 
             AnimatedVisibility(
                 visible = showCustomRange,
@@ -403,47 +400,45 @@ fun FilterDateCustom(
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
-        ) {
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.weight(weight = 1f),
-                    value = state.filterState.startDate,
-                    text = "Fecha inicio",
-                    placeholder = "dd/mm/aaaa",
-                    onValueChange = {},
-                    isLoading = false,
-                    warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+        if (designTokens.isWide) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
+            ) {
+                DateFieldsContent(
+                    state = state,
                     designTokens = designTokens,
-                    onClick = {
+                    modifier = Modifier.weight(1f),
+                    onStartDateClick = {
                         editingField = FilterReceiptField.START_DATE
                         showDatePicker = true
                     },
-                    isFilterMovement = true
-                )
-            )
-            CustomOutlinedTextField(
-                textFieldData = TextFieldData(
-                    modifier = Modifier.weight(weight = 1f),
-                    value = state.filterState.endDate,
-                    text = "Fecha fin",
-                    placeholder = "dd/mm/aaaa",
-                    onValueChange = {},
-                    isLoading = false,
-                    warningError = null,
-                    trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
-                    designTokens = designTokens,
-                    onClick = {
+                    onEndDateClick = {
                         editingField = FilterReceiptField.END_DATE
                         showDatePicker = true
-                    },
-                    isFilterMovement = true
+                    }
                 )
-            )
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing)
+            ) {
+                DateFieldsContent(
+                    state = state,
+                    designTokens = designTokens,
+                    modifier = Modifier.fillMaxWidth(),
+                    onStartDateClick = {
+                        editingField = FilterReceiptField.START_DATE
+                        showDatePicker = true
+                    },
+                    onEndDateClick = {
+                        editingField = FilterReceiptField.END_DATE
+                        showDatePicker = true
+                    }
+                )
+            }
         }
 
         state.filterState.error?.let {
@@ -676,19 +671,24 @@ fun FilterChipReceipt(
     listChip: List<TabItemShared>,
     designTokens: DesignTokens
 ) {
-    LazyRow(
+    Box(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
-        verticalAlignment = Alignment.CenterVertically
+        contentAlignment = if (designTokens.isWide) Alignment.Center else Alignment.CenterStart
     ) {
-        items(items = listChip, key = { it.textTab }) {
-            ChipDesign(
-                selected = it.isSelected,
-                label = it.textTab,
-                onClick = it.onClick,
-                leadingIcon = it.iconTab,
-                designTokens = designTokens
-            )
+        LazyRow(
+            modifier = if (designTokens.isWide) Modifier.widthIn(max = 600.dp) else Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(items = listChip, key = { it.textTab }) {
+                ChipDesign(
+                    selected = it.isSelected,
+                    label = it.textTab,
+                    onClick = it.onClick,
+                    leadingIcon = it.iconTab,
+                    designTokens = designTokens
+                )
+            }
         }
     }
 }
@@ -717,6 +717,7 @@ fun DialogReceipt(
         Column(
             modifier = Modifier
                 .padding(horizontal = designTokens.spacing.dialogPadding)
+                .widthIn(max = 500.dp) // Limit width on wide screens
                 .fillMaxWidth()
                 .background(
                     color = Color.White,
@@ -791,3 +792,43 @@ fun DialogReceipt(
 
 }
 
+
+@Composable
+private fun DateFieldsContent(
+    state: ReceiptUIState,
+    designTokens: DesignTokens,
+    modifier: Modifier = Modifier,
+    onStartDateClick: () -> Unit,
+    onEndDateClick: () -> Unit
+) {
+    CustomOutlinedTextField(
+        textFieldData = TextFieldData(
+            modifier = modifier,
+            value = state.filterState.startDate,
+            text = "Fecha inicio",
+            placeholder = "dd/mm/aaaa",
+            onValueChange = {},
+            isLoading = false,
+            warningError = null,
+            trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+            designTokens = designTokens,
+            onClick = onStartDateClick,
+            isFilterMovement = true
+        )
+    )
+    CustomOutlinedTextField(
+        textFieldData = TextFieldData(
+            modifier = modifier,
+            value = state.filterState.endDate,
+            text = "Fecha fin",
+            placeholder = "dd/mm/aaaa",
+            onValueChange = {},
+            isLoading = false,
+            warningError = null,
+            trailingIcon = painterResource(resource = Res.drawable.ic_calendar),
+            designTokens = designTokens,
+            onClick = onEndDateClick,
+            isFilterMovement = true
+        )
+    )
+}

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -319,7 +318,7 @@ fun HandledCustomScreen(
     listState: LazyListState = rememberLazyListState()
 ) {
 
-    val contentModifier = if (limitContentWidth) Modifier.widthIn(max = 540.dp) else Modifier
+
     val scope = rememberCoroutineScope()
 
     Scaffold(
@@ -402,13 +401,21 @@ fun HandledCustomScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .then(other = contentModifier),
+                .padding(paddingValues = paddingValues),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
             contentPadding = PaddingValues(all = designTokens.spacing.screenPadding)
         ) {
-            item { contentHeader?.invoke() }
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column {
+                        contentHeader?.invoke()
+                    }
+                }
+            }
             content()
         }
 
@@ -428,8 +435,7 @@ fun SectionButton(
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-        ,
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = designTokens.spacing.horizontalSpacing)
     ) {

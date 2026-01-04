@@ -298,6 +298,7 @@ fun CompactLayout(
                     when (mainUIState.selectedTab) {
                         INVENTORY -> {
                             if (inventoryUIState.tab == TabField.PRODUCT) {
+                                inventoryViewModel.setFieldNull(TabField.PRODUCT)
                                 navigateTo(AppScreen.AddProduct.route)
                             } else {
                                 inventoryViewModel.setFieldNull(TabField.STOCK)

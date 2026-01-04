@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
 import com.dailybox.management.presentation.route.model.MainTab
@@ -88,6 +89,8 @@ import com.dailybox.management.presentation.route.screentab.dashboardScreen.view
 import com.dailybox.management.presentation.route.screentab.profileScreen.ProfileViewModel
 import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
+import com.dailybox.management.presentation.route.shared.BackHandler
+import com.dailybox.management.presentation.route.shared.ConfirmationDialog
 import com.dailybox.management.presentation.route.shared.DialogActionShared
 import com.dailybox.management.presentation.route.shared.GetOptionByScreen
 import com.dailybox.management.presentation.route.shared.IconTabNavigation
@@ -150,15 +153,33 @@ fun MainScreen(
     }
 
     val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
-//    LaunchedEffect(sessionState) {
-//        when (sessionState) {
-//            is SessionState.LoggedIn -> {}
-//            is SessionState.LoggedOut -> {
-//                mainViewModel.navigateTo(route = AppScreen.Login.route)
-//            }
-//            is SessionState.LoggedLoading -> {}
-//        }
-//    }
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = true) {
+        showExitDialog = true
+    }
+
+    if (showExitDialog) {
+        ConfirmationDialog(
+            title = "Cerrar Sesión",
+            text = "¿Estás seguro que deseas cerrar sesión?",
+            onDismiss = { showExitDialog = false },
+            onConfirm = {
+                showExitDialog = false
+                mainViewModel.onLogOut()
+            }
+        )
+    }
+
+    LaunchedEffect(sessionState) {
+        when (sessionState) {
+            is SessionState.LoggedIn -> {}
+            is SessionState.LoggedOut -> {
+                mainViewModel.navigateTo(route = AppScreen.Login.route)
+            }
+            is SessionState.LoggedLoading -> {}
+        }
+    }
 
     val scrollBehavior = when (mainUIState.selectedTab) {
         DASHBOARD -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())

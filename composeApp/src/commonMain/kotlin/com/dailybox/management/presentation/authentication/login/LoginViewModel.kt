@@ -21,9 +21,15 @@ class LoginViewModel(
 
 
     init {
+        checkUserStatus()
+    }
+
+    private fun checkUserStatus() {
         viewModelScope.launch {
             if (adminUseCase.getAdmin() != null) {
-                _loginUIState.update { it.copy(showRegister = true) }
+                _loginUIState.update { it.copy(hasExistingUser = true) }
+            } else {
+                 _loginUIState.update { it.copy(hasExistingUser = false) }
             }
         }
     }
@@ -133,5 +139,6 @@ class LoginViewModel(
                 isError = false
             )
         }
+        checkUserStatus()
     }
 }

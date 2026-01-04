@@ -7,7 +7,7 @@ data class LoginUIState(
     val usernameError: String? = null,
     val passwordError: String? = null,
     val isError: Boolean = false,
-    val showRegister: Boolean = false,
+    val hasExistingUser: Boolean = false,
     val loginProcessState: ProcessState = ProcessState.Idle
 )
 

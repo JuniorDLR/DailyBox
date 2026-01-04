@@ -5,7 +5,5 @@ import com.dailybox.management.data.repository.UserPreferencesRepository
 class LogoutUseCase(
     private val userPreferencesRepository: UserPreferencesRepository
 ) {
-
-
     suspend operator fun invoke() = userPreferencesRepository.clearSession()
 }

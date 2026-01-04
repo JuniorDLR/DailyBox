@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.sale.SaleUseCase
 import com.dailybox.management.domain.user.usecase.CheckUserSessionUseCase
+import com.dailybox.management.domain.user.usecase.LogoutUseCase
 import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.MainTab
 import com.dailybox.management.presentation.route.model.MainUIState
@@ -24,6 +25,7 @@ import kotlinx.datetime.toLocalDateTime
 
 class MainViewModel(
     checkUserSessionUseCase: CheckUserSessionUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val saleUseCase: SaleUseCase
 ) : ViewModel() {
 
@@ -85,6 +87,12 @@ class MainViewModel(
     fun navigateTo(route: Any) {
         viewModelScope.launch {
             _navigationEvents.emit(value = route)
+        }
+    }
+
+    fun onLogOut() {
+        viewModelScope.launch {
+            logoutUseCase.invoke()
         }
     }
 }

@@ -249,7 +249,7 @@ fun AuthFormContent(
                     designTokens = designTokens
                 )
             }
-            if (!loginUIState.showRegister) {
+            if (!loginUIState.hasExistingUser) {
                 item {
                     RegisterOrLogInText(
                         isLogin = true,

@@ -1,10 +1,15 @@
 package com.dailybox.management.presentation.route.screentab.receiptScreen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +46,39 @@ actual fun ReceiptListContent(
         designTokens = designTokens,
         showFloating = true,
         onAdd = onAdd,
+        actions = {
+            Box(
+                modifier = Modifier
+                    .padding(end = 16.dp)
+                    .border(
+                        width = 1.dp,
+                        color = splashBackground,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    )
+                    .background(
+                        color = splashBackground.copy(alpha = 0.05f),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                 Column(
+                     horizontalAlignment = Alignment.End
+                 ) {
+                     Text(
+                         text = "Total gastos",
+                         fontSize = designTokens.typography.textSmall,
+                         color = splashBackground,
+                         fontWeight = FontWeight.SemiBold
+                     )
+                     Text(
+                         text = "$${receiptUIState.dataState.totalAmount}",
+                         fontSize = designTokens.typography.bodyFontSize,
+                         color = splashBackground,
+                         fontWeight = FontWeight.Bold
+                     )
+                 }
+            }
+        },
         content = {
             when (lazyPagingItems.loadState.refresh) {
                 is LoadState.Loading -> {
@@ -57,18 +95,7 @@ actual fun ReceiptListContent(
                             )
                         }
                     } else {
-                        item {
-                            CenteredContent(designTokens) {
-                                ReceiptItemCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = "Total gastos",
-                                    primaryInfo = "$${receiptUIState.dataState.totalAmount}",
-                                    secondaryInfo = "${lazyPagingItems.itemCount} gastos",
-                                    isHeader = true,
-                                    designTokens = designTokens,
-                                )
-                            }
-                        }
+                        // Total item removed from here
 
                         items(
                             count = lazyPagingItems.itemCount,

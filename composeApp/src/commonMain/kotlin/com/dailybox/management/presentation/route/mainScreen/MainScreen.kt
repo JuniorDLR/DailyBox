@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailybox.management.presentation.route.model.AppScreen
 import com.dailybox.management.presentation.route.model.BottomNavItem
@@ -140,7 +141,8 @@ fun MainScreen(
     val inventoryUIState by inventoryViewModel.inventoryUIState.collectAsState()
     val showNavigationRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
 
-    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
+    val deviceConfiguration =
+        DeviceConfiguration.fromWindowSizeClass(windowSizeClass = windowSizeClass)
     val designTokens = if (deviceConfiguration == DeviceConfiguration.MOBILE_LANDSCAPE) {
         AppDesign.Compact
     } else {
@@ -253,7 +255,7 @@ fun CompactLayout(
         topBar = {
             MainTopBar(
                 mainViewModel = mainViewModel,
-                debtViewModel=debtViewModel,
+                debtViewModel = debtViewModel,
                 selectedTab = mainUIState.selectedTab,
                 scrollBehavior = scrollBehavior,
                 navigationTo = navigateTo,
@@ -573,8 +575,10 @@ fun NavigationSideBar(
                 val isSelected = mainUIState.selectedTab == item.tab
                 NavigationRailItem(
                     modifier = Modifier
-                        .bringIntoViewRequester(bringIntoViewRequester = requesters
-                                .getValue(key = item.tab)),
+                        .bringIntoViewRequester(
+                            bringIntoViewRequester = requesters
+                                .getValue(key = item.tab)
+                        ),
                     selected = isSelected,
                     onClick = {
                         onTabSelected(item.tab)
@@ -591,7 +595,9 @@ fun NavigationSideBar(
                         Text(
                             text = item.label,
                             fontSize = designTokens.typography.textSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            letterSpacing = 0.5.sp,
+                            color = if (isSelected) navItemActiveColor else navItemInactiveColor,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -624,7 +630,7 @@ fun MainContent(
             mainViewModel = mainViewModel,
             modifier = modifier,
             windowSizeClass = windowSizeClass,
-            debtViewModel =debtViewModel
+            debtViewModel = debtViewModel
         )
 
         DASHBOARD -> DashboardScreen(
@@ -632,6 +638,7 @@ fun MainContent(
             dashboardViewModel = dashboardViewModel,
             designTokens = designTokens
         )
+
         INVENTORY -> InventoryScreen(
             modifier = modifier,
             windowSizeClass = windowSizeClass,
@@ -651,6 +658,7 @@ fun MainContent(
             windowSizeClass = windowSizeClass,
             reportViewModel = reportViewModel
         )
+
         PROFILE -> ProfileScreen(
             modifier = modifier,
             windowSizeClass = windowSizeClass,

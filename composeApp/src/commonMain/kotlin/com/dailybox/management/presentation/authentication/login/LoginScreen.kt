@@ -185,9 +185,7 @@ fun AuthFormContent(
                 toastManager.showToast("Inicio de sesión exitoso", ToastDurationType.SHORT)
                 onNavigateToHome()
             },
-            onError = {
-                toastManager.showToast("Credenciales incorrectas", ToastDurationType.LONG)
-            }
+
         )
     }
 

@@ -30,7 +30,7 @@ class LoginViewModel(
             if (adminUseCase.getAdmin() != null) {
                 _loginUIState.update { it.copy(hasExistingUser = true) }
             } else {
-                 _loginUIState.update { it.copy(hasExistingUser = false) }
+                _loginUIState.update { it.copy(hasExistingUser = false) }
             }
         }
     }
@@ -43,7 +43,7 @@ class LoginViewModel(
         _loginUIState.update { it.copy(password = password, passwordError = null) }
     }
 
-    fun onLoginClicked(onNavigateToHome: () -> Unit, onError: () -> Unit) {
+    fun onLoginClicked(onNavigateToHome: () -> Unit) {
         viewModelScope.launch {
             val admin = adminUseCase.getAdmin()
             val currentState = _loginUIState.value
@@ -86,27 +86,22 @@ class LoginViewModel(
             }
 
             val inputHash = PasswordHasher.hash(password)
-            
+
             if (admin != null) {
-                if (admin.passwordHash == inputHash || admin.passwordHash == password) {
-                    if (admin.passwordHash == password) {
-                         // LEGACY: Plaintext match. Migrate to Hash.
-                        val newAdmin = admin.copy(passwordHash = inputHash)
-                        adminUseCase.updateAdmin(newAdmin)
-                    }
+                if (admin.passwordHash == inputHash && admin.userName == username) {
                     saveSessionUseCase.invoke()
                     onNavigateToHome()
                     return@launch
                 }
             }
-            
+
             _loginUIState.update {
                 it.copy(
                     loginProcessState = ProcessState.Idle,
                     isError = true
                 )
             }
-            onError()
+
 
         }
     }

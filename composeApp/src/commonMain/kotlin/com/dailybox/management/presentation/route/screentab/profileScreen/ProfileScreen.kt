@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.authentication.shared.ButtonSharedLS
 import com.dailybox.management.presentation.route.screentab.profileScreen.data.ProfileUIState
@@ -47,7 +49,7 @@ fun ProfileScreen(
     profileViewModel: ProfileViewModel,
     toastManager: ToastManager = getKoin().get(),
 ) {
-    Box(modifier = modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.TopCenter) {
         ProfileBody(
             windowSizeClass = windowSizeClass,
             profileViewModel = profileViewModel,
@@ -68,7 +70,7 @@ fun ProfileBody(
     val isPasswordChangeSuccessful = profileUIState.isPasswordChangeSuccessful
 
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().widthIn(max = 800.dp),
         contentPadding = PaddingValues(all = designTokens.spacing.screenPadding),
         verticalArrangement = Arrangement.spacedBy(space = designTokens.spacing.verticalItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally

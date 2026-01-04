@@ -107,7 +107,7 @@ fun DailySalesCard(
         content = {
             ContentPrimaryAndSupporting(
                 isDashboard = true,
-                primary = "C$" + NumberFormatter.formatCurrency(total),
+                primary = "C$ " + NumberFormatter.formatCurrency(total),
                 supporting = "Total de $count ventas hoy",
                 primaryColor = Color.White,
                 secondaryColor = Color.White.copy(alpha = 0.85f),
@@ -164,7 +164,7 @@ fun WeeklySalesCard(
         },
         content = {
             ContentPrimaryAndSupporting(
-                primary = "C$" + NumberFormatter.formatCurrency(total),
+                primary = "C$ " + NumberFormatter.formatCurrency(total),
                 supporting = "Esta semana",
                 primaryColor = Color(0xFF111827),
                 secondaryColor = Color(0xFF6B7280),
@@ -294,7 +294,7 @@ fun DebtorsRightColumn(
              topDebtors.forEach { debtor ->
                  TopDebt(
                      name = "${debtor.firstName} ${debtor.lastName}",
-                     amount = "C$" + NumberFormatter.formatCurrency(debtor.totalDebt),
+                     amount = "C$ " + NumberFormatter.formatCurrency(debtor.totalDebt),
                      designTokens = designTokens
                  )
              }

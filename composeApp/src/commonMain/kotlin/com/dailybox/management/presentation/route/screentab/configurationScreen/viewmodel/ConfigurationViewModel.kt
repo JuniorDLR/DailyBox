@@ -80,6 +80,10 @@ class ConfigurationViewModel(
             }
         }
     }
+
+    fun restartApp() {
+        backupService.restartApp()
+    }
     
     fun resetState() {
         _backupSuccess.value = null

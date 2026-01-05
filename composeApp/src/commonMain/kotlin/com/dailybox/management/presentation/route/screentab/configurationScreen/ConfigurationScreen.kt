@@ -18,6 +18,7 @@ import com.dailybox.management.presentation.route.shared.ConfirmationDialog
 import com.dailybox.management.presentation.route.shared.SharedCardDesign
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
+import kotlinx.coroutines.delay
 
 @Composable
 fun ConfigurationScreen(
@@ -31,6 +32,14 @@ fun ConfigurationScreen(
     val restoreSuccess by configurationViewModel.restoreSuccess.collectAsState()
 
     var showRestoreDialogForFile by remember { mutableStateOf<String?>(null) }
+    
+
+    LaunchedEffect(restoreSuccess) {
+        if (restoreSuccess == true) {
+            delay(2000)
+            configurationViewModel.restartApp()
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -264,7 +273,11 @@ fun RestoreSection(
             AnimatedVisibility(visible = restoreSuccess != null) {
                 val color = if (restoreSuccess == true) loginButtonBackground else MaterialTheme.colorScheme.error
                 val icon = if (restoreSuccess == true) Icons.Default.CheckCircle else Icons.Default.Error
-                val message = if (restoreSuccess == true) "Restauración completada. Por favor reinicia la aplicación." else "Error al restaurar la copia de seguridad."
+                val message = if (restoreSuccess == true) "Restauración completada. Reiniciando aplicación..." else "Error al restaurar la copia de seguridad."
+
+                if (restoreSuccess == true) {
+                     // Auto restart effect handled in parent
+                }
 
                 Row(
                     modifier = Modifier

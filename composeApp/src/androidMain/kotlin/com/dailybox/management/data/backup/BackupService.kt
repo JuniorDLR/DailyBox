@@ -97,4 +97,13 @@ class AndroidBackupService(private val context: Context) : BackupService {
             Result.failure(e)
         }
     }
+
+    override fun restartApp() {
+        val packageManager = context.packageManager
+        val intent = packageManager.getLaunchIntentForPackage(context.packageName)
+        val componentName = intent?.component
+        val mainIntent = android.content.Intent.makeRestartActivityTask(componentName)
+        context.startActivity(mainIntent)
+        Runtime.getRuntime().exit(0)
+    }
 }

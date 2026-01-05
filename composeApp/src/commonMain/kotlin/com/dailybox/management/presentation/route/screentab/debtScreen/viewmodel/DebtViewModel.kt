@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailybox.management.domain.debt.DebtUseCase
 import com.dailybox.management.domain.debt.model.DebtModel
-import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.authentication.login.ProcessState
 import com.dailybox.management.presentation.route.model.DetailDebt
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.DebtCounts
@@ -39,6 +38,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import com.dailybox.management.domain.debt.model.DebtDetailModel
+import com.dailybox.management.domain.debt.model.DebtUI
 import com.dailybox.management.presentation.route.screentab.debtScreen.model.ContainerDebtUI
 
 
@@ -75,8 +75,7 @@ class DebtViewModel(
             else saleUseCase.getUnpaidCreditSalesPager(debtorId).flow
                 .map { pagingData ->
                     pagingData.map { detail ->
-                        val dateMillis = detail.saleDate ?: 0L
-                        val dateStr = DateUtils.formatDateTimeMillis(dateMillis)
+                        val dateStr = detail.saleDate?.let { DateUtils.formatDateTimeSpanish(it) } ?: ""
                         DebtItem(
                             detailId = detail.detailId ?: 0L,
                             saleId = detail.idSale ?: 0L,
@@ -97,8 +96,7 @@ class DebtViewModel(
             else saleUseCase.getPaidCreditSalesPager(debtorId).flow
                 .map { pagingData ->
                     pagingData.map { detail ->
-                        val dateMillis = detail.saleDate ?: 0L
-                        val dateStr = DateUtils.formatDateTimeMillis(dateMillis)
+                        val dateStr = detail.saleDate?.let { DateUtils.formatDateTimeSpanish(it) } ?: ""
                         DebtItem(
                             detailId = detail.detailId ?: 0L,
                             saleId = detail.idSale ?: 0L,
@@ -190,8 +188,7 @@ class DebtViewModel(
             _debtUIState.update { state: DebtUIState ->
                 val currentItems = state.debtDetail.unpaidSales.items
                 val newItems = newSales.map { detail ->
-                    val dateMillis = detail.saleDate ?: 0L
-                    val dateStr = DateUtils.formatDateTimeMillis(dateMillis)
+                    val dateStr = detail.saleDate?.let { DateUtils.formatDateTimeSpanish(it) } ?: ""
                     DebtItem(
                         detailId = detail.detailId ?: 0L,
                         saleId = detail.idSale ?: 0L,
@@ -238,8 +235,7 @@ class DebtViewModel(
             _debtUIState.update { state: DebtUIState ->
                 val currentItems = state.debtDetail.paidSales.items
                 val newItems = newSales.map { detail ->
-                    val dateMillis = detail.saleDate ?: 0L
-                    val dateStr = DateUtils.formatDateTimeMillis(dateMillis)
+                    val dateStr = detail.saleDate?.let { DateUtils.formatDateTimeSpanish(it) } ?: ""
                     DebtItem(
                         detailId = detail.detailId ?: 0L,
                         saleId = detail.idSale ?: 0L,
@@ -371,13 +367,13 @@ class DebtViewModel(
             launch {
                 debtUseCase.getPendingContainerDebts(debtorId = idDebt.idDebt).collect { containers ->
                     val containerItems = containers.map { item ->
-                        val dateStr = "${DateUtils.formatDateDDMMYYYY(item.debtDate)} ${DateUtils.formatTime12Hour(item.debtDate.hour, item.debtDate.minute)}"
-                        ContainerDebtUI(
-                            id = item.id,
-                            productName = "${item.productName} ${item.productMeasure}",
-                            quantity = item.amount,
-                            date = dateStr
-                        )
+                val dateStr = DateUtils.formatDateTimeSpanish(item.debtDate)
+                ContainerDebtUI(
+                    id = item.id,
+                    productName = "${item.productName} ${item.productMeasure}",
+                    quantity = item.amount,
+                    date = dateStr
+                )
                     }
                     _debtUIState.update {
                         it.copy(debtDetail = it.debtDetail.copy(containerDebts = containerItems))

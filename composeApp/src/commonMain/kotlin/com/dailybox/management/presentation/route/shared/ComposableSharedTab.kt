@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -711,6 +710,7 @@ fun MainTopBar(
         REPORTS -> "Reportes"
         DEBT -> "Morosos"
         PROFILE -> "Perfil"
+        CONFIGURATION -> "Configuración"
     }
 
     TopAppBarShared(

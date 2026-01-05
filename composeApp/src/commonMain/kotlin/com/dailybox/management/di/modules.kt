@@ -32,6 +32,7 @@ import com.dailybox.management.presentation.route.mainScreen.MainViewModel
 import com.dailybox.management.presentation.route.screentab.profileScreen.ProfileViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.viewmodel.DashboardViewModel
+import com.dailybox.management.presentation.route.screentab.configurationScreen.viewmodel.ConfigurationViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -52,6 +53,7 @@ val sharedModuleVM = module {
     viewModelOf(::ReceiptViewModel)
     viewModelOf(::ProfileViewModel)
     viewModelOf(::DashboardViewModel)
+    viewModelOf(::ConfigurationViewModel)
 }
 
 val useCaseModule = module {

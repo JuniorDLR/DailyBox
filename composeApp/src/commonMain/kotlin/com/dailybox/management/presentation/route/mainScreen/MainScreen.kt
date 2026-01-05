@@ -124,6 +124,11 @@ import dailybox.composeapp.generated.resources.tab_sales
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.dailybox.management.presentation.route.screentab.configurationScreen.ConfigurationScreen
+import com.dailybox.management.presentation.route.screentab.configurationScreen.viewmodel.ConfigurationViewModel
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.dailybox.management.presentation.route.model.MainTab.CONFIGURATION
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,7 +141,8 @@ fun MainScreen(
     dashboardViewModel: DashboardViewModel,
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
-    profileViewModel: ProfileViewModel
+    profileViewModel: ProfileViewModel,
+    configurationViewModel: ConfigurationViewModel
 ) {
     val topSellingProducts by mainViewModel.topSellingProducts.collectAsState()
     val mainUIState by mainViewModel.mainViewModel.collectAsState()
@@ -188,6 +194,7 @@ fun MainScreen(
         REPORTS -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         DEBT -> TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
         PROFILE -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+        CONFIGURATION -> TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     }
 
     if (!showNavigationRail) {
@@ -205,7 +212,8 @@ fun MainScreen(
             salesViewModel = salesViewModel,
             reportViewModel = reportViewModel,
             profileViewModel = profileViewModel,
-            designTokens = designTokens
+            designTokens = designTokens,
+            configurationViewModel = configurationViewModel
         )
     } else {
         ExpandedLayout(
@@ -221,7 +229,8 @@ fun MainScreen(
             salesViewModel = salesViewModel,
             reportViewModel = reportViewModel,
             profileViewModel = profileViewModel,
-            designTokens = designTokens
+            designTokens = designTokens,
+            configurationViewModel = configurationViewModel
         )
     }
 
@@ -267,7 +276,8 @@ fun CompactLayout(
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
     profileViewModel: ProfileViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    configurationViewModel: ConfigurationViewModel
 ) {
 
     Scaffold(
@@ -336,7 +346,8 @@ fun CompactLayout(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            designTokens = designTokens
+            designTokens = designTokens,
+            configurationViewModel = configurationViewModel
         )
     }
 }
@@ -358,11 +369,12 @@ fun ExpandedLayout(
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
     profileViewModel: ProfileViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    configurationViewModel: ConfigurationViewModel
 ) {
     var expanded by remember { mutableStateOf(value = false) }
     val showLine = when (mainUIState.selectedTab) {
-        DASHBOARD, INVENTORY, SALES, DEBT, REPORTS -> true
+        DASHBOARD, INVENTORY, SALES, DEBT, REPORTS, CONFIGURATION -> true
         PROFILE -> false
     }
 
@@ -387,7 +399,8 @@ fun ExpandedLayout(
                     .windowInsetsPadding(insets = WindowInsets.safeDrawing)
                     .weight(weight = 1f)
                     .fillMaxHeight(),
-                designTokens = designTokens
+                designTokens = designTokens,
+                configurationViewModel = configurationViewModel
             )
             NavigationSideBar(
                 designTokens = designTokens,
@@ -488,9 +501,11 @@ fun ExpandedLayout(
                                         mainViewModel.navigateTo(route = AppScreen.AddSalesScreen.route)
                                     }
 
+
                                     DEBT -> {
                                         debtViewModel.showDialog(handledButtonDebt = HandledButtonDebt.ADD)
                                     }
+                                    CONFIGURATION -> {}
 
 
                                     else -> {}
@@ -567,6 +582,12 @@ fun NavigationSideBar(
             icon = painterResource(Res.drawable.ic_profile),
             label = stringResource(Res.string.tab_profile),
             contentDescription = stringResource(Res.string.tab_profile)
+        ),
+        BottomNavItem(
+            tab = CONFIGURATION,
+            icon = rememberVectorPainter(Icons.Default.Settings),
+            label = "Configuración",
+            contentDescription = "Configuración"
         )
     )
 
@@ -647,7 +668,8 @@ fun MainContent(
     salesViewModel: SalesViewModel,
     reportViewModel: ReportViewModel,
     profileViewModel: ProfileViewModel,
-    designTokens: DesignTokens
+    designTokens: DesignTokens,
+    configurationViewModel: ConfigurationViewModel
 ) {
     when (selectedTab) {
         DEBT -> DebtScreen(
@@ -683,10 +705,17 @@ fun MainContent(
             reportViewModel = reportViewModel
         )
 
+
         PROFILE -> ProfileScreen(
+             modifier = modifier,
+             windowSizeClass = windowSizeClass,
+             profileViewModel = profileViewModel
+        )
+
+        CONFIGURATION -> ConfigurationScreen(
+            configurationViewModel = configurationViewModel,
             modifier = modifier,
-            windowSizeClass = windowSizeClass,
-            profileViewModel = profileViewModel
+            designTokens = designTokens
         )
     }
 

@@ -40,6 +40,7 @@ import com.dailybox.management.presentation.route.screentab.profileScreen.Profil
 import com.dailybox.management.presentation.route.screentab.reportScreen.viewmodel.ReportViewModel
 import com.dailybox.management.presentation.route.screentab.salesScreen.viewmodel.SalesViewModel
 import com.dailybox.management.presentation.route.screentab.receiptScreen.viewmodel.ReceiptViewModel
+import com.dailybox.management.presentation.route.screentab.configurationScreen.viewmodel.ConfigurationViewModel
 
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -59,6 +60,7 @@ fun App() {
         val reportViewModel: ReportViewModel = koinViewModel()
         val salesViewModel: SalesViewModel = koinViewModel()
         val receiptViewModel: ReceiptViewModel = koinViewModel()
+        val configurationViewModel: ConfigurationViewModel = koinViewModel()
         val windowSizeClass = calculateWindowSizeClass()
         val navController = rememberNavController()
 
@@ -125,7 +127,8 @@ fun App() {
                     dashboardViewModel = dashboardViewModel,
                     salesViewModel = salesViewModel,
                     reportViewModel = reportViewModel,
-                    profileViewModel = profileViewModel
+                    profileViewModel = profileViewModel,
+                    configurationViewModel = configurationViewModel
                 )
             }
             composable(route = AppScreen.DebtScreen.route) {

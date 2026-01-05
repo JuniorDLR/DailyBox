@@ -275,9 +275,7 @@ fun RestoreSection(
                 val icon = if (restoreSuccess == true) Icons.Default.CheckCircle else Icons.Default.Error
                 val message = if (restoreSuccess == true) "Restauración completada. Reiniciando aplicación..." else "Error al restaurar la copia de seguridad."
 
-                if (restoreSuccess == true) {
-                     // Auto restart effect handled in parent
-                }
+
 
                 Row(
                     modifier = Modifier

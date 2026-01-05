@@ -8,6 +8,7 @@ import com.dailybox.management.domain.user.usecase.LogoutUseCase
 import com.dailybox.management.domain.user.usecase.SessionState
 import com.dailybox.management.presentation.route.model.MainTab
 import com.dailybox.management.presentation.route.model.MainUIState
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.model.SoldProduct
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -38,8 +39,8 @@ class MainViewModel(
     private val _visibleDialog = MutableStateFlow<ScreenAction?>(value = null)
     val visibleDialog: StateFlow<ScreenAction?> = _visibleDialog.asStateFlow()
 
-    private val _topSellingProducts = MutableStateFlow<List<com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct>>(emptyList())
-    val topSellingProducts: StateFlow<List<com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct>> = _topSellingProducts.asStateFlow()
+    private val _topSellingProducts = MutableStateFlow<List<SoldProduct>>(emptyList())
+    val topSellingProducts: StateFlow<List<SoldProduct>> = _topSellingProducts.asStateFlow()
 
     val sessionState: StateFlow<SessionState> = checkUserSessionUseCase.invoke().stateIn(
         scope = viewModelScope,
@@ -65,8 +66,9 @@ class MainViewModel(
                 val topProducts = reports
                     .sortedByDescending { it.quantitySold }
                     .map { 
-                        com.dailybox.management.presentation.route.screentab.dashboardScreen.SoldProduct(
+                        SoldProduct(
                             name = it.productName,
+                            measure = it.measure,
                             sales = it.quantitySold
                         ) 
                     }

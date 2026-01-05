@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.size
 import com.dailybox.management.util.ToastManager
 import com.dailybox.management.util.ToastDurationType
 import org.koin.compose.koinInject
+import com.dailybox.management.util.toTitleCase
 
 
 
@@ -363,7 +364,7 @@ fun CardDebtDesign(
 
     InfoCard(
         data = InfoCardData(
-            title = "${item.firstName} ${item.lastName}",
+            title = "${item.firstName.toTitleCase()} ${item.lastName.toTitleCase()}",
             badgeText = badgeText,
             label = label,
             value = value,
@@ -393,7 +394,7 @@ fun CardContainerDebtDesign(
 
     InfoCard(
         data = InfoCardData(
-            title = "${item.firstName} ${item.lastName}",
+            title = "${item.firstName.toTitleCase()} ${item.lastName.toTitleCase()}",
             badgeText = if (hasContainerDebts) item.containerDebts.toString() else null,
             label = if (hasContainerDebts) "Envases pendientes" else "Sin envases",
             value = if (hasContainerDebts) item.containerDebts.toString() else null,
@@ -484,7 +485,7 @@ fun DebtStatsHeader(
             StatCard(
                 title = "Total",
                 count = debtCounts.total,
-                iconRes = Res.drawable.ic_all, // Assuming you have a generic icon or similar
+                iconRes = Res.drawable.ic_all,
                 color = Color(0xFF1976D2), // Blue
                 designTokens = designTokens
             )

@@ -27,6 +27,7 @@ import com.dailybox.management.presentation.theme.tableBorderColor
 import com.dailybox.management.presentation.theme.tableRowTextColor
 import com.dailybox.management.util.NumberFormatter
 import com.dailybox.management.util.DateUtils
+import com.dailybox.management.util.capitalizeFirstLetter
 
 @Composable
 actual fun FullReportContent(
@@ -50,7 +51,7 @@ actual fun FullReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${item.productName} ${item.measure}",
+                            text = "${item.productName.capitalizeFirstLetter()} ${item.measure}",
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = designTokens.typography.bodyFontSize,
@@ -191,7 +192,7 @@ actual fun FullReportContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = item.description,
+                            text = item.description.capitalizeFirstLetter(),
                             color = tableRowTextColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = designTokens.typography.bodyFontSize,

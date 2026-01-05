@@ -43,6 +43,9 @@ import androidx.compose.runtime.getValue
 import com.dailybox.management.presentation.route.screentab.dashboardScreen.model.DashboardUiState
 import com.dailybox.management.util.NumberFormatter
 import com.dailybox.management.domain.debt.model.DebtorSummary
+import com.dailybox.management.presentation.route.screentab.dashboardScreen.model.SoldProduct
+import com.dailybox.management.util.toTitleCase
+import com.dailybox.management.util.capitalizeFirstLetter
 
 
 @Composable
@@ -293,7 +296,7 @@ fun DebtorsRightColumn(
         } else {
              topDebtors.forEach { debtor ->
                  TopDebt(
-                     name = "${debtor.firstName} ${debtor.lastName}",
+                     name = "${debtor.firstName.toTitleCase()} ${debtor.lastName.toTitleCase()}",
                      amount = "C$ " + NumberFormatter.formatCurrency(debtor.totalDebt),
                      designTokens = designTokens
                  )
@@ -303,7 +306,6 @@ fun DebtorsRightColumn(
 }
 
 
-data class SoldProduct(val name: String, val sales: Int)
 
 @Composable
 fun TopSellingProductsDialogContent(
@@ -359,7 +361,7 @@ fun TopSellingProductsDialogContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = product.name,
+                            text = "${product.name} ${product.measure}".capitalizeFirstLetter(),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f)
                         )

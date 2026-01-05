@@ -44,6 +44,7 @@ import com.dailybox.management.presentation.route.shared.ConfirmationDialog
 import com.dailybox.management.util.NumberFormatter
 import com.dailybox.management.util.ToastManager
 import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.toTitleCase
 import org.koin.compose.koinInject
 
 
@@ -95,8 +96,6 @@ fun DetailDebtBody(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val maxWidth = maxWidth
-        // Layout optimizado (Tablas lado a lado) solo si hay mucho espacio (> 1000dp)
-        // De lo contrario se vería muy pequeño como indicó el usuario.
         val useSideBySide = maxWidth >= 1000.dp
 
         HandledCustomScreen(
@@ -133,7 +132,7 @@ fun DetailDebtBody(
                         }
                     }
                 } else {
-                     // Mobile / Tablet Portrait Layout (Stacked)
+
                     item {
                         UnpaidSalesSection(
                             debtUIState = debtUIState,
@@ -527,7 +526,7 @@ fun TableRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = item.product,
+            text = item.product.toTitleCase(),
             modifier = Modifier.weight(1.5f),
             color = Color(0xFF374151),
             fontSize = 12.sp,
@@ -635,7 +634,7 @@ fun HeaderCardDetail(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = debtUIState.debtsFields.fullName,
+                        text = debtUIState.debtsFields.fullName.toTitleCase(),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black
@@ -722,12 +721,6 @@ fun HeaderCardDetail(
                     }
                 }
             } else {
-                // Active debt count 0.
-                // Show "No active debts" or just hide the danger section?
-                // The prompt says "si no tiene deudas, darle a entender al usario que no tiene"
-                // If activeDebtCount > 0 show red alert.
-                // Else show Green check or something?
-                // "Sin deudas activas"
                 Row(
                     modifier = Modifier
                         .background(

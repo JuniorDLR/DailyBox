@@ -89,6 +89,7 @@ import com.dailybox.management.presentation.theme.fabTextColor
 import com.dailybox.management.presentation.theme.loginButtonBackground
 import com.dailybox.management.presentation.theme.navItemActiveColor
 import com.dailybox.management.presentation.theme.navItemInactiveColor
+import com.dailybox.management.util.toTitleCase
 import dailybox.composeapp.generated.resources.Res
 import dailybox.composeapp.generated.resources.ic_dashboard
 import dailybox.composeapp.generated.resources.ic_debt
@@ -985,7 +986,7 @@ fun SalesCardDesign(
                     fontFamily = FontFamily.SansSerif
                 )
                 Text(
-                    text = it,
+                    text = it.toTitleCase(),
                     color = Color.Gray,
                     fontSize = designTokens.typography.supportingContentFontSize,
                     fontWeight = FontWeight.Normal,
@@ -1012,7 +1013,7 @@ fun DebtCardDesign(
     val fontWeight = if (isActiveDebts || isContainerOnly) FontWeight.Bold else FontWeight.Medium
 
     val displayText = if (isContainerOnly) {
-        data.value ?: "0" // Display raw value (count) without currency formatting
+        data.value ?: "0"
     } else {
         data.value?.toDoubleOrNull()?.let {
             formatCordobas(it)

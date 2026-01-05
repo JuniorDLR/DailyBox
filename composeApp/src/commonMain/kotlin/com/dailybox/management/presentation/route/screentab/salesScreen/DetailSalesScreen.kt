@@ -51,6 +51,8 @@ import dailybox.composeapp.generated.resources.ic_profile
 import org.jetbrains.compose.resources.painterResource
 import com.dailybox.management.util.ToastManager
 import com.dailybox.management.util.ToastDurationType
+import com.dailybox.management.util.capitalizeFirstLetter
+import com.dailybox.management.util.toTitleCase
 import org.koin.compose.getKoin
 
 @Composable
@@ -414,7 +416,7 @@ fun SummaryRow(
                 verticalArrangement = Arrangement.spacedBy(space = 8.dp),
             ) {
                 Text(
-                    text = model.productName,
+                    text = model.productName.capitalizeFirstLetter(),
                     color = Color.Black,
                     fontSize = designTokens.typography.headerTitleFontSize,
                     fontWeight = FontWeight.Bold,
@@ -566,7 +568,7 @@ fun ChildContent(
         )
         Spacer(modifier = Modifier.width(width = 3.dp))
         Text(
-            text = value,
+            text = value.toTitleCase(),
             color = Color.Gray,
             fontSize = designTokens.typography.bodyFontSize,
             fontWeight = FontWeight.Normal,

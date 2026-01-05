@@ -35,8 +35,9 @@ import com.dailybox.management.presentation.route.shared.TabItemShared
 import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.getAppDesignTokens
 import com.dailybox.management.presentation.theme.loginButtonBackground
-import com.dailybox.management.util.NumberFormatter
 import com.dailybox.management.util.DateUtils
+import com.dailybox.management.util.capitalizeFirstLetter
+import com.dailybox.management.util.NumberFormatter
 
 
 @Composable
@@ -86,7 +87,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     val productHeaders = listOf("PRODUCTO", "CANTIDAD", "VENTAS", "INVERSIÓN", "GANANCIA")
     val productRows = reportUIState.productReports.map { item ->
         listOf(
-            TableItem(text = "${item.productName} ${item.measure}", isBold = true),
+            TableItem(text = "${item.productName.capitalizeFirstLetter()} ${item.measure}", isBold = true),
             TableItem(text = item.quantitySold.toString(), textAlign = TextAlign.Center),
             TableItem(text = formatCurrency(item.totalSales), isBold = true),
             TableItem(text = formatCurrency(item.totalInvestment)),
@@ -128,7 +129,7 @@ fun ReportBody(reportViewModel: ReportViewModel, windowSizeClass: WindowSizeClas
     val expenseHeaders = listOf("DESCRIPCIÓN", "CATEGORÍA", "FECHA", "MONTO")
     val expenseRows = reportUIState.expenseReports.map { item ->
         listOf(
-            TableItem(text = item.description, isBold = true),
+            TableItem(text = item.description.capitalizeFirstLetter(), isBold = true),
             TableItem(text = "General"), // Placeholder for Category
             TableItem(
                 text = "${DateUtils.formatDateDDMMYYYY(item.movementDate)}\n${DateUtils.formatTime12Hour(item.movementDate.hour, item.movementDate.minute)}",

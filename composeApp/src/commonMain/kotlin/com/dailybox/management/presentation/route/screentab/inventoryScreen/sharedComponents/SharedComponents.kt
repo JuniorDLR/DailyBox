@@ -64,6 +64,7 @@ import com.dailybox.management.presentation.theme.DesignTokens
 import com.dailybox.management.presentation.theme.appBackgroundColor
 import com.dailybox.management.presentation.theme.bottomNavBackground
 import com.dailybox.management.presentation.theme.splashBackground
+import com.dailybox.management.util.capitalizeFirstLetter
 import kotlinx.coroutines.launch
 
 
@@ -102,7 +103,7 @@ fun SharedInfo(
 
             is TabData.WithProduct -> {
                 Text(
-                    text = item.productNameAndVolume,
+                    text = item.productNameAndVolume.capitalizeFirstLetter(),
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
@@ -123,7 +124,7 @@ fun SharedInfo(
 
             is TabData.WithStock -> {
                 Text(
-                    text = item.name,
+                    text = item.name.capitalizeFirstLetter(),
                     fontSize = designTokens.typography.bodyFontSize,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,

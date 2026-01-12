@@ -826,14 +826,16 @@ class InventoryViewModel(
 
                     inventoryUseCase.getStockById(idStock = idInventory)?.let { productWithStock ->
 
-                        val quantityUnitPerBox =
-                            productWithStock.stock.find { it.idStock == idInventory }?.quantityUnitPerBox
-                        val totalPurchasePrice =
-                            productWithStock.stock.find { it.idStock == idInventory }?.totalPurchasePrice
-                        val purchaseDate =
-                            productWithStock.stock.find { it.idStock == idInventory }?.purchaseDate
-                        val stockAvailable =
-                            productWithStock.stock.find { it.idStock == idInventory }?.quantityUnitPerBox
+                        val stockList = productWithStock.stock
+                        val quantityUnitPerBox = stockList.sumOf { it.quantityUnitPerBox }
+                        val totalPurchasePrice = stockList.sumOf { it.totalPurchasePrice }
+                        
+                        // We use the first one for date, or just any valid one.
+                        val primaryStock = stockList.find { it.idStock == idInventory } ?: stockList.firstOrNull()
+                        val purchaseDate = primaryStock?.purchaseDate
+
+                        val stockAvailable = stockList.sumOf { it.quantityUnitPerBox }
+                        
                         val onResultClick =
                             productUseCase.getProductNameById(idProduct = productWithStock.product.idProduct)
 
@@ -846,13 +848,13 @@ class InventoryViewModel(
                                 stockUiState = inventoryUIState.stockUiState.copy(
                                     idStock = idInventory,
                                     onResultClick = productName,
-                                    stockAvailable = stockAvailable ?: 0,
+                                    stockAvailable = stockAvailable,
                                     stockFields = inventoryUIState.stockUiState.stockFields.copy(
                                         previousQuantityUnitPerBox = quantityUnitPerBox.toString(),
                                         quantityUnitPerBox = quantityUnitPerBox.toString(),
                                         totalPurchasePrice = totalPurchasePrice.toString(),
                                         previousTotalPurchasePrice = totalPurchasePrice.toString(),
-                                        purchaseDate = purchaseDate!!,
+                                        purchaseDate = purchaseDate ?: DateUtils.now(),
                                     ),
                                 )
                             )
@@ -990,6 +992,8 @@ class InventoryViewModel(
                     val priceToUse = if (isPriceChanged) newPrice else previousPrice
 
 
+                    inventoryUseCase.consolidateStocks(idProduct = idProduct, idStockToKeep = idStockValue)
+                    
                     inventoryUseCase.updateStockAndInsertInventoryMovement(
                         stockModel = stockModel.copy(
                             quantityUnitPerBox = quantityToUse,

@@ -179,4 +179,8 @@ interface InventoryDao {
     ): Flow<List<InventoryMovementWithDetails>>
 
 
+
+    @Query("DELETE FROM stocks WHERE id_product = :idProduct AND id_stock != :idStock")
+    suspend fun deleteStocksForProductExcept(idProduct: Long, idStock: Long)
+
 }

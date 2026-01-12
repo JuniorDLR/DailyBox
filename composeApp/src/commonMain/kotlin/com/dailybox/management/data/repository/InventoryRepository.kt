@@ -66,6 +66,10 @@ class InventoryRepository(
         )
     }
 
+    suspend fun consolidateStocks(idProduct: Long, idStockToKeep: Long) {
+        inventoryDao.deleteStocksForProductExcept(idProduct, idStockToKeep)
+    }
+
     suspend fun getMovementsPaginated(
         limit: Int,
         offset: Int,

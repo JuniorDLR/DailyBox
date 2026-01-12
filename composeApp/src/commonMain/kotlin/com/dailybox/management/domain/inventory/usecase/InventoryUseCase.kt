@@ -121,4 +121,7 @@ class InventoryUseCase(
             movementType
         )
     }
+    suspend fun consolidateStocks(idProduct: Long, idStockToKeep: Long) =
+        inventoryRepository.consolidateStocks(idProduct, idStockToKeep)
+
 }
